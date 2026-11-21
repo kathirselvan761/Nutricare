@@ -4,15 +4,25 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutricare.OnboardingScreen
 import com.example.nutricare.ui.auth.*
-import com.example.nutricare.ui.home.HomeScreen
+import com.example.nutricare.ui.dashboard.*
+import com.example.nutricare.ui.healthsurvey.*
 
 @Composable
 fun AppNavigation() {
     val authViewModel: AuthViewModel = viewModel()
+    val dashboardViewModel: DashboardViewModel = viewModel()
+    val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
+
     var currentScreen by remember {
-        mutableStateOf(if (authViewModel.currentUser != null) "HOME" else "ONBOARDING")
+        mutableStateOf(if (authViewModel.currentUser != null) "DASHBOARD" else "ONBOARDING")
     }
     var showForgotPassword by remember { mutableStateOf(false) }
+
+    val handleLogout = {
+        authViewModel.logout {
+            currentScreen = "LOGIN"
+        }
+    }
 
     when (currentScreen) {
         "ONBOARDING" -> {
@@ -21,7 +31,10 @@ fun AppNavigation() {
         "LOGIN" -> {
             LoginScreen(
                 viewModel = authViewModel,
-                onLoginSuccess = { currentScreen = "HOME" },
+                onLoginSuccess = {
+                    dashboardViewModel.loadUserProfile()
+                    currentScreen = "DASHBOARD"
+                },
                 onNavigateToSignup = { currentScreen = "SIGNUP" },
                 onForgotPasswordClick = { showForgotPassword = true }
             )
@@ -42,14 +55,62 @@ fun AppNavigation() {
         "PROFILE_SETUP" -> {
             PatientProfileSetupScreen(
                 viewModel = authViewModel,
-                onProfileSetupComplete = { currentScreen = "HOME" }
+                onProfileSetupComplete = {
+                    dashboardViewModel.loadUserProfile()
+                    currentScreen = "DASHBOARD"
+                }
             )
         }
-        "HOME" -> {
-            HomeScreen(
-                viewModel = authViewModel,
-                onLogout = { currentScreen = "LOGIN" }
+        "DASHBOARD", "HOME" -> {
+            DashboardScreen(
+                dashboardViewModel = dashboardViewModel,
+                onNavigateToHealthSurvey = { currentScreen = "HEALTH_SURVEY" },
+                onNavigateToDietSurvey = { currentScreen = "DIET_SURVEY" },
+                onNavigateToDietPlan = { currentScreen = "MY_DIET_PLAN" },
+                onNavigateToDailyTracking = { currentScreen = "DAILY_TRACKING" },
+                onNavigateToChatbot = { currentScreen = "AI_CHATBOT" },
+                onNavigateToNotifications = { currentScreen = "NOTIFICATIONS" },
+                onLogout = handleLogout
             )
+        }
+        "HEALTH_SURVEY" -> {
+            HealthSurveyScreen(
+                viewModel = healthSurveyViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" },
+                onNavigateToHistory = { currentScreen = "HEALTH_SURVEY_HISTORY" },
+                onSurveySubmitted = {
+                    dashboardViewModel.loadUserProfile()
+                    currentScreen = "DASHBOARD"
+                }
+            )
+        }
+        "HEALTH_SURVEY_HISTORY" -> {
+            HealthSurveyHistoryScreen(
+                viewModel = healthSurveyViewModel,
+                onNavigateBack = { currentScreen = "HEALTH_SURVEY" }
+            )
+        }
+        "DIET_SURVEY" -> {
+            DietSurveyPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+        }
+        "MY_DIET_PLAN" -> {
+            DietPlanPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+        }
+        "DAILY_TRACKING" -> {
+            DailyTrackingPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+        }
+        "AI_CHATBOT" -> {
+            AIChatbotPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+        }
+        "PROFILE" -> {
+            ProfileScreen(
+                dashboardViewModel = dashboardViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" },
+                onLogout = handleLogout
+            )
+        }
+        "NOTIFICATIONS" -> {
+            NotificationScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
         }
     }
 }

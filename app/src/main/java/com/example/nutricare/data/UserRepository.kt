@@ -26,4 +26,15 @@ class UserRepository {
             Result.failure(e)
         }
     }
+
+    suspend fun updateHealthSurveyStatus(uid: String, completed: Boolean): Result<Unit> {
+        return try {
+            firestore.collection("users").document(uid)
+                .update("healthSurveyCompleted", completed)
+                .await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
