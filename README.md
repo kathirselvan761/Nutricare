@@ -5,100 +5,122 @@
 [![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-brightgreen.svg)](https://developer.android.com/jetpack/compose)
 [![Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28.svg)](https://firebase.google.com)
 
-**NutriCare AI** is an intelligent, personalized nutrition and health support Android application designed to help patients understand their health conditions, track dietary habits, and receive tailored AI-powered nutritional recommendations.
+**NutriCare AI** is a comprehensive, AI-powered health and nutrition decision support Android application built with Kotlin, Jetpack Compose, Material 3, and Firebase. It empowers patients to manage their dietary requirements, submit detailed health condition surveys, view historical health assessments, and receive personalized nutrition guidance.
 
 ---
 
-## 📱 Features
+## 📱 Project Modules & Features
 
-- **Interactive Onboarding Carousel**: Introduces new users to personalized health tracking and AI guidance.
+### 1. Onboarding & Authentication Flow
+- **Onboarding Carousel**: Multi-page introduction explaining privacy, health tracking, and AI-powered recommendations.
 - **Firebase Authentication**:
-  - **Sign Up**: Register with Full Name, Email, Password ($\ge$ 8 characters), and Confirm Password validation.
-  - **Login**: Authenticate securely using Firebase Email/Password.
-  - **Session Persistence**: Maintains user login across app restarts.
-  - **Password Reset**: Send password reset links directly to registered email addresses.
-  - **Logout**: Secure user sign-out functionality.
-- **Cloud Firestore Database Integration**:
-  - Automatically creates a patient document under the `users` collection upon registration.
-  - Document ID matches the Firebase Auth `UID`.
-  - Default role assigned: `patient`.
-  - Passwords are never saved in Firestore.
-- **Patient Profile Setup**: Collects specific health conditions, goals, and dietary preferences.
-- **Patient Home Dashboard**: Displays personalized AI nutrition guidance cards and profile status.
+  - **Sign Up**: Register with Full Name, Email, Password ($\ge$ 8 chars), and Confirm Password.
+  - **Login**: Secure Email/Password login with session persistence.
+  - **Password Reset**: Send reset links to registered email addresses.
+  - **Logout**: Complete sign-out functionality.
+- **Patient Profile Setup**: Post-registration onboarding for initial health goals and dietary preferences.
+
+### 2. Patient Dashboard
+- **Main Hub**: Highlights active patient health status, survey progress, quick feature shortcuts, and bottom navigation.
+- **Quick Shortcuts**:
+  - 🩺 **Health Condition Survey**
+  - 🥗 **Dietary Preference Survey**
+  - 📋 **My AI Diet Plan**
+  - 📊 **Daily Food & Water Tracking**
+  - 🤖 **AI Nutritionist Chatbot**
+- **User Profile Management**: View and update patient profile details.
+- **Notifications Screen**: Health reminders and system alerts.
+
+### 3. Health & Medical Survey Module
+- **Comprehensive Survey Form**: Collects health data including primary health condition, current symptoms, allergies, medical history, and treatment details.
+- **Firestore Storage**: Saves completed surveys to the `health_surveys` Firestore collection under the patient's UID.
+- **Survey History**: Enables patients to view their previous health survey submissions chronologically.
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## 🏗️ Project Architecture & Structure
 
-NutriCare AI is built following Google's recommended **MVVM (Model-View-ViewModel)** architecture and the **Repository Pattern** for a clean separation of concerns.
+NutriCare AI follows Google's recommended **MVVM (Model-View-ViewModel)** architecture and **Repository Pattern**:
 
 ```
 com.example.nutricare
 │
-├── data/                      # Data Layer (Repositories)
-│   ├── AuthRepository.kt       # Firebase Authentication API calls
-│   └── UserRepository.kt       # Cloud Firestore Database CRUD operations
+├── data/                             # Data Layer (Repositories)
+│   ├── AuthRepository.kt              # Firebase Authentication operations
+│   ├── UserRepository.kt              # Cloud Firestore user profile CRUD
+│   └── HealthSurveyRepository.kt      # Cloud Firestore survey storage & retrieval
 │
-├── model/                     # Data Models
-│   └── User.kt                 # User data class for Firestore schema
+├── model/                            # Data Models
+│   ├── User.kt                        # User entity schema
+│   └── HealthSurvey.kt                # Health survey entity schema
 │
-├── ui/                        # UI Layer (Jetpack Compose & ViewModels)
-│   ├── auth/
-│   │   ├── AuthViewModel.kt             # UI state management & business logic
-│   │   ├── LoginScreen.kt               # Login UI with Material 3 styling
-│   │   ├── SignupScreen.kt              # Registration UI with input validation
-│   │   ├── PatientProfileSetupScreen.kt # Patient health onboarding UI
-│   │   └── ForgotPasswordDialog.kt      # Password reset dialog component
-│   ├── home/
-│   │   └── HomeScreen.kt                # Patient Dashboard UI
-│   └── theme/                           # Color Palette, Typography & Styling
+├── ui/                               # Presentation Layer (Jetpack Compose)
+│   ├── auth/                         # Authentication & Sign-Up Components
+│   │   ├── AuthViewModel.kt
+│   │   ├── LoginScreen.kt
+│   │   ├── SignupScreen.kt
+│   │   ├── PatientProfileSetupScreen.kt
+│   │   └── ForgotPasswordDialog.kt
+│   ├── dashboard/                    # Patient Dashboard & Navigation
+│   │   ├── DashboardViewModel.kt
+│   │   ├── DashboardScreen.kt
+│   │   ├── ProfileScreen.kt
+│   │   ├── NotificationScreen.kt
+│   │   └── PlaceholderScreens.kt     # Diet Survey, Diet Plan, Tracking, Chatbot
+│   ├── healthsurvey/                 # Medical & Health Questionnaire Module
+│   │   ├── HealthSurveyViewModel.kt
+│   │   ├── HealthSurveyScreen.kt
+│   │   └── HealthSurveyHistoryScreen.kt
+│   └── theme/                        # Design System, Colors & Typography
 │
 └── navigation/
-    └── AppNavigation.kt        # Jetpack Compose State Navigation
+    └── AppNavigation.kt               # Central Navigation Controller & State Router
 ```
-
-### Key Technologies
-
-* **Language**: Kotlin `2.4.21`
-* **UI Toolkit**: Jetpack Compose with Material 3 Design
-* **Architecture**: MVVM with `ViewModel` and `StateFlow` / Compose `State`
-* **Authentication**: Firebase Authentication (`firebase-auth`)
-* **Database**: Cloud Firestore (`firebase-firestore`)
-* **Dependency Management**: Gradle Version Catalog (`libs.versions.toml`) & Kotlin DSL
 
 ---
 
-## 🔐 Cloud Firestore Database Schema & Security Rules
+## 🗄️ Database Collections (Cloud Firestore)
 
-### Database Collection: `users`
+### Collection: `users`
+Document ID: `{userId}` (Firebase UID)
 
-Each document ID is the user's **Firebase UID**.
-
-| Field Name | Type | Description |
+| Field | Type | Description |
 | :--- | :--- | :--- |
-| `uid` | String | Firebase Authentication User ID |
-| `name` | String | Full Name of the patient |
-| `email` | String | Email address of the patient |
-| `role` | String | User role (Default: `"patient"`) |
-| `createdAt` | Number | Timestamp of account creation (epoch ms) |
+| `uid` | String | User's unique Firebase Auth ID |
+| `name` | String | Full Name |
+| `email` | String | Email Address |
+| `role` | String | User Role (Default: `"patient"`) |
+| `createdAt` | Long | Timestamp of creation |
 
-### Security Rules (`firestore.rules`)
+### Collection: `health_surveys`
+Document ID: Auto-generated per survey submission
 
-Add these rules to your **Firebase Console > Firestore Database > Rules**:
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | String | Unique survey ID |
+| `userId` | String | Associated Patient UID |
+| `primaryCondition` | String | Primary health condition/diagnosis |
+| `symptoms` | List\<String\> | Reported symptoms |
+| `allergies` | String | Food or drug allergies |
+| `timestamp` | Long | Date and time submitted |
+
+---
+
+## 🔐 Firestore Security Rules
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
-      // Users can read and update only their own profile
-      // Prevents users from arbitrarily changing their role
       allow read, update: if request.auth != null && request.auth.uid == userId
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) || request.resource.data.role == resource.data.role);
-      
-      // Allow creation during sign up if authenticated uid matches userId and default role is patient
       allow create: if request.auth != null && request.auth.uid == userId
         && request.resource.data.role == 'patient';
+    }
+    match /health_surveys/{surveyId} {
+      allow read, write: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
     }
   }
 }
@@ -108,13 +130,7 @@ service cloud.firestore {
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-* **Android Studio**: Android Studio Ladybug / Jellyfish (2024.2+) or newer.
-* **JDK**: Version 11 or 17.
-* **Android SDK**: `compileSdk = 37`, `minSdk = 24`.
-
-### Installation & Setup
+### Installation & Build
 
 1. **Clone the Repository**:
    ```bash
@@ -122,32 +138,17 @@ service cloud.firestore {
    cd Nutricare
    ```
 
-2. **Add `google-services.json`**:
-   Ensure `google-services.json` is placed in the `app/` directory (`app/google-services.json`) with your matching package name (`com.example.nutricare`).
+2. **Verify `google-services.json`**:
+   Ensure `app/google-services.json` contains package name `com.example.nutricare`.
 
-3. **Build the Application**:
+3. **Build & Run**:
    ```bash
    ./gradlew assembleDebug
    ```
-
-4. **Run on Emulator or Physical Device**:
-   Open the project in **Android Studio** and click **Run 'app'** (`Shift + F10`).
-
----
-
-## 🧪 Testing Scenarios
-
-| Scenario | Expected Behavior |
-| :--- | :--- |
-| **New User Sign Up** | Input fields validated; user created in Firebase Auth & Firestore; navigates to Profile Setup. |
-| **Input Validation** | Empty fields, invalid email format, short passwords (< 8 chars), or mismatched confirm passwords trigger friendly inline errors. |
-| **User Login** | Authenticates with Firebase; navigates to Patient Home Dashboard. |
-| **Session Persistence** | User stays logged in upon app restart without needing to sign in again. |
-| **Forgot Password** | Sends password reset email link to the entered email address. |
-| **Logout** | Signs user out of Firebase Auth and returns to Login screen. |
+   Open in **Android Studio** and click **Run 'app'**.
 
 ---
 
 ## 📄 License
 
-This project is developed for **NutriCare AI**. All rights reserved.
+Developed for **NutriCare AI**. All rights reserved.
