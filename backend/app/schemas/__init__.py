@@ -8,3 +8,8 @@ from app.schemas.patient import (
     AnonymousPatientResponse,
     SessionRevokeResponse
 )
+from app.schemas.health_survey import (
+    HealthSurveyCreate,
+    HealthSurveyResponse,
+    HealthSurveyUpdate
+)

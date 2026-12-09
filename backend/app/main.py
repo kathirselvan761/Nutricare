@@ -3,6 +3,7 @@ from sqlalchemy import text
 
 from app.database import engine, Base
 from app.routers.diet_survey import router as diet_survey_router
+from app.routers.health_survey import router as health_survey_router
 from app.routers.patient import router as patient_router
 
 from app.models import (
@@ -20,6 +21,7 @@ app = FastAPI(
     version="1.0.0"
 )
 app.include_router(diet_survey_router)
+app.include_router(health_survey_router)
 app.include_router(patient_router)
 
 @app.get("/")

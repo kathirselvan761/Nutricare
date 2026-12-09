@@ -42,9 +42,14 @@ fun HealthSurveyScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(Unit) {
+        viewModel.loadExistingSurvey()
+    }
+
     LaunchedEffect(viewModel.submitSuccessMessage) {
         viewModel.submitSuccessMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
+            viewModel.clearStatusMessages()
             onSurveySubmitted()
         }
     }
@@ -80,6 +85,14 @@ fun HealthSurveyScreen(
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
+
+            if (viewModel.isLoadingSurvey) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = DarkGreen
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             Surface(
                 color = BadgeBg,
@@ -443,7 +456,11 @@ fun HealthSurveyScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = Color.White)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Submit Health Survey", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (viewModel.hasExistingSurvey) "Update Health Survey" else "Submit Health Survey",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

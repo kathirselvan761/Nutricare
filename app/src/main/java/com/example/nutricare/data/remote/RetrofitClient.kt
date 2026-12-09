@@ -3,6 +3,7 @@ package com.example.nutricare.data.remote
 import android.content.Context
 import com.example.nutricare.BuildConfig
 import com.example.nutricare.data.DietSurveyRepository
+import com.example.nutricare.data.HealthSurveyRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.local.SessionManager
 import okhttp3.OkHttpClient
@@ -24,6 +25,9 @@ object RetrofitClient {
 
     @Volatile
     private var dietSurveyRepositoryInstance: DietSurveyRepository? = null
+
+    @Volatile
+    private var healthSurveyRepositoryInstance: HealthSurveyRepository? = null
 
     fun createRetrofit(
         sessionManager: SessionManager,
@@ -108,6 +112,16 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(DietSurveyApiService::class.java)
             ).also {
                 dietSurveyRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getHealthSurveyRepository(context: Context): HealthSurveyRepository {
+        return healthSurveyRepositoryInstance ?: synchronized(this) {
+            healthSurveyRepositoryInstance ?: HealthSurveyRepository(
+                apiService = getRetrofit(context).create(HealthSurveyApiService::class.java)
+            ).also {
+                healthSurveyRepositoryInstance = it
             }
         }
     }

@@ -15,12 +15,14 @@ fun AppNavigation() {
     val context = LocalContext.current.applicationContext
     val sessionRepository = remember(context) { RetrofitClient.getSessionRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
+    val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
 
     val authViewModel: AuthViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
     val dietSurveyViewModel: DietSurveyViewModel = viewModel()
 
+    healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
 
     LaunchedEffect(Unit) {
