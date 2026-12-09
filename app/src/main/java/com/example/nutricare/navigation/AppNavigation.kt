@@ -1,17 +1,31 @@
 package com.example.nutricare.navigation
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutricare.OnboardingScreen
+import com.example.nutricare.data.remote.RetrofitClient
 import com.example.nutricare.ui.auth.*
 import com.example.nutricare.ui.dashboard.*
+import com.example.nutricare.ui.dietsurvey.*
 import com.example.nutricare.ui.healthsurvey.*
 
 @Composable
 fun AppNavigation() {
+    val context = LocalContext.current.applicationContext
+    val sessionRepository = remember(context) { RetrofitClient.getSessionRepository(context) }
+    val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
+
     val authViewModel: AuthViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
+    val dietSurveyViewModel: DietSurveyViewModel = viewModel()
+
+    dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
+
+    LaunchedEffect(Unit) {
+        sessionRepository.ensureSessionInitialized()
+    }
 
     var currentScreen by remember {
         mutableStateOf(if (authViewModel.currentUser != null) "DASHBOARD" else "ONBOARDING")
@@ -91,7 +105,10 @@ fun AppNavigation() {
             )
         }
         "DIET_SURVEY" -> {
-            DietSurveyPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            DietSurveyScreen(
+                viewModel = dietSurveyViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
         }
         "MY_DIET_PLAN" -> {
             DietPlanPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
