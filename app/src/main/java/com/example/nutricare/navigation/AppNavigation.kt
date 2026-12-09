@@ -14,29 +14,32 @@ import com.example.nutricare.ui.healthsurvey.*
 fun AppNavigation() {
     val context = LocalContext.current.applicationContext
     val sessionRepository = remember(context) { RetrofitClient.getSessionRepository(context) }
+    val authRepository = remember(context) { RetrofitClient.getAuthRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
+    val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
 
     val authViewModel: AuthViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
     val dietSurveyViewModel: DietSurveyViewModel = viewModel()
 
+    authViewModel.configureRepositories(authRepository, sessionRepository, patientProfileRepository)
+    dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
 
-    LaunchedEffect(Unit) {
-        sessionRepository.ensureSessionInitialized()
-    }
-
     var currentScreen by remember {
-        mutableStateOf(if (authViewModel.currentUser != null) "DASHBOARD" else "ONBOARDING")
+        mutableStateOf(if (authViewModel.hasActiveSession()) "DASHBOARD" else "ONBOARDING")
     }
     var showForgotPassword by remember { mutableStateOf(false) }
 
     val handleLogout = {
         authViewModel.logout {
-            currentScreen = "LOGIN"
+            dashboardViewModel.clearProfile()
+            healthSurveyViewModel.resetForm()
+            dietSurveyViewModel.resetForm()
+            currentScreen = "ONBOARDING"
         }
     }
 
@@ -109,7 +112,8 @@ fun AppNavigation() {
         "DIET_SURVEY" -> {
             DietSurveyScreen(
                 viewModel = dietSurveyViewModel,
-                onNavigateBack = { currentScreen = "DASHBOARD" }
+                onNavigateBack = { currentScreen = "DASHBOARD" },
+                onSurveySubmitted = { dashboardViewModel.loadUserProfile() }
             )
         }
         "MY_DIET_PLAN" -> {

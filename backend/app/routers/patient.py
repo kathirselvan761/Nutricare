@@ -7,11 +7,17 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import (
     generate_access_token,
+    get_current_patient,
     get_current_session,
     hash_token,
 )
-from app.models import PatientSession, User
-from app.schemas import AnonymousPatientResponse, SessionRevokeResponse
+from app.models import DietSurvey, HealthSurvey, PatientSession, User
+from app.schemas import (
+    AnonymousPatientResponse,
+    PatientProfileResponse,
+    PatientProfileUpdate,
+    SessionRevokeResponse,
+)
 
 SESSION_TTL_DAYS = 90
 
@@ -19,6 +25,32 @@ router = APIRouter(
     prefix="/api/patients",
     tags=["Patient Sessions"],
 )
+
+
+def _build_profile_response(patient: User, db: Session) -> PatientProfileResponse:
+    has_health_survey = (
+        db.query(HealthSurvey.id)
+        .filter(HealthSurvey.patient_id == patient.id)
+        .first()
+        is not None
+    )
+    has_diet_survey = (
+        db.query(DietSurvey.id)
+        .filter(DietSurvey.patient_id == patient.id)
+        .first()
+        is not None
+    )
+    return PatientProfileResponse(
+        id=patient.id,
+        full_name=patient.full_name,
+        email=patient.email,
+        phone_number=patient.phone_number,
+        role=patient.role,
+        is_active=bool(patient.is_active),
+        created_at=patient.created_at,
+        health_survey_completed=has_health_survey,
+        diet_survey_completed=has_diet_survey,
+    )
 
 
 @router.post("/anonymous", response_model=AnonymousPatientResponse)
@@ -55,6 +87,41 @@ def create_anonymous_patient(db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=500,
             detail="Unable to create anonymous patient session",
+        )
+
+
+@router.get("/me", response_model=PatientProfileResponse)
+def get_my_profile(
+    current_patient: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Retrieve the authenticated patient's profile and survey completion flags."""
+    return _build_profile_response(current_patient, db)
+
+
+@router.put("/me", response_model=PatientProfileResponse)
+def update_my_profile(
+    profile: PatientProfileUpdate,
+    current_patient: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Update the authenticated patient's profile fields."""
+    update_data = profile.dict(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(current_patient, field, value)
+
+    if update_data:
+        current_patient.updated_at = datetime.now(timezone.utc)
+
+    try:
+        db.commit()
+        db.refresh(current_patient)
+        return _build_profile_response(current_patient, db)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to update patient profile",
         )
 
 

@@ -6,14 +6,31 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.nutricare.data.AuthRepository
-import com.example.nutricare.data.UserRepository
-import com.example.nutricare.model.User
+import com.example.nutricare.data.PatientProfileRepository
+import com.example.nutricare.data.SessionRepository
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
-    private val authRepository: AuthRepository = AuthRepository(),
-    private val userRepository: UserRepository = UserRepository()
+    private var authRepository: AuthRepository? = null,
+    private var sessionRepository: SessionRepository? = null,
+    private var patientProfileRepository: PatientProfileRepository? = null
 ) : ViewModel() {
+
+    fun configureRepositories(
+        authRepository: AuthRepository,
+        sessionRepository: SessionRepository,
+        patientProfileRepository: PatientProfileRepository
+    ) {
+        if (this.authRepository == null) {
+            this.authRepository = authRepository
+        }
+        if (this.sessionRepository == null) {
+            this.sessionRepository = sessionRepository
+        }
+        if (this.patientProfileRepository == null) {
+            this.patientProfileRepository = patientProfileRepository
+        }
+    }
 
     // Login State
     var loginEmail by mutableStateOf("")
@@ -43,24 +60,36 @@ class AuthViewModel(
     var profileSetupLoading by mutableStateOf(false)
     var profileSetupSuccess by mutableStateOf(false)
 
-    val currentUser = authRepository.currentUser
+    var sessionDisplayName by mutableStateOf<String?>(null)
+        private set
+
+    fun hasActiveSession(): Boolean =
+        authRepository?.hasValidSession() ?: sessionRepository?.hasValidSession() ?: false
 
     fun login(onSuccess: () -> Unit) {
         if (loginEmail.isBlank() || loginPassword.isBlank()) {
             loginError = "Please fill in all fields"
             return
         }
+        val repo = authRepository
+        if (repo == null) {
+            loginError = "Authentication client is not initialized."
+            return
+        }
+
         loginLoading = true
         loginError = null
 
         viewModelScope.launch {
-            val result = authRepository.login(loginEmail.trim(), loginPassword)
+            val result = repo.login(loginEmail.trim(), loginPassword)
             loginLoading = false
             if (result.isSuccess) {
+                val auth = result.getOrNull()
+                sessionDisplayName = auth?.profile?.fullName ?: auth?.profile?.email ?: loginEmail.trim()
                 loginSuccess = true
                 onSuccess()
             } else {
-                loginError = result.exceptionOrNull()?.localizedMessage ?: "Login failed"
+                loginError = result.exceptionOrNull()?.message ?: "Invalid email or password"
             }
         }
     }
@@ -70,7 +99,7 @@ class AuthViewModel(
             signupError = "Please fill in all fields"
             return
         }
-        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(signupEmail.trim()).matches()) {
+        if (!signupEmail.trim().contains("@")) {
             signupError = "Please enter a valid email address"
             return
         }
@@ -83,35 +112,29 @@ class AuthViewModel(
             return
         }
 
+        val repo = authRepository
+        if (repo == null) {
+            signupError = "Authentication client is not initialized."
+            return
+        }
+
         signupLoading = true
         signupError = null
 
         viewModelScope.launch {
-            val authResult = authRepository.signup(signupEmail.trim(), signupPassword)
-            if (authResult.isSuccess) {
-                val firebaseUser = authResult.getOrNull()
-                if (firebaseUser != null) {
-                    val user = User(
-                        uid = firebaseUser.uid,
-                        name = signupFullName.trim(),
-                        email = signupEmail.trim(),
-                        role = "patient"
-                    )
-                    val firestoreResult = userRepository.saveUser(user)
-                    signupLoading = false
-                    if (firestoreResult.isSuccess) {
-                        signupSuccess = true
-                        onSuccess()
-                    } else {
-                        signupError = firestoreResult.exceptionOrNull()?.localizedMessage ?: "Failed to save user profile"
-                    }
-                } else {
-                    signupLoading = false
-                    signupError = "User creation failed"
-                }
+            val result = repo.register(
+                fullName = signupFullName.trim(),
+                email = signupEmail.trim(),
+                password = signupPassword
+            )
+            signupLoading = false
+            if (result.isSuccess) {
+                val auth = result.getOrNull()
+                sessionDisplayName = auth?.profile?.fullName ?: signupFullName.trim()
+                signupSuccess = true
+                onSuccess()
             } else {
-                signupLoading = false
-                signupError = authResult.exceptionOrNull()?.localizedMessage ?: "Registration failed"
+                signupError = result.exceptionOrNull()?.message ?: "Registration failed"
             }
         }
     }
@@ -121,20 +144,9 @@ class AuthViewModel(
             forgotError = "Please enter your email address"
             return
         }
-        forgotLoading = true
         forgotError = null
-        forgotMessage = null
-
-        viewModelScope.launch {
-            val result = authRepository.sendPasswordReset(forgotEmail.trim())
-            forgotLoading = false
-            if (result.isSuccess) {
-                forgotMessage = "Password reset email sent. Check your inbox."
-                onComplete()
-            } else {
-                forgotError = result.exceptionOrNull()?.localizedMessage ?: "Failed to send reset email"
-            }
-        }
+        forgotMessage = "Password reset via email is not configured on the backend yet. Please contact support if locked out."
+        onComplete()
     }
 
     fun savePatientProfile(onSuccess: () -> Unit) {
@@ -147,7 +159,25 @@ class AuthViewModel(
     }
 
     fun logout(onComplete: () -> Unit) {
-        authRepository.logout()
-        onComplete()
+        val repo = authRepository
+        if (repo == null) {
+            sessionRepository?.clearSession()
+            sessionDisplayName = null
+            loginSuccess = false
+            signupSuccess = false
+            onComplete()
+            return
+        }
+
+        viewModelScope.launch {
+            repo.logout()
+            sessionDisplayName = null
+            loginSuccess = false
+            signupSuccess = false
+            loginPassword = ""
+            signupPassword = ""
+            signupConfirmPassword = ""
+            onComplete()
+        }
     }
 }

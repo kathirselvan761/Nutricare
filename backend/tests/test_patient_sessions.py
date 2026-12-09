@@ -180,3 +180,68 @@ class TestAnonymousPatientSessions:
         assert reloaded_doctor is not None
         assert reloaded_doctor.email == "doctor-existing@example.com"
         assert reloaded_doctor.role == "doctor"
+
+    def test_get_and_update_patient_profile(self, client, anonymous_session):
+        headers = anonymous_session["headers"]
+        patient_id = str(anonymous_session["patient_id"])
+
+        # Initially no surveys completed and null name/phone
+        me_res = client.get("/api/patients/me", headers=headers)
+        assert me_res.status_code == 200
+        me_data = me_res.json()
+        assert me_data["id"] == patient_id
+        assert me_data["role"] == "patient"
+        assert me_data["full_name"] is None
+        assert me_data["phone_number"] is None
+        assert me_data["health_survey_completed"] is False
+        assert me_data["diet_survey_completed"] is False
+
+        # Update full_name and phone_number
+        put_res = client.put(
+            "/api/patients/me",
+            json={"full_name": "Aarav Sharma", "phone_number": "+919876543210"},
+            headers=headers,
+        )
+        assert put_res.status_code == 200
+        assert put_res.json()["full_name"] == "Aarav Sharma"
+        assert put_res.json()["phone_number"] == "+919876543210"
+
+        # Partial update preserves full_name
+        partial_res = client.put(
+            "/api/patients/me",
+            json={"phone_number": "+911122334455"},
+            headers=headers,
+        )
+        assert partial_res.status_code == 200
+        assert partial_res.json()["full_name"] == "Aarav Sharma"
+        assert partial_res.json()["phone_number"] == "+911122334455"
+
+        # Submit diet & health surveys -> completion flags become True
+        assert (
+            client.post(
+                "/api/diet-surveys/",
+                json={"food_preference": "Vegetarian"},
+                headers=headers,
+            ).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                "/api/health-surveys/",
+                json={"age": 30, "gender": "Male", "height_cm": 175.0, "weight_kg": 72.0},
+                headers=headers,
+            ).status_code
+            == 200
+        )
+
+        refreshed = client.get("/api/patients/me", headers=headers)
+        assert refreshed.status_code == 200
+        assert refreshed.json()["health_survey_completed"] is True
+        assert refreshed.json()["diet_survey_completed"] is True
+
+    def test_profile_endpoints_require_auth(self, client):
+        assert client.get("/api/patients/me").status_code == 401
+        assert (
+            client.put("/api/patients/me", json={"full_name": "Unauthorized"}).status_code
+            == 401
+        )

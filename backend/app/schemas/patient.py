@@ -1,3 +1,5 @@
+from datetime import datetime
+from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -11,3 +13,23 @@ class AnonymousPatientResponse(BaseModel):
 
 class SessionRevokeResponse(BaseModel):
     message: str
+
+
+class PatientProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone_number: Optional[str] = None
+
+
+class PatientProfileResponse(BaseModel):
+    id: UUID
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    role: str
+    is_active: bool
+    created_at: Optional[datetime] = None
+    health_survey_completed: bool = False
+    diet_survey_completed: bool = False
+
+    class Config:
+        orm_mode = True

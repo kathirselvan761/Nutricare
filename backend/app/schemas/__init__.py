@@ -4,8 +4,15 @@ from app.schemas.diet_survey import (
     DietSurveyUpdate,
     MealData
 )
+from app.schemas.auth import (
+    AuthLoginRequest,
+    AuthRegisterRequest,
+    AuthResponse
+)
 from app.schemas.patient import (
     AnonymousPatientResponse,
+    PatientProfileResponse,
+    PatientProfileUpdate,
     SessionRevokeResponse
 )
 from app.schemas.health_survey import (

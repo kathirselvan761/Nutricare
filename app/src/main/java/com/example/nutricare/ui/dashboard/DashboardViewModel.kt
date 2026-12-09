@@ -5,15 +5,41 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.AuthRepository
-import com.example.nutricare.data.UserRepository
+import com.example.nutricare.data.PatientProfileRepository
+import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.model.User
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 
 class DashboardViewModel(
-    private val authRepository: AuthRepository = AuthRepository(),
-    private val userRepository: UserRepository = UserRepository()
+    private var sessionRepository: SessionRepository? = null,
+    private var patientProfileRepository: PatientProfileRepository? = null,
+    private var authRepository: AuthRepository? = null
 ) : ViewModel() {
+
+    fun configureRepositories(
+        sessionRepository: SessionRepository,
+        patientProfileRepository: PatientProfileRepository,
+        authRepository: AuthRepository? = null
+    ) {
+        val firstInit = this.sessionRepository == null || this.patientProfileRepository == null
+        if (this.sessionRepository == null) {
+            this.sessionRepository = sessionRepository
+        }
+        if (this.patientProfileRepository == null) {
+            this.patientProfileRepository = patientProfileRepository
+        }
+        if (this.authRepository == null && authRepository != null) {
+            this.authRepository = authRepository
+        }
+        if (firstInit && currentUserProfile == null && !isLoading && sessionRepository.hasValidSession()) {
+            loadUserProfile()
+        }
+    }
 
     var currentUserProfile by mutableStateOf<User?>(null)
         private set
@@ -24,30 +50,111 @@ class DashboardViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
-    val currentFirebaseUser = authRepository.currentUser
-
-    init {
-        loadUserProfile()
-    }
-
     fun loadUserProfile() {
-        val uid = currentFirebaseUser?.uid ?: return
+        val sessionRepo = sessionRepository ?: return
+        val profileRepo = patientProfileRepository ?: return
+
+        if (!sessionRepo.hasValidSession()) {
+            currentUserProfile = null
+            return
+        }
+
         isLoading = true
         errorMessage = null
 
         viewModelScope.launch {
-            val result = userRepository.getUser(uid)
+            val profileResult = profileRepo.getProfile()
             isLoading = false
-            if (result.isSuccess) {
-                currentUserProfile = result.getOrNull()
+            if (profileResult.isSuccess) {
+                val profile = profileResult.getOrNull()
+                if (profile != null) {
+                    currentUserProfile = User(
+                        uid = profile.id,
+                        name = profile.fullName?.ifBlank { "" } ?: "",
+                        email = profile.email ?: profile.phoneNumber ?: "NutriCare Patient",
+                        role = profile.role,
+                        healthSurveyCompleted = profile.healthSurveyCompleted,
+                        dietSurveyCompleted = profile.dietSurveyCompleted,
+                        createdAt = parseIsoTimestamp(profile.createdAt)
+                    )
+                }
             } else {
-                errorMessage = result.exceptionOrNull()?.localizedMessage ?: "Failed to load user profile"
+                val ex = profileResult.exceptionOrNull()
+                if (ex is ApiException && ex.statusCode == 401) {
+                    sessionRepo.clearSession()
+                    currentUserProfile = null
+                }
+                errorMessage = ex?.message ?: "Failed to load user profile"
             }
         }
     }
 
+    fun updateProfile(fullName: String?, phoneNumber: String?, onComplete: () -> Unit = {}) {
+        val profileRepo = patientProfileRepository ?: return
+        isLoading = true
+        errorMessage = null
+
+        viewModelScope.launch {
+            val result = profileRepo.updateProfile(fullName = fullName, phoneNumber = phoneNumber)
+            isLoading = false
+            if (result.isSuccess) {
+                val profile = result.getOrNull()
+                if (profile != null) {
+                    currentUserProfile = User(
+                        uid = profile.id,
+                        name = profile.fullName?.ifBlank { "" } ?: "",
+                        email = profile.email ?: profile.phoneNumber ?: "NutriCare Patient",
+                        role = profile.role,
+                        healthSurveyCompleted = profile.healthSurveyCompleted,
+                        dietSurveyCompleted = profile.dietSurveyCompleted,
+                        createdAt = parseIsoTimestamp(profile.createdAt)
+                    )
+                }
+                onComplete()
+            } else {
+                errorMessage = result.exceptionOrNull()?.message ?: "Failed to update profile"
+            }
+        }
+    }
+
+    fun clearProfile() {
+        currentUserProfile = null
+        errorMessage = null
+    }
+
     fun logout(onSuccess: () -> Unit) {
-        authRepository.logout()
-        onSuccess()
+        val authRepo = authRepository
+        if (authRepo == null) {
+            sessionRepository?.clearSession()
+            clearProfile()
+            onSuccess()
+            return
+        }
+
+        viewModelScope.launch {
+            authRepo.logout()
+            clearProfile()
+            onSuccess()
+        }
+    }
+
+    private fun parseIsoTimestamp(iso: String?): Long {
+        if (iso.isNullOrBlank()) return System.currentTimeMillis()
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'"
+        )
+        for (pattern in formats) {
+            try {
+                val sdf = SimpleDateFormat(pattern, Locale.US)
+                sdf.timeZone = TimeZone.getTimeZone("UTC")
+                val date = sdf.parse(iso)
+                if (date != null) return date.time
+            } catch (_: Exception) {
+            }
+        }
+        return System.currentTimeMillis()
     }
 }

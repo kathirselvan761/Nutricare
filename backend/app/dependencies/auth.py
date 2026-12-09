@@ -3,6 +3,7 @@ import secrets
 from datetime import datetime, timezone
 from typing import Optional
 
+import bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
@@ -21,6 +22,24 @@ def generate_access_token() -> str:
 def hash_token(token: str) -> str:
     """Return the SHA-256 hex digest of a raw access token."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def hash_password(password: str) -> str:
+    """Hash a plaintext password using bcrypt."""
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain_password: str, password_hash: Optional[str]) -> bool:
+    """Verify a plaintext password against a stored bcrypt hash."""
+    if not password_hash:
+        return False
+    try:
+        return bcrypt.checkpw(
+            plain_password.encode("utf-8"),
+            password_hash.encode("utf-8"),
+        )
+    except ValueError:
+        return False
 
 
 def _unauthorized(detail: str = "Invalid or expired session token") -> HTTPException:

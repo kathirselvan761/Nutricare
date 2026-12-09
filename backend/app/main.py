@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.database import engine, Base
+from app.routers.auth import router as auth_router
 from app.routers.diet_survey import router as diet_survey_router
 from app.routers.health_survey import router as health_survey_router
 from app.routers.patient import router as patient_router
@@ -20,6 +21,7 @@ app = FastAPI(
     description="Backend API for NutriCare AI",
     version="1.0.0"
 )
+app.include_router(auth_router)
 app.include_router(diet_survey_router)
 app.include_router(health_survey_router)
 app.include_router(patient_router)

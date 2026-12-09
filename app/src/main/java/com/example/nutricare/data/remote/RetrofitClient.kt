@@ -2,8 +2,10 @@ package com.example.nutricare.data.remote
 
 import android.content.Context
 import com.example.nutricare.BuildConfig
+import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
 import com.example.nutricare.data.HealthSurveyRepository
+import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.local.SessionManager
 import okhttp3.OkHttpClient
@@ -28,6 +30,12 @@ object RetrofitClient {
 
     @Volatile
     private var healthSurveyRepositoryInstance: HealthSurveyRepository? = null
+
+    @Volatile
+    private var patientProfileRepositoryInstance: PatientProfileRepository? = null
+
+    @Volatile
+    private var authRepositoryInstance: AuthRepository? = null
 
     fun createRetrofit(
         sessionManager: SessionManager,
@@ -122,6 +130,27 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(HealthSurveyApiService::class.java)
             ).also {
                 healthSurveyRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getPatientProfileRepository(context: Context): PatientProfileRepository {
+        return patientProfileRepositoryInstance ?: synchronized(this) {
+            patientProfileRepositoryInstance ?: PatientProfileRepository(
+                apiService = getRetrofit(context).create(PatientApiService::class.java)
+            ).also {
+                patientProfileRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAuthRepository(context: Context): AuthRepository {
+        return authRepositoryInstance ?: synchronized(this) {
+            authRepositoryInstance ?: AuthRepository(
+                sessionManager = getSessionManager(context),
+                apiService = getRetrofit(context).create(PatientApiService::class.java)
+            ).also {
+                authRepositoryInstance = it
             }
         }
     }

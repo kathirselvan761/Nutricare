@@ -20,7 +20,7 @@ fun HomeScreen(
     viewModel: AuthViewModel,
     onLogout: () -> Unit
 ) {
-    val currentUser = viewModel.currentUser
+    val displayName = viewModel.sessionDisplayName ?: "Patient"
 
     Column(
         modifier = Modifier
@@ -62,7 +62,7 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Welcome back,\n${currentUser?.email ?: "Patient"}",
+            text = "Welcome back,\n$displayName",
             fontSize = 28.sp,
             fontWeight = FontWeight.ExtraBold,
             color = DarkGreen,

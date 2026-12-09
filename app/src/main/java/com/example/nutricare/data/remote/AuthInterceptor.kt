@@ -12,9 +12,12 @@ class AuthInterceptor(
         val originalRequest = chain.request()
         val path = originalRequest.url.encodedPath
 
-        // Do not attach Authorization header when creating a new anonymous session
-        if (originalRequest.method.equals("POST", ignoreCase = true) &&
-            path.endsWith("/api/patients/anonymous")
+        // Do not attach Authorization header to unauthenticated auth/bootstrap endpoints
+        if (originalRequest.method.equals("POST", ignoreCase = true) && (
+                path.endsWith("/api/patients/anonymous") ||
+                path.endsWith("/api/auth/register") ||
+                path.endsWith("/api/auth/login")
+            )
         ) {
             return chain.proceed(originalRequest)
         }
