@@ -11,8 +11,8 @@ val localProperties = Properties().apply {
         file.inputStream().use { load(it) }
     }
 }
-val configuredBaseUrl = (project.findProperty("NUTRICARE_BASE_URL") as? String)
-    ?: localProperties.getProperty("nutricare.baseUrl")
+val configuredBaseUrl = (project.findProperty("NUTRICARE_BASE_URL") as? String)?.trim()
+    ?: localProperties.getProperty("nutricare.baseUrl")?.trim()
     ?: "http://10.0.2.2:8000/"
 
 android {

@@ -1,0 +1,132 @@
+.\gradlew.bat installDebug
+
+postgresql://postgres.ybapcuypzesyiqoutszy:[YOUR-DATABASE-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:5432/postgres
+
+host=aws-1-ap-south-1.pooler.supabase.com
+port=5432
+database=postgres
+user=postgres.ybapcuypzesyiqoutszy
+
+npx skills add supabase/agent-skills
+
+
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install fastapi uvicorn sqlalchemy "psycopg[binary]" python-dotenv
+uvicorn app.main:app --reload
+
+user id : c03a4411-ac4a-4483-be7c-98354f09102c
+
+
+{
+  "patient_id": "6c31174e-d5b2-4df1-b965-efde6b12a400",
+  "access_token": "_VIL1Qz-5Vozw9_2eSdlyd32B5-i1IxJqR0ItR2EaD0",
+  "token_type": "bearer"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//DATABASE_URL=postgresql://postgres.ybapcuypzesyiqoutszy:Mindmatrix@123@@aws-1-ap-south-1.pooler.supabase.com:5432/postgres
+
+host=aws-1-ap-south-1.pooler.supabase.com
+port=5432
+database=postgres
+user=postgres.ybapcuypzesyiqoutszy
+password=Mindmatrix@123@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1. Connection string
+Copy the connection details for your database.
+Details:
+Shared pooler
+If your database password contains special characters, percent-encode them in the connection string.
+Connection parameters
+host:aws-1-ap-south-1.pooler.supabase.com
+port:5432
+database:postgres
+user:postgres.ybapcuypzesyiqoutszy
+Code:
+File: Code
+```
+postgresql://postgres.ybapcuypzesyiqoutszy:[YOUR-DATABASE-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:5432/postgres
+```
+
+2. Install Agent Skills (optional)
+Agent Skills give AI coding tools ready-made instructions, scripts, and resources for working with Supabase more accurately and efficiently.
+Code:
+File: Code
+```
+npx skills add supabase/agent-skills
+```

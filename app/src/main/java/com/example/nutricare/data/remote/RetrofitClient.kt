@@ -72,12 +72,14 @@ object RetrofitClient {
         }
 
         val okHttpClient = OkHttpClient.Builder()
+            .retryOnConnectionFailure(false)
             .addInterceptor(AuthInterceptor(sessionManager))
             .addInterceptor(diagnosticInterceptor)
             .addInterceptor(loggingInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
             .build()
 
         return Retrofit.Builder()

@@ -203,4 +203,30 @@ class AuthIntegrationTest {
         assertEquals("/api/patients/session/revoke", req.path)
         assertEquals("Bearer tok_to_revoke", req.getHeader("Authorization"))
     }
+
+    @Test
+    fun networkFailure_preservesExistingSessionToken_andDoesNotRetryPost() = runTest(testDispatcher) {
+        val existingUuid = "550e8400-e29b-41d4-a716-446655440000"
+        sessionManager.saveSession(existingUuid, "valid_existing_token")
+
+        // Simulate unreachable/stopped server
+        mockServer.shutdown()
+
+        val dashVm = DashboardViewModel(sessionRepository, profileRepository, authRepository)
+        dashVm.loadUserProfile()
+        repeat(40) {
+            advanceUntilIdle()
+            if (!dashVm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+
+        // Token must NOT be cleared on transient network failure
+        assertTrue(sessionManager.hasValidSession())
+        assertEquals("valid_existing_token", sessionManager.getAccessToken())
+
+        // Registration POST fails cleanly without creating local session
+        val regRes = authRepository.register("Test User", "test@example.com", "Password123")
+        assertTrue(regRes.isFailure)
+        assertEquals("valid_existing_token", sessionManager.getAccessToken())
+    }
 }
