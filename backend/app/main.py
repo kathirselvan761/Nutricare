@@ -1,5 +1,9 @@
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine, Base
 from app.routers.auth import router as auth_router
@@ -21,11 +25,30 @@ app = FastAPI(
     description="Backend API for NutriCare AI",
     version="1.0.0"
 )
+
+# CORS Configuration
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register existing API routers
 app.include_router(auth_router)
 app.include_router(diet_survey_router)
 app.include_router(health_survey_router)
 app.include_router(patient_router)
 
+
+# Root endpoint
 @app.get("/")
 def home():
     return {
@@ -34,6 +57,7 @@ def home():
     }
 
 
+# Health check endpoint for Render
 @app.get("/health")
 def health_check():
     try:
@@ -45,14 +69,17 @@ def health_check():
             "database": "connected"
         }
 
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "database": "disconnected",
-            "error": str(e)
-        }
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "unhealthy",
+                "database": "disconnected"
+            }
+        )
 
 
+# Database tables endpoint
 @app.get("/database/tables")
 def database_tables():
     return {
