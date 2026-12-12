@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine, Base
+from app.routers.admin import router as admin_router
 from app.routers.auth import router as auth_router
 from app.routers.diet_survey import router as diet_survey_router
 from app.routers.health_survey import router as health_survey_router
@@ -42,6 +43,7 @@ app.add_middleware(
 )
 
 # Register existing API routers
+app.include_router(admin_router)
 app.include_router(auth_router)
 app.include_router(diet_survey_router)
 app.include_router(health_survey_router)

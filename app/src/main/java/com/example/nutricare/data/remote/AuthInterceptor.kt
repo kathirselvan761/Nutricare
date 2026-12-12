@@ -16,7 +16,8 @@ class AuthInterceptor(
         if (originalRequest.method.equals("POST", ignoreCase = true) && (
                 path.endsWith("/api/patients/anonymous") ||
                 path.endsWith("/api/auth/register") ||
-                path.endsWith("/api/auth/login")
+                path.endsWith("/api/auth/login") ||
+                path.endsWith("/api/admin/login")
             )
         ) {
             return chain.proceed(originalRequest)

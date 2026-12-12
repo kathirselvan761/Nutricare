@@ -22,7 +22,8 @@ fun LoginScreen(
     viewModel: AuthViewModel,
     onLoginSuccess: () -> Unit,
     onNavigateToSignup: () -> Unit,
-    onForgotPasswordClick: () -> Unit
+    onForgotPasswordClick: () -> Unit,
+    onNavigateToAdminLogin: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -171,6 +172,19 @@ fun LoginScreen(
             shape = RoundedCornerShape(28.dp)
         ) {
             Text("Create Account", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TextButton(onClick = onNavigateToAdminLogin) {
+                Text(
+                    text = "Admin Portal",
+                    color = DarkGreen,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))

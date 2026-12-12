@@ -4,5 +4,6 @@ from app.dependencies.auth import (
     get_current_session,
     hash_password,
     hash_token,
+    require_admin,
     verify_password,
 )

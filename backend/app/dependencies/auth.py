@@ -100,3 +100,15 @@ def get_current_session(
 ) -> PatientSession:
     """Return the authenticated active PatientSession record."""
     return context[1]
+
+
+def require_admin(
+    current_user: User = Depends(get_current_patient),
+) -> User:
+    """Verify the authenticated user has admin role."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required",
+        )
+    return current_user
