@@ -6,6 +6,8 @@ import com.example.nutricare.data.remote.AdminAuthResponse
 import com.example.nutricare.data.remote.AdminLoginRequest
 import com.example.nutricare.data.remote.AdminOverviewResponse
 import com.example.nutricare.data.remote.AdminProfileResponse
+import com.example.nutricare.data.remote.DoctorApprovalResponse
+import com.example.nutricare.data.remote.DoctorSummaryResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.google.gson.JsonParseException
 import retrofit2.Response
@@ -53,6 +55,22 @@ class AdminRepository(
 
     suspend fun getOverview(): Result<AdminOverviewResponse> {
         return executeGet { apiService.getOverview() }
+    }
+
+    suspend fun getPendingDoctors(): Result<List<DoctorSummaryResponse>> {
+        return executeGet { apiService.getPendingDoctors() }
+    }
+
+    suspend fun getApprovedDoctors(): Result<List<DoctorSummaryResponse>> {
+        return executeGet { apiService.getApprovedDoctors() }
+    }
+
+    suspend fun getDoctorDetails(doctorId: String): Result<DoctorSummaryResponse> {
+        return executeGet { apiService.getDoctorDetails(doctorId) }
+    }
+
+    suspend fun approveDoctor(doctorId: String): Result<DoctorApprovalResponse> {
+        return executeGet { apiService.approveDoctor(doctorId) }
     }
 
     suspend fun logout(): Result<Unit> {

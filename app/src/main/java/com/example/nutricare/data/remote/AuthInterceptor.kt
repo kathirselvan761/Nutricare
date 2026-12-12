@@ -17,7 +17,8 @@ class AuthInterceptor(
                 path.endsWith("/api/patients/anonymous") ||
                 path.endsWith("/api/auth/register") ||
                 path.endsWith("/api/auth/login") ||
-                path.endsWith("/api/admin/login")
+                path.endsWith("/api/admin/login") ||
+                path.endsWith("/api/doctors/register")
             )
         ) {
             return chain.proceed(originalRequest)

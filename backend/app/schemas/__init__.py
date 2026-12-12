@@ -4,6 +4,12 @@ from app.schemas.diet_survey import (
     DietSurveyUpdate,
     MealData
 )
+from app.schemas.doctor import (
+    DoctorApprovalResponse,
+    DoctorRegisterRequest,
+    DoctorRegisterResponse,
+    DoctorSummaryResponse
+)
 from app.schemas.admin import (
     AdminAuthResponse,
     AdminLoginRequest,

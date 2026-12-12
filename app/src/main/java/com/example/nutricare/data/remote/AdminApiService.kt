@@ -5,6 +5,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 data class AdminLoginRequest(
     @SerializedName("email") val email: String,
@@ -50,4 +51,20 @@ interface AdminApiService {
 
     @POST("api/admin/logout")
     suspend fun logout(): Response<SessionRevokeResponse>
+
+    @GET("api/admin/doctors/pending")
+    suspend fun getPendingDoctors(): Response<List<DoctorSummaryResponse>>
+
+    @GET("api/admin/doctors/approved")
+    suspend fun getApprovedDoctors(): Response<List<DoctorSummaryResponse>>
+
+    @GET("api/admin/doctors/{doctor_id}")
+    suspend fun getDoctorDetails(
+        @Path("doctor_id") doctorId: String
+    ): Response<DoctorSummaryResponse>
+
+    @POST("api/admin/doctors/{doctor_id}/approve")
+    suspend fun approveDoctor(
+        @Path("doctor_id") doctorId: String
+    ): Response<DoctorApprovalResponse>
 }

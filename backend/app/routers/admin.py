@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
@@ -10,13 +11,16 @@ from app.dependencies import (
     require_admin,
     verify_password,
 )
-from app.models import DietSurvey, HealthSurvey, PatientSession, User
+from app.models import DietSurvey, Doctor, HealthSurvey, PatientSession, User
 from app.routers.auth import _issue_session_for_user
+from app.routers.doctor import build_doctor_summary
 from app.schemas import (
     AdminAuthResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
     AdminProfileResponse,
+    DoctorApprovalResponse,
+    DoctorSummaryResponse,
     SessionRevokeResponse,
 )
 
@@ -105,3 +109,87 @@ def logout_admin(
     session.revoked_at = datetime.now(timezone.utc)
     db.commit()
     return SessionRevokeResponse(message="Admin session revoked successfully")
+
+
+@router.get("/doctors/pending", response_model=list[DoctorSummaryResponse])
+def list_pending_doctors(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List all doctors awaiting admin approval."""
+    rows = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.verification_status == "pending")
+        .order_by(Doctor.created_at.asc())
+        .all()
+    )
+    return [build_doctor_summary(doctor, user) for doctor, user in rows]
+
+
+@router.get("/doctors/approved", response_model=list[DoctorSummaryResponse])
+def list_approved_doctors(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List all admin-approved doctors."""
+    rows = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.verification_status == "approved")
+        .order_by(Doctor.created_at.desc())
+        .all()
+    )
+    return [build_doctor_summary(doctor, user) for doctor, user in rows]
+
+
+@router.get("/doctors/{doctor_id}", response_model=DoctorSummaryResponse)
+def get_doctor_details(
+    doctor_id: UUID,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Retrieve details for a specific doctor registration."""
+    row = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.id == doctor_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor not found",
+        )
+    doctor, user = row
+    return build_doctor_summary(doctor, user)
+
+
+@router.post("/doctors/{doctor_id}/approve", response_model=DoctorApprovalResponse)
+def approve_doctor(
+    doctor_id: UUID,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Approve a pending doctor registration."""
+    row = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.id == doctor_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor not found",
+        )
+
+    doctor, user = row
+    doctor.verification_status = "approved"
+    db.commit()
+    db.refresh(doctor)
+
+    return DoctorApprovalResponse(
+        message="Doctor approved successfully",
+        doctor=build_doctor_summary(doctor, user),
+    )

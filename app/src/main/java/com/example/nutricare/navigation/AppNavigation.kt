@@ -9,6 +9,7 @@ import com.example.nutricare.ui.admin.*
 import com.example.nutricare.ui.auth.*
 import com.example.nutricare.ui.dashboard.*
 import com.example.nutricare.ui.dietsurvey.*
+import com.example.nutricare.ui.doctor.*
 import com.example.nutricare.ui.healthsurvey.*
 
 @Composable
@@ -17,21 +18,29 @@ fun AppNavigation() {
     val sessionRepository = remember(context) { RetrofitClient.getSessionRepository(context) }
     val authRepository = remember(context) { RetrofitClient.getAuthRepository(context) }
     val adminRepository = remember(context) { RetrofitClient.getAdminRepository(context) }
+    val doctorRepository = remember(context) { RetrofitClient.getDoctorRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
 
     val authViewModel: AuthViewModel = viewModel()
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
+    val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
+    val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
     val dietSurveyViewModel: DietSurveyViewModel = viewModel()
 
     authViewModel.configureRepositories(authRepository, sessionRepository, patientProfileRepository)
     adminAuthViewModel.configureRepository(adminRepository)
+    adminDoctorViewModel.configureRepository(adminRepository)
+    doctorRegistrationViewModel.configureRepository(doctorRepository)
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
+
+    var selectedDoctorId by remember { mutableStateOf<String?>(null) }
+    var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
 
     var currentScreen by remember {
         mutableStateOf(
@@ -66,7 +75,8 @@ fun AppNavigation() {
                 },
                 onNavigateToSignup = { currentScreen = "SIGNUP" },
                 onForgotPasswordClick = { showForgotPassword = true },
-                onNavigateToAdminLogin = { currentScreen = "ADMIN_LOGIN" }
+                onNavigateToAdminLogin = { currentScreen = "ADMIN_LOGIN" },
+                onNavigateToDoctorRegister = { currentScreen = "DOCTOR_REGISTER" }
             )
             if (showForgotPassword) {
                 ForgotPasswordDialog(
@@ -154,9 +164,42 @@ fun AppNavigation() {
             )
         }
         "ADMIN_VERIFIED" -> {
-            AdminVerifiedScreen(
-                viewModel = adminAuthViewModel,
+            AdminDashboardScreen(
+                authViewModel = adminAuthViewModel,
+                doctorViewModel = adminDoctorViewModel,
+                onDoctorClick = { doc ->
+                    adminDoctorViewModel.selectDoctor(doc)
+                    selectedDoctorId = doc.doctorId
+                    doctorDetailsReturnScreen = "ADMIN_VERIFIED"
+                    currentScreen = "ADMIN_DOCTOR_DETAILS"
+                },
+                onNavigateToApproved = { currentScreen = "ADMIN_APPROVED_DOCTORS" },
                 onLogout = { currentScreen = "LOGIN" }
+            )
+        }
+        "ADMIN_DOCTOR_DETAILS" -> {
+            DoctorDetailsScreen(
+                viewModel = adminDoctorViewModel,
+                doctorId = selectedDoctorId,
+                onNavigateBack = { currentScreen = doctorDetailsReturnScreen }
+            )
+        }
+        "ADMIN_APPROVED_DOCTORS" -> {
+            ApprovedDoctorsScreen(
+                viewModel = adminDoctorViewModel,
+                onDoctorClick = { doc ->
+                    adminDoctorViewModel.selectDoctor(doc)
+                    selectedDoctorId = doc.doctorId
+                    doctorDetailsReturnScreen = "ADMIN_APPROVED_DOCTORS"
+                    currentScreen = "ADMIN_DOCTOR_DETAILS"
+                },
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
+            )
+        }
+        "DOCTOR_REGISTER" -> {
+            DoctorRegistrationScreen(
+                viewModel = doctorRegistrationViewModel,
+                onNavigateBack = { currentScreen = "LOGIN" }
             )
         }
     }

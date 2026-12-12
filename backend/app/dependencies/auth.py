@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import PatientSession, User
+from app.models import Doctor, PatientSession, User
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -112,3 +112,24 @@ def require_admin(
             detail="Admin privileges required",
         )
     return current_user
+
+
+def require_approved_doctor(
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+) -> tuple[User, Doctor]:
+    """Verify the authenticated user is an approved doctor."""
+    if current_user.role != "doctor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor privileges required",
+        )
+
+    doctor = db.query(Doctor).filter(Doctor.user_id == current_user.id).first()
+    if not doctor or doctor.verification_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor account is pending admin approval",
+        )
+
+    return current_user, doctor
