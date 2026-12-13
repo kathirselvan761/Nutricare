@@ -19,6 +19,7 @@ fun AppNavigation() {
     val authRepository = remember(context) { RetrofitClient.getAuthRepository(context) }
     val adminRepository = remember(context) { RetrofitClient.getAdminRepository(context) }
     val doctorRepository = remember(context) { RetrofitClient.getDoctorRepository(context) }
+    val aiRepository = remember(context) { RetrofitClient.getAiRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
@@ -26,6 +27,7 @@ fun AppNavigation() {
     val authViewModel: AuthViewModel = viewModel()
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
     val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
+    val aiStatusViewModel: AiStatusViewModel = viewModel()
     val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
     val doctorPortalViewModel: DoctorPortalViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
@@ -35,6 +37,7 @@ fun AppNavigation() {
     authViewModel.configureRepositories(authRepository, sessionRepository, patientProfileRepository)
     adminAuthViewModel.configureRepository(adminRepository)
     adminDoctorViewModel.configureRepository(adminRepository)
+    aiStatusViewModel.configureRepository(aiRepository)
     doctorRegistrationViewModel.configureRepository(doctorRepository)
     doctorPortalViewModel.configureRepository(doctorRepository)
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
@@ -179,7 +182,14 @@ fun AppNavigation() {
                     currentScreen = "ADMIN_DOCTOR_DETAILS"
                 },
                 onNavigateToApproved = { currentScreen = "ADMIN_APPROVED_DOCTORS" },
+                onNavigateToAiStatus = { currentScreen = "ADMIN_AI_STATUS" },
                 onLogout = { currentScreen = "LOGIN" }
+            )
+        }
+        "ADMIN_AI_STATUS" -> {
+            AiStatusScreen(
+                viewModel = aiStatusViewModel,
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
             )
         }
         "ADMIN_DOCTOR_DETAILS" -> {

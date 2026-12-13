@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ fun AdminDashboardScreen(
     doctorViewModel: AdminDoctorViewModel,
     onDoctorClick: (DoctorSummaryResponse) -> Unit,
     onNavigateToApproved: () -> Unit,
+    onNavigateToAiStatus: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     LaunchedEffect(Unit) {
@@ -111,6 +113,27 @@ fun AdminDashboardScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "View Approved Doctors List",
+                        color = DarkGreen,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedButton(
+                    onClick = onNavigateToAiStatus,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = DarkGreen,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "AI Model Status",
                         color = DarkGreen,
                         fontWeight = FontWeight.Bold
                     )
