@@ -5,7 +5,11 @@ from app.schemas.diet_survey import (
     MealData
 )
 from app.schemas.doctor import (
+    AssignedPatientDetailResponse,
+    AssignedPatientResponse,
     DoctorApprovalResponse,
+    DoctorAuthResponse,
+    DoctorLoginRequest,
     DoctorRegisterRequest,
     DoctorRegisterResponse,
     DoctorSummaryResponse

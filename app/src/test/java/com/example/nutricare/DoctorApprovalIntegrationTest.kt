@@ -65,7 +65,7 @@ class DoctorApprovalIntegrationTest {
             baseUrl = mockServer.url("/").toString()
         )
         adminRepository = AdminRepository(sessionManager, retrofit.create(AdminApiService::class.java))
-        doctorRepository = DoctorRepository(retrofit.create(DoctorApiService::class.java))
+        doctorRepository = DoctorRepository(sessionManager, retrofit.create(DoctorApiService::class.java))
     }
 
     @After

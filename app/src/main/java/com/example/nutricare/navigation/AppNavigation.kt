@@ -27,6 +27,7 @@ fun AppNavigation() {
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
     val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
     val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
+    val doctorPortalViewModel: DoctorPortalViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
     val dietSurveyViewModel: DietSurveyViewModel = viewModel()
@@ -35,17 +36,20 @@ fun AppNavigation() {
     adminAuthViewModel.configureRepository(adminRepository)
     adminDoctorViewModel.configureRepository(adminRepository)
     doctorRegistrationViewModel.configureRepository(doctorRepository)
+    doctorPortalViewModel.configureRepository(doctorRepository)
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
 
     var selectedDoctorId by remember { mutableStateOf<String?>(null) }
     var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
+    var selectedAssignedPatientId by remember { mutableStateOf<String?>(null) }
 
     var currentScreen by remember {
         mutableStateOf(
             when {
                 adminAuthViewModel.hasAdminSession() -> "ADMIN_VERIFIED"
+                doctorPortalViewModel.hasDoctorSession() -> "DOCTOR_DASHBOARD"
                 authViewModel.hasActiveSession() -> "DASHBOARD"
                 else -> "ONBOARDING"
             }
@@ -76,7 +80,8 @@ fun AppNavigation() {
                 onNavigateToSignup = { currentScreen = "SIGNUP" },
                 onForgotPasswordClick = { showForgotPassword = true },
                 onNavigateToAdminLogin = { currentScreen = "ADMIN_LOGIN" },
-                onNavigateToDoctorRegister = { currentScreen = "DOCTOR_REGISTER" }
+                onNavigateToDoctorRegister = { currentScreen = "DOCTOR_REGISTER" },
+                onNavigateToDoctorLogin = { currentScreen = "DOCTOR_LOGIN" }
             )
             if (showForgotPassword) {
                 ForgotPasswordDialog(
@@ -200,6 +205,54 @@ fun AppNavigation() {
             DoctorRegistrationScreen(
                 viewModel = doctorRegistrationViewModel,
                 onNavigateBack = { currentScreen = "LOGIN" }
+            )
+        }
+        "DOCTOR_LOGIN" -> {
+            DoctorLoginScreen(
+                viewModel = doctorPortalViewModel,
+                onLoginSuccess = { currentScreen = "DOCTOR_DASHBOARD" },
+                onNavigateToRegister = { currentScreen = "DOCTOR_REGISTER" },
+                onNavigateBack = { currentScreen = "LOGIN" }
+            )
+        }
+        "DOCTOR_DASHBOARD" -> {
+            DoctorDashboardScreen(
+                viewModel = doctorPortalViewModel,
+                onNavigateToPatients = { currentScreen = "DOCTOR_PATIENTS" },
+                onLogout = { currentScreen = "LOGIN" }
+            )
+        }
+        "DOCTOR_PATIENTS" -> {
+            MyPatientsScreen(
+                viewModel = doctorPortalViewModel,
+                onPatientClick = { patient ->
+                    selectedAssignedPatientId = patient.patientId
+                    currentScreen = "DOCTOR_PATIENT_DETAILS"
+                },
+                onNavigateBack = { currentScreen = "DOCTOR_DASHBOARD" }
+            )
+        }
+        "DOCTOR_PATIENT_DETAILS" -> {
+            DoctorPatientDetailsScreen(
+                viewModel = doctorPortalViewModel,
+                patientId = selectedAssignedPatientId,
+                onViewHealthSurvey = { currentScreen = "DOCTOR_PATIENT_HEALTH_SURVEY" },
+                onViewDietSurvey = { currentScreen = "DOCTOR_PATIENT_DIET_SURVEY" },
+                onNavigateBack = { currentScreen = "DOCTOR_PATIENTS" }
+            )
+        }
+        "DOCTOR_PATIENT_HEALTH_SURVEY" -> {
+            DoctorHealthSurveyViewScreen(
+                viewModel = doctorPortalViewModel,
+                patientId = selectedAssignedPatientId,
+                onNavigateBack = { currentScreen = "DOCTOR_PATIENT_DETAILS" }
+            )
+        }
+        "DOCTOR_PATIENT_DIET_SURVEY" -> {
+            DoctorDietSurveyViewScreen(
+                viewModel = doctorPortalViewModel,
+                patientId = selectedAssignedPatientId,
+                onNavigateBack = { currentScreen = "DOCTOR_PATIENT_DETAILS" }
             )
         }
     }

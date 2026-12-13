@@ -24,7 +24,8 @@ fun LoginScreen(
     onNavigateToSignup: () -> Unit,
     onForgotPasswordClick: () -> Unit,
     onNavigateToAdminLogin: () -> Unit = {},
-    onNavigateToDoctorRegister: () -> Unit = {}
+    onNavigateToDoctorRegister: () -> Unit = {},
+    onNavigateToDoctorLogin: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -182,9 +183,17 @@ fun LoginScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            TextButton(onClick = onNavigateToDoctorLogin) {
+                Text(
+                    text = "Doctor Portal",
+                    color = DarkGreen,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp
+                )
+            }
             TextButton(onClick = onNavigateToDoctorRegister) {
                 Text(
-                    text = "Doctor Registration",
+                    text = "Register Doctor",
                     color = DarkGreen,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp

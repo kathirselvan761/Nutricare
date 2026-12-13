@@ -179,6 +179,7 @@ object RetrofitClient {
     fun getDoctorRepository(context: Context): DoctorRepository {
         return doctorRepositoryInstance ?: synchronized(this) {
             doctorRepositoryInstance ?: DoctorRepository(
+                sessionManager = getSessionManager(context),
                 apiService = getRetrofit(context).create(DoctorApiService::class.java)
             ).also {
                 doctorRepositoryInstance = it

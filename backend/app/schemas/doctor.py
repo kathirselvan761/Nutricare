@@ -5,6 +5,8 @@ from uuid import UUID
 from pydantic import BaseModel, Field, validator
 
 from app.schemas.auth import EMAIL_REGEX
+from app.schemas.diet_survey import DietSurveyResponse
+from app.schemas.health_survey import HealthSurveyResponse
 
 
 class DoctorRegisterRequest(BaseModel):
@@ -56,3 +58,41 @@ class DoctorRegisterResponse(BaseModel):
 class DoctorApprovalResponse(BaseModel):
     message: str
     doctor: DoctorSummaryResponse
+
+
+class DoctorLoginRequest(BaseModel):
+    email: str = Field(..., max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+
+    @validator("email")
+    def _normalize_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Invalid email address")
+        return cleaned
+
+
+class DoctorAuthResponse(BaseModel):
+    doctor_id: UUID
+    user_id: UUID
+    access_token: str
+    token_type: str = "bearer"
+    verification_status: str
+    doctor: DoctorSummaryResponse
+
+
+class AssignedPatientResponse(BaseModel):
+    patient_id: UUID
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    assigned_at: Optional[datetime] = None
+    assignment_status: str = "active"
+    health_survey_completed: bool = False
+    diet_survey_completed: bool = False
+
+
+class AssignedPatientDetailResponse(BaseModel):
+    patient: AssignedPatientResponse
+    health_survey: Optional[HealthSurveyResponse] = None
+    diet_survey: Optional[DietSurveyResponse] = None

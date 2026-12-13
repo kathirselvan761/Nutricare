@@ -1,16 +1,38 @@
+from datetime import datetime, timezone
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import hash_password, require_approved_doctor
-from app.models import Doctor, User
+from app.dependencies import (
+    get_current_session,
+    hash_password,
+    require_approved_doctor,
+    verify_password,
+)
+from app.models import (
+    DietSurvey,
+    Doctor,
+    DoctorPatientAssignment,
+    HealthSurvey,
+    PatientSession,
+    User,
+)
 from app.routers.auth import _issue_session_for_user
 from app.schemas import (
+    AssignedPatientDetailResponse,
+    AssignedPatientResponse,
+    DietSurveyResponse,
+    DoctorAuthResponse,
+    DoctorLoginRequest,
     DoctorRegisterRequest,
     DoctorRegisterResponse,
     DoctorSummaryResponse,
+    HealthSurveyResponse,
+    SessionRevokeResponse,
 )
 
 router = APIRouter(
@@ -32,6 +54,58 @@ def build_doctor_summary(doctor: Doctor, user: User) -> DoctorSummaryResponse:
         verification_status=doctor.verification_status or "pending",
         created_at=doctor.created_at,
     )
+
+
+def _build_assigned_patient_summary(
+    assignment: DoctorPatientAssignment,
+    patient: User,
+    db: Session,
+) -> AssignedPatientResponse:
+    has_health = (
+        db.query(HealthSurvey.id)
+        .filter(HealthSurvey.patient_id == patient.id)
+        .first()
+        is not None
+    )
+    has_diet = (
+        db.query(DietSurvey.id)
+        .filter(DietSurvey.patient_id == patient.id)
+        .first()
+        is not None
+    )
+    return AssignedPatientResponse(
+        patient_id=patient.id,
+        full_name=patient.full_name,
+        email=patient.email,
+        phone_number=patient.phone_number,
+        assigned_at=assignment.assigned_at,
+        assignment_status=assignment.status or "active",
+        health_survey_completed=has_health,
+        diet_survey_completed=has_diet,
+    )
+
+
+def _get_assigned_patient_or_403(
+    doctor: Doctor,
+    patient_id: UUID,
+    db: Session,
+) -> tuple[DoctorPatientAssignment, User]:
+    row = (
+        db.query(DoctorPatientAssignment, User)
+        .join(User, DoctorPatientAssignment.patient_id == User.id)
+        .filter(
+            DoctorPatientAssignment.doctor_id == doctor.id,
+            DoctorPatientAssignment.patient_id == patient_id,
+            DoctorPatientAssignment.status == "active",
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patient is not assigned to this doctor",
+        )
+    return row
 
 
 @router.post("/register", response_model=DoctorRegisterResponse)
@@ -107,6 +181,70 @@ def register_doctor(
         )
 
 
+@router.post("/login", response_model=DoctorAuthResponse)
+def login_doctor(
+    payload: DoctorLoginRequest,
+    db: Session = Depends(get_db),
+):
+    """Authenticate an admin-approved doctor by email and password."""
+    user = (
+        db.query(User)
+        .filter(func.lower(User.email) == payload.email)
+        .first()
+    )
+    if not user or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Account is inactive",
+        )
+
+    if user.role != "doctor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor privileges required",
+        )
+
+    doctor = db.query(Doctor).filter(Doctor.user_id == user.id).first()
+    if not doctor or doctor.verification_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor account is pending admin approval",
+        )
+
+    raw_token = _issue_session_for_user(user, db)
+    db.commit()
+    db.refresh(user)
+    db.refresh(doctor)
+
+    summary = build_doctor_summary(doctor, user)
+    return DoctorAuthResponse(
+        doctor_id=doctor.id,
+        user_id=user.id,
+        access_token=raw_token,
+        token_type="bearer",
+        verification_status=summary.verification_status,
+        doctor=summary,
+    )
+
+
+@router.post("/logout", response_model=SessionRevokeResponse)
+def logout_doctor(
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    session: PatientSession = Depends(get_current_session),
+    db: Session = Depends(get_db),
+):
+    """Revoke the current approved doctor session."""
+    session.revoked_at = datetime.now(timezone.utc)
+    db.commit()
+    return SessionRevokeResponse(message="Doctor session revoked successfully")
+
+
 @router.get("/me", response_model=DoctorSummaryResponse)
 def get_my_doctor_profile(
     context: tuple[User, Doctor] = Depends(require_approved_doctor),
@@ -114,3 +252,101 @@ def get_my_doctor_profile(
     """Protected Doctor Portal endpoint accessible only to admin-approved doctors."""
     user, doctor = context
     return build_doctor_summary(doctor, user)
+
+
+@router.get("/patients", response_model=list[AssignedPatientResponse])
+def list_assigned_patients(
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """List all active patients assigned to the authenticated doctor."""
+    _, doctor = context
+    rows = (
+        db.query(DoctorPatientAssignment, User)
+        .join(User, DoctorPatientAssignment.patient_id == User.id)
+        .filter(
+            DoctorPatientAssignment.doctor_id == doctor.id,
+            DoctorPatientAssignment.status == "active",
+        )
+        .order_by(DoctorPatientAssignment.assigned_at.desc())
+        .all()
+    )
+    return [_build_assigned_patient_summary(assignment, patient, db) for assignment, patient in rows]
+
+
+@router.get("/patients/{patient_id}", response_model=AssignedPatientDetailResponse)
+def get_assigned_patient_details(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Retrieve assigned patient profile along with latest health and dietary surveys."""
+    _, doctor = context
+    assignment, patient = _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    health_survey = (
+        db.query(HealthSurvey)
+        .filter(HealthSurvey.patient_id == patient.id)
+        .order_by(HealthSurvey.created_at.desc())
+        .first()
+    )
+    diet_survey = (
+        db.query(DietSurvey)
+        .filter(DietSurvey.patient_id == patient.id)
+        .order_by(DietSurvey.created_at.desc())
+        .first()
+    )
+
+    return AssignedPatientDetailResponse(
+        patient=_build_assigned_patient_summary(assignment, patient, db),
+        health_survey=HealthSurveyResponse.from_orm(health_survey) if health_survey else None,
+        diet_survey=DietSurveyResponse.from_orm(diet_survey) if diet_survey else None,
+    )
+
+
+@router.get("/patients/{patient_id}/health-survey", response_model=HealthSurveyResponse)
+def get_assigned_patient_health_survey(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Retrieve the latest health survey for an assigned patient (read-only)."""
+    _, doctor = context
+    _, patient = _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    survey = (
+        db.query(HealthSurvey)
+        .filter(HealthSurvey.patient_id == patient.id)
+        .order_by(HealthSurvey.created_at.desc())
+        .first()
+    )
+    if not survey:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Health survey not found",
+        )
+    return survey
+
+
+@router.get("/patients/{patient_id}/diet-survey", response_model=DietSurveyResponse)
+def get_assigned_patient_diet_survey(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Retrieve the latest dietary survey for an assigned patient (read-only)."""
+    _, doctor = context
+    _, patient = _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    survey = (
+        db.query(DietSurvey)
+        .filter(DietSurvey.patient_id == patient.id)
+        .order_by(DietSurvey.created_at.desc())
+        .first()
+    )
+    if not survey:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dietary survey not found",
+        )
+    return survey
