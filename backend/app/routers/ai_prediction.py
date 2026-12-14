@@ -1,0 +1,275 @@
+import time
+from typing import Any, Callable
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app import config
+from app.database import get_db
+from app.dependencies import get_current_patient
+from app.models import (
+    AiPrediction,
+    DietSurvey,
+    Doctor,
+    DoctorPatientAssignment,
+    HealthSurvey,
+    User,
+)
+from app.schemas import ResearchPredictionRequest, ResearchPredictionResponse
+from app.services.ai_service import fetch_ai_safety
+from app.services.feature_engineering import (
+    FeatureValidationError,
+    build_all_features,
+    build_compliance_features,
+    build_food_features,
+    build_health_features,
+    validate_synthetic_features,
+)
+from app.services.ml_client import MLClient, MLClientError
+
+router = APIRouter(
+    prefix="/api/ai/research",
+    tags=["AI Research Predictions"],
+)
+
+
+def _resolve_target_patient_id(
+    current_user: User,
+    requested_patient_id: UUID | None,
+    db: Session,
+) -> UUID:
+    if current_user.role == "patient":
+        if requested_patient_id is not None and requested_patient_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to run predictions for another patient",
+            )
+        return current_user.id
+
+    if current_user.role == "doctor":
+        if requested_patient_id is None:
+            raise HTTPException(
+                status_code=422,
+                detail="patient_id is required for doctor-initiated research predictions",
+            )
+        doctor = db.query(Doctor).filter(Doctor.user_id == current_user.id).first()
+        if not doctor or doctor.verification_status != "approved":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Approved doctor privileges required",
+            )
+        assignment = (
+            db.query(DoctorPatientAssignment)
+            .filter(
+                DoctorPatientAssignment.doctor_id == doctor.id,
+                DoctorPatientAssignment.patient_id == requested_patient_id,
+                DoctorPatientAssignment.status == "active",
+            )
+            .first()
+        )
+        if not assignment:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Patient is not assigned to this doctor",
+            )
+        return requested_patient_id
+
+    if current_user.role == "admin":
+        if requested_patient_id is None:
+            raise HTTPException(
+                status_code=422,
+                detail="patient_id is required",
+            )
+        return requested_patient_id
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Role is not authorized for research predictions",
+    )
+
+
+async def _enforce_research_safety() -> dict[str, Any]:
+    if not config.ML_RESEARCH_INFERENCE_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Research inference is disabled in backend configuration (ML_RESEARCH_INFERENCE_ENABLED=false)",
+        )
+
+    safety = await fetch_ai_safety(use_cache=False)
+    if not safety.get("available"):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="ML server safety endpoint is unavailable; inference blocked",
+        )
+
+    if not safety.get("research_predictions_enabled", False):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Research inference is disabled by ML server safety policy",
+        )
+
+    return safety
+
+
+async def _run_research_prediction(
+    model_name: str,
+    feature_builder: Callable[[HealthSurvey | None, DietSurvey | None], dict[str, Any]],
+    ml_invoker: Callable[[MLClient, dict[str, Any]], Any],
+    payload: ResearchPredictionRequest,
+    current_user: User,
+    db: Session,
+) -> ResearchPredictionResponse:
+    target_patient_id = _resolve_target_patient_id(current_user, payload.patient_id, db)
+    safety = await _enforce_research_safety()
+
+    if not payload.synthetic_data:
+        raise HTTPException(
+            status_code=422,
+            detail="Real patient data inference is not permitted; external ML server requires synthetic_data=true",
+        )
+
+    if payload.override_features is not None:
+        if not payload.override_features:
+            raise HTTPException(
+                status_code=422,
+                detail="override_features cannot be empty",
+            )
+        try:
+            features = validate_synthetic_features(model_name, payload.override_features)
+        except FeatureValidationError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail=exc.detail,
+            )
+    else:
+        health_survey = (
+            db.query(HealthSurvey)
+            .filter(HealthSurvey.patient_id == target_patient_id)
+            .order_by(HealthSurvey.created_at.desc())
+            .first()
+        )
+        diet_survey = (
+            db.query(DietSurvey)
+            .filter(DietSurvey.patient_id == target_patient_id)
+            .order_by(DietSurvey.created_at.desc())
+            .first()
+        )
+        try:
+            feature_builder(health_survey, diet_survey)
+        except FeatureValidationError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail=exc.detail,
+            )
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Real patient survey data cannot be forwarded to an inference endpoint "
+                "requiring synthetic_data=true; supply synthetic override_features instead"
+            ),
+        )
+
+    client = MLClient()
+    started = time.perf_counter()
+    try:
+        prediction_result = await ml_invoker(client, features)
+    except MLClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elapsed = round(time.perf_counter() - started, 4)
+
+    record = AiPrediction(
+        patient_id=target_patient_id,
+        model_name=model_name,
+        model_version=str(prediction_result.get("model_version")) if prediction_result.get("model_version") else None,
+        input_snapshot=features,
+        prediction_result=prediction_result,
+        prediction_status="success",
+        execution_time=elapsed,
+    )
+    db.add(record)
+    db.commit()
+
+    return ResearchPredictionResponse(
+        patient_id=target_patient_id,
+        model_name=model_name,
+        research_only=True,
+        prediction_status="success",
+        execution_time=elapsed,
+        prediction_result=prediction_result,
+        safety_notice=str(
+            safety.get(
+                "message",
+                "RESEARCH_ONLY: Do not use predictions to prescribe diets or medical treatment.",
+            )
+        ),
+    )
+
+
+@router.post("/predict/food", response_model=ResearchPredictionResponse)
+async def predict_food_research(
+    payload: ResearchPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    return await _run_research_prediction(
+        model_name="food_recommendation",
+        feature_builder=build_food_features,
+        ml_invoker=lambda c, f: c.predict_food(f),
+        payload=payload,
+        current_user=current_user,
+        db=db,
+    )
+
+
+@router.post("/predict/compliance", response_model=ResearchPredictionResponse)
+async def predict_compliance_research(
+    payload: ResearchPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    return await _run_research_prediction(
+        model_name="dietary_compliance",
+        feature_builder=build_compliance_features,
+        ml_invoker=lambda c, f: c.predict_compliance(f),
+        payload=payload,
+        current_user=current_user,
+        db=db,
+    )
+
+
+@router.post("/predict/health", response_model=ResearchPredictionResponse)
+async def predict_health_research(
+    payload: ResearchPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    return await _run_research_prediction(
+        model_name="health_trend",
+        feature_builder=build_health_features,
+        ml_invoker=lambda c, f: c.predict_health(f),
+        payload=payload,
+        current_user=current_user,
+        db=db,
+    )
+
+
+@router.post("/predict/all", response_model=ResearchPredictionResponse)
+async def predict_all_research(
+    payload: ResearchPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    return await _run_research_prediction(
+        model_name="combined_all",
+        feature_builder=build_all_features,
+        ml_invoker=lambda c, f: c.predict_all(
+            food=f["food"],
+            compliance=f["compliance"],
+            health=f["health"],
+            synthetic_data=True,
+        ),
+        payload=payload,
+        current_user=current_user,
+        db=db,
+    )

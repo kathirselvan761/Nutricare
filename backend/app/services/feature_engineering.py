@@ -1,0 +1,477 @@
+"""Feature engineering and contract validation for NutriCare AI ML models.
+
+Exact feature names are sourced from the deployed ML server's /models/*
+metadata. Joblib pipeline files are not present in this repository, so
+encoder.categories_ and numeric imputation statistics must be extracted in
+the ML training repository.
+
+No historical data is fabricated and no arbitrary defaults are assigned to
+missing features.
+"""
+
+from typing import Any, Optional
+
+from app.models import DietSurvey, HealthSurvey
+
+FOOD_FEATURE_NAMES: tuple[str, ...] = (
+    "age",
+    "calculated_bmi",
+    "recorded_condition_count",
+    "condition_status_unknown",
+    "has_hypertension",
+    "has_type2_diabetes",
+    "has_high_cholesterol",
+    "has_prediabetes",
+    "has_anemia",
+    "has_obesity",
+    "has_lactose_intolerance",
+    "has_pcos",
+    "has_ibs",
+    "has_thyroid",
+    "has_gluten_intolerance",
+    "hour_sin",
+    "hour_cos",
+    "gender",
+    "activity_level",
+    "fitness_goal",
+    "dietary_restrictions",
+    "allergies",
+    "cuisine_preferences",
+    "dish_name",
+    "cuisine_type",
+    "context_time_of_day",
+    "context_day",
+    "context_season",
+)
+
+COMPLIANCE_FEATURE_NAMES: tuple[str, ...] = (
+    "health_compliance_rate",
+    "previous_week_compliance",
+    "weekly_compliance_change",
+    "compliance_rolling_3weeks",
+    "compliance_rolling_4weeks",
+    "compliance_std_4weeks",
+    "month",
+    "week_of_year",
+)
+
+HEALTH_FEATURE_NAMES: tuple[str, ...] = (
+    "current_bmi",
+    "bmi_change",
+    "condition_severity_change",
+    "nutritional_gap_score",
+    "compliance_rate",
+    "compliance_improvement",
+    "previous_quarter_bmi",
+    "previous_quarter_compliance",
+    "quarterly_bmi_difference",
+    "quarterly_compliance_difference",
+    "bmi_rolling_2quarters",
+    "compliance_rolling_2quarters",
+    "quarter",
+    "health_trend",
+)
+
+MODEL_FEATURE_MAP: dict[str, tuple[str, ...]] = {
+    "food_recommendation": FOOD_FEATURE_NAMES,
+    "dietary_compliance": COMPLIANCE_FEATURE_NAMES,
+    "health_trend": HEALTH_FEATURE_NAMES,
+}
+
+FEATURE_GAP_REPORT: dict[str, Any] = {
+    "available_from_surveys": [
+        "age",
+        "gender",
+        "calculated_bmi (derived from height_cm, weight_kg)",
+        "current_bmi (derived from height_cm, weight_kg)",
+        "recorded_condition_count (derived from diagnosed_conditions)",
+        "condition_status_unknown (derived from diagnosed_conditions)",
+        "has_* condition flags (derived from diagnosed_conditions)",
+        "activity_level",
+        "dietary_restrictions",
+        "allergies",
+    ],
+    "requires_additional_patient_input": [
+        "fitness_goal",
+        "cuisine_preferences",
+    ],
+    "requires_candidate_dish_and_context": [
+        "dish_name",
+        "cuisine_type",
+        "context_time_of_day",
+        "context_day",
+        "context_season",
+        "hour_sin",
+        "hour_cos",
+    ],
+    "requires_weekly_history": [
+        "health_compliance_rate",
+        "previous_week_compliance",
+        "weekly_compliance_change",
+        "compliance_rolling_3weeks",
+        "compliance_rolling_4weeks",
+        "compliance_std_4weeks",
+        "month",
+        "week_of_year",
+    ],
+    "requires_quarterly_history": [
+        "bmi_change",
+        "condition_severity_change",
+        "nutritional_gap_score",
+        "compliance_rate",
+        "compliance_improvement",
+        "previous_quarter_bmi",
+        "previous_quarter_compliance",
+        "quarterly_bmi_difference",
+        "quarterly_compliance_difference",
+        "bmi_rolling_2quarters",
+        "compliance_rolling_2quarters",
+        "quarter",
+        "health_trend",
+    ],
+    "requires_joblib_metadata": (
+        "Joblib pipeline files are not stored in this repository; "
+        "encoder.categories_ and numeric imputation statistics must be "
+        "extracted in the ML training repository."
+    ),
+}
+
+_CONDITION_ALIASES: dict[str, tuple[str, ...]] = {
+    "has_hypertension": ("hypertension", "high blood pressure"),
+    "has_type2_diabetes": ("type 2 diabetes", "type2 diabetes", "diabetes mellitus"),
+    "has_high_cholesterol": ("high cholesterol", "hyperlipidemia", "cholesterol"),
+    "has_prediabetes": ("prediabetes", "pre-diabetes"),
+    "has_anemia": ("anemia", "anaemia"),
+    "has_obesity": ("obesity", "obese"),
+    "has_lactose_intolerance": ("lactose intolerance",),
+    "has_pcos": ("pcos", "polycystic ovary syndrome"),
+    "has_ibs": ("ibs", "irritable bowel syndrome"),
+    "has_thyroid": ("thyroid", "hypothyroidism", "hyperthyroidism"),
+    "has_gluten_intolerance": ("gluten intolerance", "celiac", "coeliac"),
+}
+
+_FOOD_CATEGORICAL_STR_FIELDS: frozenset[str] = frozenset({
+    "gender",
+    "activity_level",
+    "fitness_goal",
+    "cuisine_type",
+    "dish_name",
+    "context_time_of_day",
+    "context_day",
+    "context_season",
+})
+
+_FOOD_LIST_OR_STR_FIELDS: frozenset[str] = frozenset({
+    "dietary_restrictions",
+    "allergies",
+    "cuisine_preferences",
+})
+
+_FOOD_BINARY_FIELDS: frozenset[str] = frozenset({
+    "condition_status_unknown",
+    *_CONDITION_ALIASES.keys(),
+})
+
+
+class FeatureValidationError(Exception):
+    """Raised when required patient survey records, history, or features are missing/invalid."""
+
+    def __init__(self, missing_fields: list[str], detail: str):
+        self.missing_fields = missing_fields
+        self.detail = detail
+        super().__init__(detail)
+
+
+def calculate_bmi(height_cm: float, weight_kg: float) -> float:
+    """Compute BMI = weight_kg / (height_m ** 2) from verified anthropometric inputs."""
+    if height_cm <= 0 or weight_kg <= 0:
+        raise FeatureValidationError(
+            missing_fields=["health_survey.height_cm", "health_survey.weight_kg"],
+            detail="height_cm and weight_kg must be positive to calculate BMI",
+        )
+    height_m = float(height_cm) / 100.0
+    return round(float(weight_kg) / (height_m * height_m), 2)
+
+
+def extract_condition_flags(diagnosed_conditions: Optional[list[str]]) -> dict[str, int]:
+    """Derive condition count, unknown flag, and 11 condition flags without fabricating data."""
+    if diagnosed_conditions is None:
+        flags = {key: 0 for key in _CONDITION_ALIASES}
+        return {
+            "recorded_condition_count": 0,
+            "condition_status_unknown": 1,
+            **flags,
+        }
+
+    normalized = [
+        c.strip().lower()
+        for c in diagnosed_conditions
+        if isinstance(c, str) and c.strip() and c.strip().lower() != "none"
+    ]
+    flags: dict[str, int] = {}
+    for flag_name, aliases in _CONDITION_ALIASES.items():
+        flags[flag_name] = int(
+            any(alias in cond for cond in normalized for alias in aliases)
+        )
+
+    return {
+        "recorded_condition_count": len(normalized),
+        "condition_status_unknown": 0,
+        **flags,
+    }
+
+
+def _require_health_survey(health_survey: Optional[HealthSurvey]) -> HealthSurvey:
+    if health_survey is None:
+        raise FeatureValidationError(
+            missing_fields=["health_survey"],
+            detail="Patient health survey is required before feature mapping",
+        )
+    missing: list[str] = []
+    if health_survey.age is None:
+        missing.append("health_survey.age")
+    if not health_survey.gender:
+        missing.append("health_survey.gender")
+    if health_survey.height_cm is None:
+        missing.append("health_survey.height_cm")
+    if health_survey.weight_kg is None:
+        missing.append("health_survey.weight_kg")
+    if missing:
+        raise FeatureValidationError(
+            missing_fields=missing,
+            detail=f"Missing required health survey fields: {', '.join(missing)}",
+        )
+    return health_survey
+
+
+def _require_diet_survey(diet_survey: Optional[DietSurvey]) -> DietSurvey:
+    if diet_survey is None:
+        raise FeatureValidationError(
+            missing_fields=["diet_survey"],
+            detail="Patient dietary survey is required before feature mapping",
+        )
+    missing: list[str] = []
+    if not diet_survey.food_preference:
+        missing.append("diet_survey.food_preference")
+    if diet_survey.meals_per_day is None:
+        missing.append("diet_survey.meals_per_day")
+    if diet_survey.water_intake_ml is None:
+        missing.append("diet_survey.water_intake_ml")
+    if missing:
+        raise FeatureValidationError(
+            missing_fields=missing,
+            detail=f"Missing required dietary survey fields: {', '.join(missing)}",
+        )
+    return diet_survey
+
+
+def _ensure_complete_features(
+    assembled: dict[str, Any],
+    expected: tuple[str, ...],
+    model_label: str,
+) -> dict[str, Any]:
+    missing = [name for name in expected if name not in assembled or assembled[name] is None]
+    if missing:
+        raise FeatureValidationError(
+            missing_fields=missing,
+            detail=(
+                f"Cannot build complete {model_label} payload; missing required "
+                f"fields: {', '.join(missing)}"
+            ),
+        )
+    return {name: assembled[name] for name in expected}
+
+
+def build_food_features(
+    health_survey: Optional[HealthSurvey],
+    diet_survey: Optional[DietSurvey],
+    extra_features: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Map verified survey fields for the 28-feature Food Recommendation model.
+
+    Raises FeatureValidationError if patient goals, cuisine preferences, or
+    candidate dish/context features are not supplied.
+    """
+    hs = _require_health_survey(health_survey)
+    ds = _require_diet_survey(diet_survey)
+
+    assembled: dict[str, Any] = {
+        "age": hs.age,
+        "calculated_bmi": calculate_bmi(float(hs.height_cm), float(hs.weight_kg)),
+        **extract_condition_flags(hs.diagnosed_conditions),
+        "gender": hs.gender,
+        "activity_level": hs.activity_level,
+        "dietary_restrictions": ", ".join(ds.dietary_restrictions or []),
+        "allergies": ", ".join(ds.allergies or []),
+    }
+    if extra_features:
+        assembled.update(extra_features)
+
+    return _ensure_complete_features(assembled, FOOD_FEATURE_NAMES, "food_recommendation")
+
+
+def build_compliance_features(
+    health_survey: Optional[HealthSurvey],
+    diet_survey: Optional[DietSurvey],
+    extra_features: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Map features for the 8-feature Dietary Compliance model.
+
+    Raises FeatureValidationError when weekly historical compliance records
+    are unavailable.
+    """
+    _require_health_survey(health_survey)
+    _require_diet_survey(diet_survey)
+
+    assembled: dict[str, Any] = {}
+    if extra_features:
+        assembled.update(extra_features)
+
+    return _ensure_complete_features(
+        assembled,
+        COMPLIANCE_FEATURE_NAMES,
+        "dietary_compliance",
+    )
+
+
+def build_health_features(
+    health_survey: Optional[HealthSurvey],
+    diet_survey: Optional[DietSurvey] = None,
+    extra_features: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    """Map features for the 14-feature Health Trend model.
+
+    Raises FeatureValidationError when quarterly historical records are unavailable.
+    """
+    hs = _require_health_survey(health_survey)
+
+    assembled: dict[str, Any] = {
+        "current_bmi": calculate_bmi(float(hs.height_cm), float(hs.weight_kg)),
+    }
+    if extra_features:
+        assembled.update(extra_features)
+
+    return _ensure_complete_features(assembled, HEALTH_FEATURE_NAMES, "health_trend")
+
+
+def build_all_features(
+    health_survey: Optional[HealthSurvey],
+    diet_survey: Optional[DietSurvey],
+    extra_features: Optional[dict[str, dict[str, Any]]] = None,
+) -> dict[str, dict[str, Any]]:
+    """Build verified payloads for all 3 models under /predict/all."""
+    extras = extra_features or {}
+    return {
+        "food": build_food_features(health_survey, diet_survey, extras.get("food")),
+        "compliance": build_compliance_features(
+            health_survey, diet_survey, extras.get("compliance")
+        ),
+        "health": build_health_features(
+            health_survey, diet_survey, extras.get("health")
+        ),
+    }
+
+
+def _validate_single_model_features(
+    model_name: str,
+    features: Any,
+) -> dict[str, Any]:
+    if not isinstance(features, dict) or not features:
+        raise FeatureValidationError(
+            missing_fields=[model_name],
+            detail=f"Feature payload for {model_name} must be a non-empty object",
+        )
+
+    expected = MODEL_FEATURE_MAP[model_name]
+    missing = [name for name in expected if name not in features or features[name] is None]
+    if missing:
+        raise FeatureValidationError(
+            missing_fields=missing,
+            detail=f"Missing required {model_name} features: {', '.join(missing)}",
+        )
+
+    if model_name == "food_recommendation":
+        for field in _FOOD_CATEGORICAL_STR_FIELDS:
+            val = features[field]
+            if not isinstance(val, str) or not val.strip():
+                raise FeatureValidationError(
+                    missing_fields=[field],
+                    detail=f"Invalid categorical value for '{field}': must be a non-empty string",
+                )
+        for field in _FOOD_LIST_OR_STR_FIELDS:
+            val = features[field]
+            if isinstance(val, list):
+                if not all(isinstance(item, str) for item in val):
+                    raise FeatureValidationError(
+                        missing_fields=[field],
+                        detail=f"Invalid categorical list for '{field}': items must be strings",
+                    )
+            elif not isinstance(val, str):
+                raise FeatureValidationError(
+                    missing_fields=[field],
+                    detail=f"Invalid categorical value for '{field}': must be string or list of strings",
+                )
+        for field in _FOOD_BINARY_FIELDS:
+            val = features[field]
+            if isinstance(val, bool) or val not in (0, 1):
+                raise FeatureValidationError(
+                    missing_fields=[field],
+                    detail=f"Invalid binary indicator for '{field}': expected 0 or 1",
+                )
+        if not isinstance(features["age"], (int, float)) or features["age"] <= 0:
+            raise FeatureValidationError(
+                missing_fields=["age"],
+                detail="Invalid value for 'age': must be a positive number",
+            )
+        if (
+            not isinstance(features["calculated_bmi"], (int, float))
+            or features["calculated_bmi"] <= 0
+        ):
+            raise FeatureValidationError(
+                missing_fields=["calculated_bmi"],
+                detail="Invalid value for 'calculated_bmi': must be a positive number",
+            )
+
+    if model_name == "health_trend":
+        if not isinstance(features["health_trend"], (str, int)):
+            raise FeatureValidationError(
+                missing_fields=["health_trend"],
+                detail="Invalid categorical value for 'health_trend'",
+            )
+        if isinstance(features["health_trend"], str) and not features["health_trend"].strip():
+            raise FeatureValidationError(
+                missing_fields=["health_trend"],
+                detail="Invalid categorical value for 'health_trend': cannot be empty",
+            )
+
+    return {name: features[name] for name in expected}
+
+
+def validate_synthetic_features(
+    model_name: str,
+    features: Any,
+) -> dict[str, Any]:
+    """Validate synthetic feature payloads against exact ML model contracts."""
+    if model_name == "combined_all":
+        if not isinstance(features, dict):
+            raise FeatureValidationError(
+                missing_fields=["food", "compliance", "health"],
+                detail="Combined prediction requires food, compliance, and health feature objects",
+            )
+        missing_sections = [
+            section for section in ("food", "compliance", "health") if section not in features
+        ]
+        if missing_sections:
+            raise FeatureValidationError(
+                missing_fields=missing_sections,
+                detail=f"Combined prediction missing sections: {', '.join(missing_sections)}",
+            )
+        return {
+            "food": _validate_single_model_features("food_recommendation", features["food"]),
+            "compliance": _validate_single_model_features(
+                "dietary_compliance", features["compliance"]
+            ),
+            "health": _validate_single_model_features("health_trend", features["health"]),
+        }
+
+    return _validate_single_model_features(model_name, features)

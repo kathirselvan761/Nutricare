@@ -20,6 +20,10 @@ from app.schemas.admin import (
     AdminOverviewResponse,
     AdminProfileResponse
 )
+from app.schemas.ai_prediction import (
+    ResearchPredictionRequest,
+    ResearchPredictionResponse
+)
 from app.schemas.auth import (
     AuthLoginRequest,
     AuthRegisterRequest,

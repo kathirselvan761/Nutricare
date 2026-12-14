@@ -20,7 +20,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User  # noqa: E402
+from app.models import AiPrediction, DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # SQLite compatibility hooks for PostgreSQL-specific column types & defaults.
@@ -122,6 +122,14 @@ def _on_assignment_before_insert(mapper, connection, target):
         target.id = uuid.uuid4()
     if target.assigned_at is None:
         target.assigned_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(AiPrediction, "before_insert")
+def _on_ai_prediction_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
 
 
 # ---------------------------------------------------------------------------
