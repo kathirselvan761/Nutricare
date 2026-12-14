@@ -1,0 +1,142 @@
+{
+  "description": "Independently generated synthetic-only research test fixtures for NutriCare AI. NOT real patient data.",
+  "synthetic_data": true,
+  "unverified_numeric_fields_notice": {
+    "food_recommendation": [
+      "age (survey bounds 1..120; ML clip unverified)",
+      "calculated_bmi (BMI precision/clip unverified)",
+      "hour_sin (divisor 24h vs active hours unverified)",
+      "hour_cos (divisor 24h vs active hours unverified)"
+    ],
+    "dietary_compliance": [
+      "all 8 features (0..1 vs 0..100 scale, ddof, and month/week indexing unverified)"
+    ],
+    "health_trend": [
+      "all 13 numeric features (formulas, units, and quarter indexing unverified; health_trend input leakage unresolved)"
+    ]
+  },
+  "food_recommendation": {
+    "synthetic_data": true,
+    "features": {
+      "age": 32,
+      "calculated_bmi": 22.4,
+      "recorded_condition_count": 1,
+      "condition_status_unknown": 0,
+      "has_hypertension": 0,
+      "has_type2_diabetes": 0,
+      "has_high_cholesterol": 0,
+      "has_prediabetes": 1,
+      "has_anemia": 0,
+      "has_obesity": 0,
+      "has_lactose_intolerance": 0,
+      "has_pcos": 0,
+      "has_ibs": 0,
+      "has_thyroid": 0,
+      "has_gluten_intolerance": 0,
+      "hour_sin": 0.0,
+      "hour_cos": -1.0,
+      "gender": "female",
+      "activity_level": "moderately_active",
+      "fitness_goal": "maintain",
+      "dietary_restrictions": "low_gi",
+      "allergies": "eggs",
+      "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+      "dish_name": "khichdi",
+      "cuisine_type": "north_indian",
+      "context_time_of_day": "12",
+      "context_day": "2",
+      "context_season": "winter"
+    }
+  },
+  "dietary_compliance": {
+    "synthetic_data": true,
+    "features": {
+      "health_compliance_rate": 0.84,
+      "previous_week_compliance": 0.81,
+      "weekly_compliance_change": 0.03,
+      "compliance_rolling_3weeks": 0.80,
+      "compliance_rolling_4weeks": 0.79,
+      "compliance_std_4weeks": 0.025,
+      "month": 12,
+      "week_of_year": 50
+    }
+  },
+  "health_trend": {
+    "synthetic_data": true,
+    "features": {
+      "current_bmi": 22.4,
+      "bmi_change": -0.25,
+      "condition_severity_change": 0.0,
+      "nutritional_gap_score": 0.12,
+      "compliance_rate": 0.84,
+      "compliance_improvement": 0.04,
+      "previous_quarter_bmi": 22.65,
+      "previous_quarter_compliance": 0.80,
+      "quarterly_bmi_difference": -0.25,
+      "quarterly_compliance_difference": 0.04,
+      "bmi_rolling_2quarters": 22.525,
+      "compliance_rolling_2quarters": 0.82,
+      "quarter": 4,
+      "health_trend": "improving"
+    }
+  },
+  "combined_all": {
+    "synthetic_data": true,
+    "food": {
+      "age": 32,
+      "calculated_bmi": 22.4,
+      "recorded_condition_count": 1,
+      "condition_status_unknown": 0,
+      "has_hypertension": 0,
+      "has_type2_diabetes": 0,
+      "has_high_cholesterol": 0,
+      "has_prediabetes": 1,
+      "has_anemia": 0,
+      "has_obesity": 0,
+      "has_lactose_intolerance": 0,
+      "has_pcos": 0,
+      "has_ibs": 0,
+      "has_thyroid": 0,
+      "has_gluten_intolerance": 0,
+      "hour_sin": 0.0,
+      "hour_cos": -1.0,
+      "gender": "female",
+      "activity_level": "moderately_active",
+      "fitness_goal": "maintain",
+      "dietary_restrictions": "low_gi",
+      "allergies": "eggs",
+      "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+      "dish_name": "khichdi",
+      "cuisine_type": "north_indian",
+      "context_time_of_day": "12",
+      "context_day": "2",
+      "context_season": "winter"
+    },
+    "compliance": {
+      "health_compliance_rate": 0.84,
+      "previous_week_compliance": 0.81,
+      "weekly_compliance_change": 0.03,
+      "compliance_rolling_3weeks": 0.80,
+      "compliance_rolling_4weeks": 0.79,
+      "compliance_std_4weeks": 0.025,
+      "month": 12,
+      "week_of_year": 50
+    },
+    "health": {
+      "current_bmi": 22.4,
+      "bmi_change": -0.25,
+      "condition_severity_change": 0.0,
+      "nutritional_gap_score": 0.12,
+      "compliance_rate": 0.84,
+      "compliance_improvement": 0.04,
+      "previous_quarter_bmi": 22.65,
+      "previous_quarter_compliance": 0.80,
+      "quarterly_bmi_difference": -0.25,
+      "quarterly_compliance_difference": 0.04,
+      "bmi_rolling_2quarters": 22.525,
+      "compliance_rolling_2quarters": 0.82,
+      "quarter": 4,
+      "health_trend": "improving"
+    }
+  }
+}

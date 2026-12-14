@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutricare.OnboardingScreen
 import com.example.nutricare.data.remote.RetrofitClient
 import com.example.nutricare.ui.admin.*
+import com.example.nutricare.ui.ai.*
 import com.example.nutricare.ui.auth.*
 import com.example.nutricare.ui.dashboard.*
 import com.example.nutricare.ui.dietsurvey.*
@@ -20,6 +21,7 @@ fun AppNavigation() {
     val adminRepository = remember(context) { RetrofitClient.getAdminRepository(context) }
     val doctorRepository = remember(context) { RetrofitClient.getDoctorRepository(context) }
     val aiRepository = remember(context) { RetrofitClient.getAiRepository(context) }
+    val aiPredictionRepository = remember(context) { RetrofitClient.getAiPredictionRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
@@ -28,6 +30,7 @@ fun AppNavigation() {
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
     val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
     val aiStatusViewModel: AiStatusViewModel = viewModel()
+    val aiPredictionViewModel: AiPredictionViewModel = viewModel()
     val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
     val doctorPortalViewModel: DoctorPortalViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
@@ -38,6 +41,7 @@ fun AppNavigation() {
     adminAuthViewModel.configureRepository(adminRepository)
     adminDoctorViewModel.configureRepository(adminRepository)
     aiStatusViewModel.configureRepository(aiRepository)
+    aiPredictionViewModel.configureRepository(aiPredictionRepository)
     doctorRegistrationViewModel.configureRepository(doctorRepository)
     doctorPortalViewModel.configureRepository(doctorRepository)
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
@@ -153,6 +157,24 @@ fun AppNavigation() {
         }
         "AI_CHATBOT" -> {
             AIChatbotPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+        }
+        "AI_FOOD_RECOMMENDATION" -> {
+            FoodRecommendationScreen(
+                viewModel = aiPredictionViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
+        }
+        "AI_DIETARY_COMPLIANCE" -> {
+            DietaryComplianceScreen(
+                viewModel = aiPredictionViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
+        }
+        "AI_HEALTH_TREND" -> {
+            HealthTrendScreen(
+                viewModel = aiPredictionViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
         }
         "PROFILE" -> {
             ProfileScreen(

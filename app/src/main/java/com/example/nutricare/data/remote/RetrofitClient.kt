@@ -3,6 +3,7 @@ package com.example.nutricare.data.remote
 import android.content.Context
 import com.example.nutricare.BuildConfig
 import com.example.nutricare.data.AdminRepository
+import com.example.nutricare.data.AiPredictionRepository
 import com.example.nutricare.data.AiRepository
 import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
@@ -48,6 +49,9 @@ object RetrofitClient {
 
     @Volatile
     private var aiRepositoryInstance: AiRepository? = null
+
+    @Volatile
+    private var aiPredictionRepositoryInstance: AiPredictionRepository? = null
 
     fun createRetrofit(
         sessionManager: SessionManager,
@@ -197,6 +201,18 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(AiApiService::class.java)
             ).also {
                 aiRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAiPredictionRepository(context: Context): AiPredictionRepository {
+        return aiPredictionRepositoryInstance ?: synchronized(this) {
+            aiPredictionRepositoryInstance ?: AiPredictionRepository(
+                sessionManager = getSessionManager(context),
+                aiRepository = getAiRepository(context),
+                predictionApiService = getRetrofit(context).create(AiPredictionApiService::class.java)
+            ).also {
+                aiPredictionRepositoryInstance = it
             }
         }
     }

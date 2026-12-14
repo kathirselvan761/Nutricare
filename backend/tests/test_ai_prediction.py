@@ -1,6 +1,7 @@
 import asyncio
 import json
 import uuid
+from pathlib import Path
 
 import httpx
 import pytest
@@ -19,6 +20,7 @@ from app.services.feature_engineering import (
     build_health_features,
     calculate_bmi,
     extract_condition_flags,
+    validate_synthetic_features,
 )
 from app.services.ml_client import MLClient
 
@@ -190,6 +192,30 @@ class TestMLClientRequestWrappers:
         assert all_body["food"] == food
         assert all_body["compliance"] == compliance
         assert all_body["health"] == health
+
+    def test_missing_api_key_omits_auth_header_and_synthetic_fixtures_valid(self):
+        no_key_client = MLClient(base_url="https://ml.example.com", api_key="")
+        headers = no_key_client._build_headers()
+        assert "Authorization" not in headers
+
+        fixtures_path = Path(__file__).resolve().parent.parent / "scripts" / "synthetic_ml_fixtures.json"
+        fixtures = json.loads(fixtures_path.read_text(encoding="utf-8"))
+        assert fixtures["synthetic_data"] is True
+
+        food = validate_synthetic_features(
+            "food_recommendation", fixtures["food_recommendation"]["features"]
+        )
+        comp = validate_synthetic_features(
+            "dietary_compliance", fixtures["dietary_compliance"]["features"]
+        )
+        health = validate_synthetic_features(
+            "health_trend", fixtures["health_trend"]["features"]
+        )
+        combined = validate_synthetic_features("combined_all", fixtures["combined_all"])
+        assert len(food) == 28
+        assert len(comp) == 8
+        assert len(health) == 14
+        assert set(combined.keys()) == {"food", "compliance", "health"}
 
 
 class TestAIResearchPredictions:
