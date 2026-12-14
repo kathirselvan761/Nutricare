@@ -20,7 +20,19 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import AiPrediction, DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User  # noqa: E402
+from app.models import (  # noqa: E402
+    AiPrediction,
+    DietSurvey,
+    Doctor,
+    DoctorPatientAssignment,
+    HealthSurvey,
+    PatientFoodLog,
+    PatientPreference,
+    PatientQuarterlyHealthSnapshot,
+    PatientSession,
+    PatientWeeklyCompliance,
+    User,
+)
 
 # ---------------------------------------------------------------------------
 # SQLite compatibility hooks for PostgreSQL-specific column types & defaults.
@@ -94,6 +106,44 @@ def _on_user_before_insert(mapper, connection, target):
 
 @event.listens_for(PatientSession, "before_insert")
 def _on_patient_session_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(PatientPreference, "before_insert")
+def _on_patient_preference_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(PatientFoodLog, "before_insert")
+def _on_patient_food_log_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(PatientWeeklyCompliance, "before_insert")
+def _on_patient_weekly_compliance_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(PatientQuarterlyHealthSnapshot, "before_insert")
+def _on_patient_quarterly_snapshot_before_insert(mapper, connection, target):
     if target.id is None:
         target.id = uuid.uuid4()
     if target.created_at is None:

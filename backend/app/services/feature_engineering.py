@@ -9,6 +9,9 @@ No historical data is fabricated and no arbitrary defaults are assigned to
 missing features.
 """
 
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Any, Optional
 
 from app.models import DietSurvey, HealthSurvey
@@ -150,22 +153,64 @@ _CONDITION_ALIASES: dict[str, tuple[str, ...]] = {
     "has_gluten_intolerance": ("gluten intolerance", "celiac", "coeliac"),
 }
 
-_FOOD_CATEGORICAL_STR_FIELDS: frozenset[str] = frozenset({
-    "gender",
-    "activity_level",
-    "fitness_goal",
-    "cuisine_type",
-    "dish_name",
-    "context_time_of_day",
-    "context_day",
-    "context_season",
-})
+_CATEGORICAL_METADATA_PATH = (
+    Path(__file__).resolve().parents[2] / "complete_categorical_values.json"
+)
 
-_FOOD_LIST_OR_STR_FIELDS: frozenset[str] = frozenset({
-    "dietary_restrictions",
-    "allergies",
-    "cuisine_preferences",
-})
+
+@lru_cache(maxsize=1)
+def load_categorical_metadata() -> dict[str, Any]:
+    """Load fitted OneHotEncoder category metadata from complete_categorical_values.json."""
+    if not _CATEGORICAL_METADATA_PATH.exists():
+        return {"models": {}}
+    return json.loads(_CATEGORICAL_METADATA_PATH.read_text(encoding="utf-8"))
+
+
+def _get_model_categorical_specs(model_name: str) -> dict[str, dict[str, Any]]:
+    metadata = load_categorical_metadata()
+    model_entry = metadata.get("models", {}).get(model_name, {})
+    return model_entry.get("categorical_features", {})
+
+
+def _validate_categorical_value(
+    field: str,
+    val: Any,
+    spec: dict[str, Any],
+) -> str:
+    """Validate a categorical value against fitted OneHotEncoder metadata.
+
+    - Rejects non-string or blank values.
+    - Rejects case-sensitive mismatches against fitted categories (without silently rewriting).
+    - Preserves genuine unknown strings when encoder handle_unknown == 'ignore'.
+    """
+    if not isinstance(val, str) or not val.strip():
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid input type for categorical feature '{field}': expected non-empty string",
+        )
+
+    accepted = spec.get("accepted_fitted_values", [])
+    if val in accepted:
+        return val
+
+    lower_map = {str(item).lower(): str(item) for item in accepted}
+    if val.lower() in lower_map:
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=(
+                f"Case-sensitive mismatch for '{field}': received '{val}', "
+                f"expected exact fitted casing '{lower_map[val.lower()]}'"
+            ),
+        )
+
+    if spec.get("handle_unknown") == "ignore":
+        return val
+
+    raise FeatureValidationError(
+        missing_fields=[field],
+        detail=f"Unknown category '{val}' is not accepted for '{field}'",
+    )
+
 
 _FOOD_BINARY_FIELDS: frozenset[str] = frozenset({
     "condition_status_unknown",
@@ -390,27 +435,11 @@ def _validate_single_model_features(
             detail=f"Missing required {model_name} features: {', '.join(missing)}",
         )
 
+    cat_specs = _get_model_categorical_specs(model_name)
+    for field, spec in cat_specs.items():
+        _validate_categorical_value(field, features[field], spec)
+
     if model_name == "food_recommendation":
-        for field in _FOOD_CATEGORICAL_STR_FIELDS:
-            val = features[field]
-            if not isinstance(val, str) or not val.strip():
-                raise FeatureValidationError(
-                    missing_fields=[field],
-                    detail=f"Invalid categorical value for '{field}': must be a non-empty string",
-                )
-        for field in _FOOD_LIST_OR_STR_FIELDS:
-            val = features[field]
-            if isinstance(val, list):
-                if not all(isinstance(item, str) for item in val):
-                    raise FeatureValidationError(
-                        missing_fields=[field],
-                        detail=f"Invalid categorical list for '{field}': items must be strings",
-                    )
-            elif not isinstance(val, str):
-                raise FeatureValidationError(
-                    missing_fields=[field],
-                    detail=f"Invalid categorical value for '{field}': must be string or list of strings",
-                )
         for field in _FOOD_BINARY_FIELDS:
             val = features[field]
             if isinstance(val, bool) or val not in (0, 1):
@@ -418,13 +447,18 @@ def _validate_single_model_features(
                     missing_fields=[field],
                     detail=f"Invalid binary indicator for '{field}': expected 0 or 1",
                 )
-        if not isinstance(features["age"], (int, float)) or features["age"] <= 0:
+        if (
+            isinstance(features["age"], bool)
+            or not isinstance(features["age"], (int, float))
+            or features["age"] <= 0
+        ):
             raise FeatureValidationError(
                 missing_fields=["age"],
                 detail="Invalid value for 'age': must be a positive number",
             )
         if (
-            not isinstance(features["calculated_bmi"], (int, float))
+            isinstance(features["calculated_bmi"], bool)
+            or not isinstance(features["calculated_bmi"], (int, float))
             or features["calculated_bmi"] <= 0
         ):
             raise FeatureValidationError(
@@ -432,17 +466,25 @@ def _validate_single_model_features(
                 detail="Invalid value for 'calculated_bmi': must be a positive number",
             )
 
+    if model_name == "dietary_compliance":
+        for field in COMPLIANCE_FEATURE_NAMES:
+            val = features[field]
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                raise FeatureValidationError(
+                    missing_fields=[field],
+                    detail=f"Invalid numeric type for '{field}': expected number",
+                )
+
     if model_name == "health_trend":
-        if not isinstance(features["health_trend"], (str, int)):
-            raise FeatureValidationError(
-                missing_fields=["health_trend"],
-                detail="Invalid categorical value for 'health_trend'",
-            )
-        if isinstance(features["health_trend"], str) and not features["health_trend"].strip():
-            raise FeatureValidationError(
-                missing_fields=["health_trend"],
-                detail="Invalid categorical value for 'health_trend': cannot be empty",
-            )
+        for field in HEALTH_FEATURE_NAMES:
+            if field == "health_trend":
+                continue
+            val = features[field]
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                raise FeatureValidationError(
+                    missing_fields=[field],
+                    detail=f"Invalid numeric type for '{field}': expected number",
+                )
 
     return {name: features[name] for name in expected}
 

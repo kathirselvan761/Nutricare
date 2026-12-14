@@ -13,9 +13,12 @@ from app.services.feature_engineering import (
     FOOD_FEATURE_NAMES,
     HEALTH_FEATURE_NAMES,
     FeatureValidationError,
+    build_all_features,
     build_compliance_features,
     build_food_features,
     build_health_features,
+    calculate_bmi,
+    extract_condition_flags,
 )
 from app.services.ml_client import MLClient
 
@@ -51,17 +54,17 @@ def _sample_food_features() -> dict:
         "has_gluten_intolerance": 0,
         "hour_sin": 0.5,
         "hour_cos": 0.866,
-        "gender": "Female",
-        "activity_level": "Moderately Active",
-        "fitness_goal": "Maintenance",
-        "dietary_restrictions": "Gluten-free",
-        "allergies": "Peanuts",
-        "cuisine_preferences": "Indian",
-        "dish_name": "Dal Khichdi",
-        "cuisine_type": "Indian",
-        "context_time_of_day": "Lunch",
-        "context_day": "Monday",
-        "context_season": "Winter",
+        "gender": "female",
+        "activity_level": "moderately_active",
+        "fitness_goal": "maintain",
+        "dietary_restrictions": "no_gluten",
+        "allergies": "eggs",
+        "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+        "dish_name": "khichdi",
+        "cuisine_type": "north_indian",
+        "context_time_of_day": "12",
+        "context_day": "0",
+        "context_season": "winter",
     }
 
 
@@ -93,7 +96,7 @@ def _sample_health_features() -> dict:
         "bmi_rolling_2quarters": 22.92,
         "compliance_rolling_2quarters": 0.795,
         "quarter": 4,
-        "health_trend": "Improving",
+        "health_trend": "improving",
     }
 
 
@@ -206,6 +209,249 @@ class TestAIResearchPredictions:
         assert res.status_code == 503
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_valid_feature_construction_and_invalid_feature_types(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        hs, ds = _seed_patient_surveys(db_session, sample_patient.id)
+        hs.diagnosed_conditions = ["Hypertension", "Type 2 Diabetes"]
+        db_session.commit()
+
+        assert calculate_bmi(165.0, 62.0) == 22.77
+        flags = extract_condition_flags(hs.diagnosed_conditions)
+        assert flags["recorded_condition_count"] == 2
+        assert flags["condition_status_unknown"] == 0
+        assert flags["has_hypertension"] == 1
+        assert flags["has_type2_diabetes"] == 1
+        assert flags["has_anemia"] == 0
+
+        food_extra = {
+            "hour_sin": 0.5,
+            "hour_cos": 0.866,
+            "fitness_goal": "maintain",
+            "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+            "dish_name": "khichdi",
+            "cuisine_type": "north_indian",
+            "context_time_of_day": "12",
+            "context_day": "0",
+            "context_season": "winter",
+        }
+        built_food = build_food_features(hs, ds, extra_features=food_extra)
+        assert tuple(built_food.keys()) == FOOD_FEATURE_NAMES
+        assert built_food["calculated_bmi"] == 22.77
+        assert built_food["has_hypertension"] == 1
+
+        comp_extra = _sample_compliance_features()
+        built_comp = build_compliance_features(hs, ds, extra_features=comp_extra)
+        assert tuple(built_comp.keys()) == COMPLIANCE_FEATURE_NAMES
+
+        health_extra = {k: v for k, v in _sample_health_features().items() if k != "current_bmi"}
+        built_health = build_health_features(hs, ds, extra_features=health_extra)
+        assert tuple(built_health.keys()) == HEALTH_FEATURE_NAMES
+        assert built_health["current_bmi"] == 22.77
+
+        built_all = build_all_features(
+            hs,
+            ds,
+            extra_features={"food": food_extra, "compliance": comp_extra, "health": health_extra},
+        )
+        assert set(built_all.keys()) == {"food", "compliance", "health"}
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            raise AssertionError("ML predict must not be called on invalid feature types")
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        bad_comp = _sample_compliance_features()
+        bad_comp["health_compliance_rate"] = "high"
+        res_comp = client.post(
+            "/api/ai/research/predict/compliance",
+            json={"override_features": bad_comp},
+            headers=auth_headers,
+        )
+        assert res_comp.status_code == 422
+        assert "health_compliance_rate" in res_comp.json()["detail"]
+
+        bad_health = _sample_health_features()
+        bad_health["current_bmi"] = "normal"
+        res_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": bad_health},
+            headers=auth_headers,
+        )
+        assert res_health.status_code == 422
+        assert "current_bmi" in res_health.json()["detail"]
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_categorical_metadata_validation_casing_unknowns_and_types(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded_payloads: list[dict] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded_payloads.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"label": 1, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 1. Invalid input type for categorical feature (int / list instead of str) -> 422
+        bad_type = _sample_food_features()
+        bad_type["allergies"] = ["eggs"]
+        res_type = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": bad_type},
+            headers=auth_headers,
+        )
+        assert res_type.status_code == 422
+        assert "allergies" in res_type.json()["detail"]
+
+        # 2. Missing required category -> 422
+        missing_cat = _sample_food_features()
+        del missing_cat["context_season"]
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": missing_cat},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 422
+        assert "context_season" in res_missing.json()["detail"]
+
+        # 3. Case-sensitive mismatch -> 422 (never silently lowercased)
+        case_food = _sample_food_features()
+        case_food["gender"] = "Female"
+        res_case_food = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": case_food},
+            headers=auth_headers,
+        )
+        assert res_case_food.status_code == 422
+        assert "case-sensitive mismatch" in res_case_food.json()["detail"].lower()
+
+        case_health = _sample_health_features()
+        case_health["health_trend"] = "Improving"
+        res_case_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": case_health},
+            headers=auth_headers,
+        )
+        assert res_case_health.status_code == 422
+        assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
+
+        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        unknown_food = _sample_food_features()
+        unknown_food["cuisine_type"] = "mediterranean"
+        res_unknown = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": unknown_food},
+            headers=auth_headers,
+        )
+        assert res_unknown.status_code == 200
+        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+
+    def test_numeric_validation_nulls_types_and_documented_boundaries(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        # 1. Documented positive boundary on calculate_bmi()
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(0, 62.0)
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(165.0, -5.0)
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"ok": True, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. Invalid numeric types (bool / str) -> 422
+        bool_age = _sample_food_features()
+        bool_age["age"] = True
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": bool_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        str_bmi = _sample_food_features()
+        str_bmi["calculated_bmi"] = "22.77"
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": str_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        bool_comp = _sample_compliance_features()
+        bool_comp["health_compliance_rate"] = False
+        assert (
+            client.post(
+                "/api/ai/research/predict/compliance",
+                json={"override_features": bool_comp},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        # 3. Null numeric values -> 422
+        for ep, payload in [
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "age": None}),
+            (
+                "/api/ai/research/predict/compliance",
+                {**_sample_compliance_features(), "health_compliance_rate": None},
+            ),
+            (
+                "/api/ai/research/predict/health",
+                {**_sample_health_features(), "current_bmi": None},
+            ),
+        ]:
+            assert (
+                client.post(
+                    ep,
+                    json={"override_features": payload},
+                    headers=auth_headers,
+                ).status_code
+                == 422
+            )
+
+        # 4. Documented boundary <= 0 for age and calculated_bmi -> 422
+        zero_age = _sample_food_features()
+        zero_age["age"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        zero_bmi = _sample_food_features()
+        zero_bmi["calculated_bmi"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        assert db_session.query(AiPrediction).count() == 0
+
         # Case 2: Backend enabled, but ML server /safety says research_predictions_enabled=False -> 503
         monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
 
@@ -225,6 +471,249 @@ class TestAIResearchPredictions:
             headers=auth_headers,
         )
         assert res2.status_code == 503
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_valid_feature_construction_and_invalid_feature_types(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        hs, ds = _seed_patient_surveys(db_session, sample_patient.id)
+        hs.diagnosed_conditions = ["Hypertension", "Type 2 Diabetes"]
+        db_session.commit()
+
+        assert calculate_bmi(165.0, 62.0) == 22.77
+        flags = extract_condition_flags(hs.diagnosed_conditions)
+        assert flags["recorded_condition_count"] == 2
+        assert flags["condition_status_unknown"] == 0
+        assert flags["has_hypertension"] == 1
+        assert flags["has_type2_diabetes"] == 1
+        assert flags["has_anemia"] == 0
+
+        food_extra = {
+            "hour_sin": 0.5,
+            "hour_cos": 0.866,
+            "fitness_goal": "maintain",
+            "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+            "dish_name": "khichdi",
+            "cuisine_type": "north_indian",
+            "context_time_of_day": "12",
+            "context_day": "0",
+            "context_season": "winter",
+        }
+        built_food = build_food_features(hs, ds, extra_features=food_extra)
+        assert tuple(built_food.keys()) == FOOD_FEATURE_NAMES
+        assert built_food["calculated_bmi"] == 22.77
+        assert built_food["has_hypertension"] == 1
+
+        comp_extra = _sample_compliance_features()
+        built_comp = build_compliance_features(hs, ds, extra_features=comp_extra)
+        assert tuple(built_comp.keys()) == COMPLIANCE_FEATURE_NAMES
+
+        health_extra = {k: v for k, v in _sample_health_features().items() if k != "current_bmi"}
+        built_health = build_health_features(hs, ds, extra_features=health_extra)
+        assert tuple(built_health.keys()) == HEALTH_FEATURE_NAMES
+        assert built_health["current_bmi"] == 22.77
+
+        built_all = build_all_features(
+            hs,
+            ds,
+            extra_features={"food": food_extra, "compliance": comp_extra, "health": health_extra},
+        )
+        assert set(built_all.keys()) == {"food", "compliance", "health"}
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            raise AssertionError("ML predict must not be called on invalid feature types")
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        bad_comp = _sample_compliance_features()
+        bad_comp["health_compliance_rate"] = "high"
+        res_comp = client.post(
+            "/api/ai/research/predict/compliance",
+            json={"override_features": bad_comp},
+            headers=auth_headers,
+        )
+        assert res_comp.status_code == 422
+        assert "health_compliance_rate" in res_comp.json()["detail"]
+
+        bad_health = _sample_health_features()
+        bad_health["current_bmi"] = "normal"
+        res_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": bad_health},
+            headers=auth_headers,
+        )
+        assert res_health.status_code == 422
+        assert "current_bmi" in res_health.json()["detail"]
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_categorical_metadata_validation_casing_unknowns_and_types(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded_payloads: list[dict] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded_payloads.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"label": 1, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 1. Invalid input type for categorical feature (int / list instead of str) -> 422
+        bad_type = _sample_food_features()
+        bad_type["allergies"] = ["eggs"]
+        res_type = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": bad_type},
+            headers=auth_headers,
+        )
+        assert res_type.status_code == 422
+        assert "allergies" in res_type.json()["detail"]
+
+        # 2. Missing required category -> 422
+        missing_cat = _sample_food_features()
+        del missing_cat["context_season"]
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": missing_cat},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 422
+        assert "context_season" in res_missing.json()["detail"]
+
+        # 3. Case-sensitive mismatch -> 422 (never silently lowercased)
+        case_food = _sample_food_features()
+        case_food["gender"] = "Female"
+        res_case_food = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": case_food},
+            headers=auth_headers,
+        )
+        assert res_case_food.status_code == 422
+        assert "case-sensitive mismatch" in res_case_food.json()["detail"].lower()
+
+        case_health = _sample_health_features()
+        case_health["health_trend"] = "Improving"
+        res_case_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": case_health},
+            headers=auth_headers,
+        )
+        assert res_case_health.status_code == 422
+        assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
+
+        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        unknown_food = _sample_food_features()
+        unknown_food["cuisine_type"] = "mediterranean"
+        res_unknown = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": unknown_food},
+            headers=auth_headers,
+        )
+        assert res_unknown.status_code == 200
+        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+
+    def test_numeric_validation_nulls_types_and_documented_boundaries(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        # 1. Documented positive boundary on calculate_bmi()
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(0, 62.0)
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(165.0, -5.0)
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"ok": True, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. Invalid numeric types (bool / str) -> 422
+        bool_age = _sample_food_features()
+        bool_age["age"] = True
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": bool_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        str_bmi = _sample_food_features()
+        str_bmi["calculated_bmi"] = "22.77"
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": str_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        bool_comp = _sample_compliance_features()
+        bool_comp["health_compliance_rate"] = False
+        assert (
+            client.post(
+                "/api/ai/research/predict/compliance",
+                json={"override_features": bool_comp},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        # 3. Null numeric values -> 422
+        for ep, payload in [
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "age": None}),
+            (
+                "/api/ai/research/predict/compliance",
+                {**_sample_compliance_features(), "health_compliance_rate": None},
+            ),
+            (
+                "/api/ai/research/predict/health",
+                {**_sample_health_features(), "current_bmi": None},
+            ),
+        ]:
+            assert (
+                client.post(
+                    ep,
+                    json={"override_features": payload},
+                    headers=auth_headers,
+                ).status_code
+                == 422
+            )
+
+        # 4. Documented boundary <= 0 for age and calculated_bmi -> 422
+        zero_age = _sample_food_features()
+        zero_age["age"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        zero_bmi = _sample_food_features()
+        zero_bmi["calculated_bmi"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
         assert db_session.query(AiPrediction).count() == 0
 
     def test_successful_mocked_research_predictions_for_all_four_endpoints(
@@ -356,6 +845,249 @@ class TestAIResearchPredictions:
         assert res_non_synth.status_code == 422
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_valid_feature_construction_and_invalid_feature_types(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        hs, ds = _seed_patient_surveys(db_session, sample_patient.id)
+        hs.diagnosed_conditions = ["Hypertension", "Type 2 Diabetes"]
+        db_session.commit()
+
+        assert calculate_bmi(165.0, 62.0) == 22.77
+        flags = extract_condition_flags(hs.diagnosed_conditions)
+        assert flags["recorded_condition_count"] == 2
+        assert flags["condition_status_unknown"] == 0
+        assert flags["has_hypertension"] == 1
+        assert flags["has_type2_diabetes"] == 1
+        assert flags["has_anemia"] == 0
+
+        food_extra = {
+            "hour_sin": 0.5,
+            "hour_cos": 0.866,
+            "fitness_goal": "maintain",
+            "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+            "dish_name": "khichdi",
+            "cuisine_type": "north_indian",
+            "context_time_of_day": "12",
+            "context_day": "0",
+            "context_season": "winter",
+        }
+        built_food = build_food_features(hs, ds, extra_features=food_extra)
+        assert tuple(built_food.keys()) == FOOD_FEATURE_NAMES
+        assert built_food["calculated_bmi"] == 22.77
+        assert built_food["has_hypertension"] == 1
+
+        comp_extra = _sample_compliance_features()
+        built_comp = build_compliance_features(hs, ds, extra_features=comp_extra)
+        assert tuple(built_comp.keys()) == COMPLIANCE_FEATURE_NAMES
+
+        health_extra = {k: v for k, v in _sample_health_features().items() if k != "current_bmi"}
+        built_health = build_health_features(hs, ds, extra_features=health_extra)
+        assert tuple(built_health.keys()) == HEALTH_FEATURE_NAMES
+        assert built_health["current_bmi"] == 22.77
+
+        built_all = build_all_features(
+            hs,
+            ds,
+            extra_features={"food": food_extra, "compliance": comp_extra, "health": health_extra},
+        )
+        assert set(built_all.keys()) == {"food", "compliance", "health"}
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            raise AssertionError("ML predict must not be called on invalid feature types")
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        bad_comp = _sample_compliance_features()
+        bad_comp["health_compliance_rate"] = "high"
+        res_comp = client.post(
+            "/api/ai/research/predict/compliance",
+            json={"override_features": bad_comp},
+            headers=auth_headers,
+        )
+        assert res_comp.status_code == 422
+        assert "health_compliance_rate" in res_comp.json()["detail"]
+
+        bad_health = _sample_health_features()
+        bad_health["current_bmi"] = "normal"
+        res_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": bad_health},
+            headers=auth_headers,
+        )
+        assert res_health.status_code == 422
+        assert "current_bmi" in res_health.json()["detail"]
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_categorical_metadata_validation_casing_unknowns_and_types(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded_payloads: list[dict] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded_payloads.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"label": 1, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 1. Invalid input type for categorical feature (int / list instead of str) -> 422
+        bad_type = _sample_food_features()
+        bad_type["allergies"] = ["eggs"]
+        res_type = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": bad_type},
+            headers=auth_headers,
+        )
+        assert res_type.status_code == 422
+        assert "allergies" in res_type.json()["detail"]
+
+        # 2. Missing required category -> 422
+        missing_cat = _sample_food_features()
+        del missing_cat["context_season"]
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": missing_cat},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 422
+        assert "context_season" in res_missing.json()["detail"]
+
+        # 3. Case-sensitive mismatch -> 422 (never silently lowercased)
+        case_food = _sample_food_features()
+        case_food["gender"] = "Female"
+        res_case_food = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": case_food},
+            headers=auth_headers,
+        )
+        assert res_case_food.status_code == 422
+        assert "case-sensitive mismatch" in res_case_food.json()["detail"].lower()
+
+        case_health = _sample_health_features()
+        case_health["health_trend"] = "Improving"
+        res_case_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": case_health},
+            headers=auth_headers,
+        )
+        assert res_case_health.status_code == 422
+        assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
+
+        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        unknown_food = _sample_food_features()
+        unknown_food["cuisine_type"] = "mediterranean"
+        res_unknown = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": unknown_food},
+            headers=auth_headers,
+        )
+        assert res_unknown.status_code == 200
+        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+
+    def test_numeric_validation_nulls_types_and_documented_boundaries(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        # 1. Documented positive boundary on calculate_bmi()
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(0, 62.0)
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(165.0, -5.0)
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"ok": True, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. Invalid numeric types (bool / str) -> 422
+        bool_age = _sample_food_features()
+        bool_age["age"] = True
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": bool_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        str_bmi = _sample_food_features()
+        str_bmi["calculated_bmi"] = "22.77"
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": str_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        bool_comp = _sample_compliance_features()
+        bool_comp["health_compliance_rate"] = False
+        assert (
+            client.post(
+                "/api/ai/research/predict/compliance",
+                json={"override_features": bool_comp},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        # 3. Null numeric values -> 422
+        for ep, payload in [
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "age": None}),
+            (
+                "/api/ai/research/predict/compliance",
+                {**_sample_compliance_features(), "health_compliance_rate": None},
+            ),
+            (
+                "/api/ai/research/predict/health",
+                {**_sample_health_features(), "current_bmi": None},
+            ),
+        ]:
+            assert (
+                client.post(
+                    ep,
+                    json={"override_features": payload},
+                    headers=auth_headers,
+                ).status_code
+                == 422
+            )
+
+        # 4. Documented boundary <= 0 for age and calculated_bmi -> 422
+        zero_age = _sample_food_features()
+        zero_age["age"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        zero_bmi = _sample_food_features()
+        zero_bmi["calculated_bmi"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        assert db_session.query(AiPrediction).count() == 0
+
     def test_patient_ownership_and_unauthenticated_401(
         self, client, auth_headers
     ):
@@ -419,5 +1151,248 @@ class TestAIResearchPredictions:
 
         _patch_ml_transport(monkeypatch, invalid_features)
         assert client.post("/api/ai/research/predict/food", json=payload, headers=auth_headers).status_code == 422
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_valid_feature_construction_and_invalid_feature_types(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        hs, ds = _seed_patient_surveys(db_session, sample_patient.id)
+        hs.diagnosed_conditions = ["Hypertension", "Type 2 Diabetes"]
+        db_session.commit()
+
+        assert calculate_bmi(165.0, 62.0) == 22.77
+        flags = extract_condition_flags(hs.diagnosed_conditions)
+        assert flags["recorded_condition_count"] == 2
+        assert flags["condition_status_unknown"] == 0
+        assert flags["has_hypertension"] == 1
+        assert flags["has_type2_diabetes"] == 1
+        assert flags["has_anemia"] == 0
+
+        food_extra = {
+            "hour_sin": 0.5,
+            "hour_cos": 0.866,
+            "fitness_goal": "maintain",
+            "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+            "dish_name": "khichdi",
+            "cuisine_type": "north_indian",
+            "context_time_of_day": "12",
+            "context_day": "0",
+            "context_season": "winter",
+        }
+        built_food = build_food_features(hs, ds, extra_features=food_extra)
+        assert tuple(built_food.keys()) == FOOD_FEATURE_NAMES
+        assert built_food["calculated_bmi"] == 22.77
+        assert built_food["has_hypertension"] == 1
+
+        comp_extra = _sample_compliance_features()
+        built_comp = build_compliance_features(hs, ds, extra_features=comp_extra)
+        assert tuple(built_comp.keys()) == COMPLIANCE_FEATURE_NAMES
+
+        health_extra = {k: v for k, v in _sample_health_features().items() if k != "current_bmi"}
+        built_health = build_health_features(hs, ds, extra_features=health_extra)
+        assert tuple(built_health.keys()) == HEALTH_FEATURE_NAMES
+        assert built_health["current_bmi"] == 22.77
+
+        built_all = build_all_features(
+            hs,
+            ds,
+            extra_features={"food": food_extra, "compliance": comp_extra, "health": health_extra},
+        )
+        assert set(built_all.keys()) == {"food", "compliance", "health"}
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            raise AssertionError("ML predict must not be called on invalid feature types")
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        bad_comp = _sample_compliance_features()
+        bad_comp["health_compliance_rate"] = "high"
+        res_comp = client.post(
+            "/api/ai/research/predict/compliance",
+            json={"override_features": bad_comp},
+            headers=auth_headers,
+        )
+        assert res_comp.status_code == 422
+        assert "health_compliance_rate" in res_comp.json()["detail"]
+
+        bad_health = _sample_health_features()
+        bad_health["current_bmi"] = "normal"
+        res_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": bad_health},
+            headers=auth_headers,
+        )
+        assert res_health.status_code == 422
+        assert "current_bmi" in res_health.json()["detail"]
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_categorical_metadata_validation_casing_unknowns_and_types(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded_payloads: list[dict] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded_payloads.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"label": 1, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 1. Invalid input type for categorical feature (int / list instead of str) -> 422
+        bad_type = _sample_food_features()
+        bad_type["allergies"] = ["eggs"]
+        res_type = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": bad_type},
+            headers=auth_headers,
+        )
+        assert res_type.status_code == 422
+        assert "allergies" in res_type.json()["detail"]
+
+        # 2. Missing required category -> 422
+        missing_cat = _sample_food_features()
+        del missing_cat["context_season"]
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": missing_cat},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 422
+        assert "context_season" in res_missing.json()["detail"]
+
+        # 3. Case-sensitive mismatch -> 422 (never silently lowercased)
+        case_food = _sample_food_features()
+        case_food["gender"] = "Female"
+        res_case_food = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": case_food},
+            headers=auth_headers,
+        )
+        assert res_case_food.status_code == 422
+        assert "case-sensitive mismatch" in res_case_food.json()["detail"].lower()
+
+        case_health = _sample_health_features()
+        case_health["health_trend"] = "Improving"
+        res_case_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": case_health},
+            headers=auth_headers,
+        )
+        assert res_case_health.status_code == 422
+        assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
+
+        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        unknown_food = _sample_food_features()
+        unknown_food["cuisine_type"] = "mediterranean"
+        res_unknown = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": unknown_food},
+            headers=auth_headers,
+        )
+        assert res_unknown.status_code == 200
+        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+
+    def test_numeric_validation_nulls_types_and_documented_boundaries(
+        self, client, db_session, sample_patient, auth_headers, monkeypatch
+    ):
+        # 1. Documented positive boundary on calculate_bmi()
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(0, 62.0)
+        with pytest.raises(FeatureValidationError):
+            calculate_bmi(165.0, -5.0)
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"ok": True, "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. Invalid numeric types (bool / str) -> 422
+        bool_age = _sample_food_features()
+        bool_age["age"] = True
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": bool_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        str_bmi = _sample_food_features()
+        str_bmi["calculated_bmi"] = "22.77"
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": str_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        bool_comp = _sample_compliance_features()
+        bool_comp["health_compliance_rate"] = False
+        assert (
+            client.post(
+                "/api/ai/research/predict/compliance",
+                json={"override_features": bool_comp},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        # 3. Null numeric values -> 422
+        for ep, payload in [
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "age": None}),
+            (
+                "/api/ai/research/predict/compliance",
+                {**_sample_compliance_features(), "health_compliance_rate": None},
+            ),
+            (
+                "/api/ai/research/predict/health",
+                {**_sample_health_features(), "current_bmi": None},
+            ),
+        ]:
+            assert (
+                client.post(
+                    ep,
+                    json={"override_features": payload},
+                    headers=auth_headers,
+                ).status_code
+                == 422
+            )
+
+        # 4. Documented boundary <= 0 for age and calculated_bmi -> 422
+        zero_age = _sample_food_features()
+        zero_age["age"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_age},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
+
+        zero_bmi = _sample_food_features()
+        zero_bmi["calculated_bmi"] = 0
+        assert (
+            client.post(
+                "/api/ai/research/predict/food",
+                json={"override_features": zero_bmi},
+                headers=auth_headers,
+            ).status_code
+            == 422
+        )
 
         assert db_session.query(AiPrediction).count() == 0

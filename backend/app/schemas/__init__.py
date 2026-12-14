@@ -40,3 +40,11 @@ from app.schemas.health_survey import (
     HealthSurveyResponse,
     HealthSurveyUpdate
 )
+from app.schemas.historical import (
+    PatientFoodLogCreate,
+    PatientFoodLogResponse,
+    PatientPreferenceResponse,
+    PatientPreferenceUpsert,
+    PatientQuarterlyHealthSnapshotResponse,
+    PatientWeeklyComplianceResponse,
+)
