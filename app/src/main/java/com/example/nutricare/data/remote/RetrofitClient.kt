@@ -9,6 +9,7 @@ import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.HealthSurveyRepository
+import com.example.nutricare.data.NotificationRepository
 import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.local.SessionManager
@@ -52,6 +53,9 @@ object RetrofitClient {
 
     @Volatile
     private var aiPredictionRepositoryInstance: AiPredictionRepository? = null
+
+    @Volatile
+    private var notificationRepositoryInstance: NotificationRepository? = null
 
     fun createRetrofit(
         sessionManager: SessionManager,
@@ -213,6 +217,17 @@ object RetrofitClient {
                 predictionApiService = getRetrofit(context).create(AiPredictionApiService::class.java)
             ).also {
                 aiPredictionRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getNotificationRepository(context: Context): NotificationRepository {
+        return notificationRepositoryInstance ?: synchronized(this) {
+            notificationRepositoryInstance ?: NotificationRepository(
+                sessionManager = getSessionManager(context),
+                apiService = getRetrofit(context).create(NotificationApiService::class.java)
+            ).also {
+                notificationRepositoryInstance = it
             }
         }
     }

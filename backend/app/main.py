@@ -14,6 +14,7 @@ from app.routers.diet_survey import router as diet_survey_router
 from app.routers.doctor import router as doctor_router
 from app.routers.health_survey import router as health_survey_router
 from app.routers.historical import router as historical_router
+from app.routers.notification import router as notification_router
 from app.routers.patient import router as patient_router
 
 from app.models import (
@@ -28,6 +29,9 @@ from app.models import (
     PatientFoodLog,
     PatientWeeklyCompliance,
     PatientQuarterlyHealthSnapshot,
+    Notification,
+    NotificationPreference,
+    DeviceToken,
 )
 
 app = FastAPI(
@@ -60,6 +64,7 @@ app.include_router(diet_survey_router)
 app.include_router(doctor_router)
 app.include_router(health_survey_router)
 app.include_router(historical_router)
+app.include_router(notification_router)
 app.include_router(patient_router)
 
 

@@ -12,6 +12,7 @@ import com.example.nutricare.ui.dashboard.*
 import com.example.nutricare.ui.dietsurvey.*
 import com.example.nutricare.ui.doctor.*
 import com.example.nutricare.ui.healthsurvey.*
+import com.example.nutricare.ui.notifications.*
 
 @Composable
 fun AppNavigation() {
@@ -22,6 +23,7 @@ fun AppNavigation() {
     val doctorRepository = remember(context) { RetrofitClient.getDoctorRepository(context) }
     val aiRepository = remember(context) { RetrofitClient.getAiRepository(context) }
     val aiPredictionRepository = remember(context) { RetrofitClient.getAiPredictionRepository(context) }
+    val notificationRepository = remember(context) { RetrofitClient.getNotificationRepository(context) }
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
@@ -31,6 +33,7 @@ fun AppNavigation() {
     val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
     val aiStatusViewModel: AiStatusViewModel = viewModel()
     val aiPredictionViewModel: AiPredictionViewModel = viewModel()
+    val notificationViewModel: NotificationViewModel = viewModel()
     val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
     val doctorPortalViewModel: DoctorPortalViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
@@ -42,6 +45,7 @@ fun AppNavigation() {
     adminDoctorViewModel.configureRepository(adminRepository)
     aiStatusViewModel.configureRepository(aiRepository)
     aiPredictionViewModel.configureRepository(aiPredictionRepository)
+    notificationViewModel.configureRepository(notificationRepository)
     doctorRegistrationViewModel.configureRepository(doctorRepository)
     doctorPortalViewModel.configureRepository(doctorRepository)
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
@@ -184,7 +188,17 @@ fun AppNavigation() {
             )
         }
         "NOTIFICATIONS" -> {
-            NotificationScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            NotificationScreen(
+                viewModel = notificationViewModel,
+                onNavigateToSettings = { currentScreen = "NOTIFICATION_SETTINGS" },
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
+        }
+        "NOTIFICATION_SETTINGS" -> {
+            NotificationSettingsScreen(
+                viewModel = notificationViewModel,
+                onNavigateBack = { currentScreen = "NOTIFICATIONS" }
+            )
         }
         "ADMIN_LOGIN" -> {
             AdminLoginScreen(

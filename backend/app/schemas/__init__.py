@@ -48,3 +48,14 @@ from app.schemas.historical import (
     PatientQuarterlyHealthSnapshotResponse,
     PatientWeeklyComplianceResponse,
 )
+from app.schemas.notification import (
+    DeviceTokenDeactivateRequest,
+    DeviceTokenRegisterRequest,
+    DeviceTokenResponse,
+    NotificationCreateRequest,
+    NotificationListResponse,
+    NotificationPreferenceResponse,
+    NotificationPreferenceUpsert,
+    NotificationResponse,
+    UnreadCountResponse,
+)

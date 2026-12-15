@@ -22,10 +22,13 @@ from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import (  # noqa: E402
     AiPrediction,
+    DeviceToken,
     DietSurvey,
     Doctor,
     DoctorPatientAssignment,
     HealthSurvey,
+    Notification,
+    NotificationPreference,
     PatientFoodLog,
     PatientPreference,
     PatientQuarterlyHealthSnapshot,
@@ -148,6 +151,33 @@ def _on_patient_quarterly_snapshot_before_insert(mapper, connection, target):
         target.id = uuid.uuid4()
     if target.created_at is None:
         target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(Notification, "before_insert")
+def _on_notification_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NotificationPreference, "before_insert")
+def _on_notification_pref_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.updated_at is None:
+        target.updated_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(DeviceToken, "before_insert")
+def _on_device_token_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.last_seen_at is None:
+        target.last_seen_at = now
+    if target.created_at is None:
+        target.created_at = now
 
 
 @event.listens_for(HealthSurvey, "before_insert")

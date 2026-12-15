@@ -11,3 +11,8 @@ from app.models.historical import (
     PatientWeeklyCompliance,
     PatientQuarterlyHealthSnapshot,
 )
+from app.models.notification import (
+    DeviceToken,
+    Notification,
+    NotificationPreference,
+)
