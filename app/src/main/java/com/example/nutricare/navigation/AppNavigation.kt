@@ -83,7 +83,7 @@ fun AppNavigation() {
     val backTarget: String? = when (currentScreen) {
         "SIGNUP", "ADMIN_LOGIN", "DOCTOR_LOGIN" -> "LOGIN"
         "DOCTOR_REGISTER" -> "DOCTOR_LOGIN"
-        "PROFILE_SETUP", "HEALTH_SURVEY", "DIET_SURVEY", "DAILY_TRACKING",
+        "PROFILE_SETUP", "HEALTH_SURVEY", "DIET_SURVEY", "PATIENT_RECOMMENDATIONS", "DAILY_TRACKING",
         "AI_CHATBOT", "AI_FOOD_RECOMMENDATION", "AI_DIETARY_COMPLIANCE",
         "AI_HEALTH_TREND", "PROFILE", "NOTIFICATIONS" -> "DASHBOARD"
         "NOTIFICATION_SETTINGS" -> "NOTIFICATIONS"
@@ -92,7 +92,7 @@ fun AppNavigation() {
         "ADMIN_PATIENT_DETAILS" -> "ADMIN_PATIENTS"
         "DOCTOR_PATIENTS" -> "DOCTOR_DASHBOARD"
         "DOCTOR_PATIENT_DETAILS" -> "DOCTOR_PATIENTS"
-        "DOCTOR_PATIENT_HEALTH_SURVEY", "DOCTOR_PATIENT_DIET_SURVEY" -> "DOCTOR_PATIENT_DETAILS"
+        "DOCTOR_PATIENT_HEALTH_SURVEY", "DOCTOR_PATIENT_DIET_SURVEY", "DOCTOR_RECOMMENDATION_EDITOR" -> "DOCTOR_PATIENT_DETAILS"
         else -> null
     }
     if (backTarget != null) {
@@ -144,11 +144,21 @@ fun AppNavigation() {
                 dashboardViewModel = dashboardViewModel,
                 onNavigateToHealthSurvey = { currentScreen = "HEALTH_SURVEY" },
                 onNavigateToDietSurvey = { currentScreen = "DIET_SURVEY" },
+                onNavigateToRecommendations = {
+                    dashboardViewModel.clearSelectedRecommendation()
+                    currentScreen = "PATIENT_RECOMMENDATIONS"
+                },
                 onNavigateToDietPlan = { currentScreen = "MY_DIET_PLAN" },
                 onNavigateToDailyTracking = { currentScreen = "DAILY_TRACKING" },
                 onNavigateToChatbot = { currentScreen = "AI_CHATBOT" },
                 onNavigateToNotifications = { currentScreen = "NOTIFICATIONS" },
                 onLogout = handleLogout
+            )
+        }
+        "PATIENT_RECOMMENDATIONS" -> {
+            PatientRecommendationsScreen(
+                dashboardViewModel = dashboardViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
             )
         }
         "HEALTH_SURVEY" -> {
@@ -330,7 +340,22 @@ fun AppNavigation() {
                 patientId = selectedAssignedPatientId,
                 onViewHealthSurvey = { currentScreen = "DOCTOR_PATIENT_HEALTH_SURVEY" },
                 onViewDietSurvey = { currentScreen = "DOCTOR_PATIENT_DIET_SURVEY" },
+                onCreateRecommendation = {
+                    doctorPortalViewModel.startNewRecommendation()
+                    currentScreen = "DOCTOR_RECOMMENDATION_EDITOR"
+                },
+                onOpenRecommendation = { rec ->
+                    doctorPortalViewModel.openRecommendation(rec)
+                    currentScreen = "DOCTOR_RECOMMENDATION_EDITOR"
+                },
                 onNavigateBack = { currentScreen = "DOCTOR_PATIENTS" }
+            )
+        }
+        "DOCTOR_RECOMMENDATION_EDITOR" -> {
+            DoctorRecommendationEditorScreen(
+                viewModel = doctorPortalViewModel,
+                patientId = selectedAssignedPatientId,
+                onNavigateBack = { currentScreen = "DOCTOR_PATIENT_DETAILS" }
             )
         }
         "DOCTOR_PATIENT_HEALTH_SURVEY" -> {

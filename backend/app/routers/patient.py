@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.database import get_db
 from app.dependencies import (
@@ -11,11 +12,20 @@ from app.dependencies import (
     get_current_session,
     hash_token,
 )
-from app.models import DietSurvey, HealthSurvey, PatientSession, User
+from app.models import (
+    DietSurvey,
+    Doctor,
+    DoctorDietaryRecommendation,
+    HealthSurvey,
+    PatientSession,
+    User,
+)
 from app.schemas import (
     AnonymousPatientResponse,
     PatientProfileResponse,
     PatientProfileUpdate,
+    PatientRecommendationMealResponse,
+    PatientRecommendationResponse,
     SessionRevokeResponse,
 )
 
@@ -134,3 +144,95 @@ def revoke_current_session(
     session.revoked_at = datetime.now(timezone.utc)
     db.commit()
     return SessionRevokeResponse(message="Session revoked successfully")
+
+
+def _require_patient_user(
+    current_user: User = Depends(get_current_patient),
+) -> User:
+    if current_user.role != "patient":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patient privileges required",
+        )
+    return current_user
+
+
+def _build_patient_recommendation_response(
+    rec: DoctorDietaryRecommendation,
+    doctor: Doctor | None,
+    doctor_user: User | None,
+) -> PatientRecommendationResponse:
+    return PatientRecommendationResponse(
+        recommendation_id=rec.id,
+        title=rec.title,
+        summary=rec.summary,
+        dietary_objective=rec.dietary_objective,
+        start_date=rec.start_date,
+        end_date=rec.end_date,
+        status=rec.status,
+        doctor_comments=rec.doctor_comments,
+        doctor_name=doctor_user.full_name if doctor_user else None,
+        doctor_specialization=doctor.specialization if doctor else None,
+        created_at=rec.created_at,
+        submitted_at=rec.submitted_at,
+        meals=[
+            PatientRecommendationMealResponse.from_orm(meal)
+            for meal in rec.meals
+        ],
+    )
+
+
+@router.get("/me/recommendations", response_model=list[PatientRecommendationResponse])
+def list_my_recommendations(
+    current_patient: User = Depends(_require_patient_user),
+    db: Session = Depends(get_db),
+):
+    """List submitted/updated doctor-authored dietary recommendations for the authenticated patient."""
+    doctor_user_alias = aliased(User)
+    rows = (
+        db.query(DoctorDietaryRecommendation, Doctor, doctor_user_alias)
+        .outerjoin(Doctor, DoctorDietaryRecommendation.doctor_id == Doctor.id)
+        .outerjoin(doctor_user_alias, Doctor.user_id == doctor_user_alias.id)
+        .filter(
+            DoctorDietaryRecommendation.patient_id == current_patient.id,
+            DoctorDietaryRecommendation.status.in_(("SUBMITTED", "UPDATED")),
+        )
+        .order_by(
+            DoctorDietaryRecommendation.submitted_at.desc(),
+            DoctorDietaryRecommendation.created_at.desc(),
+            DoctorDietaryRecommendation.id.desc(),
+        )
+        .all()
+    )
+    return [
+        _build_patient_recommendation_response(rec, doctor, doc_user)
+        for rec, doctor, doc_user in rows
+    ]
+
+
+@router.get("/me/recommendations/{recommendation_id}", response_model=PatientRecommendationResponse)
+def get_my_recommendation(
+    recommendation_id: UUID,
+    current_patient: User = Depends(_require_patient_user),
+    db: Session = Depends(get_db),
+):
+    """Retrieve one submitted/updated doctor-authored dietary recommendation for the authenticated patient."""
+    doctor_user_alias = aliased(User)
+    row = (
+        db.query(DoctorDietaryRecommendation, Doctor, doctor_user_alias)
+        .outerjoin(Doctor, DoctorDietaryRecommendation.doctor_id == Doctor.id)
+        .outerjoin(doctor_user_alias, Doctor.user_id == doctor_user_alias.id)
+        .filter(
+            DoctorDietaryRecommendation.id == recommendation_id,
+            DoctorDietaryRecommendation.patient_id == current_patient.id,
+            DoctorDietaryRecommendation.status.in_(("SUBMITTED", "UPDATED")),
+        )
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dietary recommendation not found",
+        )
+    rec, doctor, doc_user = row
+    return _build_patient_recommendation_response(rec, doctor, doc_user)

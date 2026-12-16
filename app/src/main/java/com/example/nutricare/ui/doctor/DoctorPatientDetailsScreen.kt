@@ -1,5 +1,6 @@
 package com.example.nutricare.ui.doctor
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.nutricare.data.remote.DoctorRecommendationResponse
 import com.example.nutricare.ui.dashboard.DashboardActionCard
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -31,6 +33,8 @@ fun DoctorPatientDetailsScreen(
     patientId: String?,
     onViewHealthSurvey: () -> Unit,
     onViewDietSurvey: () -> Unit,
+    onCreateRecommendation: () -> Unit,
+    onOpenRecommendation: (DoctorRecommendationResponse) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     LaunchedEffect(patientId) {
@@ -296,15 +300,15 @@ fun DoctorPatientDetailsScreen(
                     }
                 }
 
-                // 8. AI Research Results (Read-Only, Non-Clinical)
-                FormSectionHeader(title = "8. AI Research Results (Read-Only)")
+                // 8. AI Food Recommendation Research Results (Read-Only, Non-Clinical)
+                FormSectionHeader(title = "8. AI Food Recommendation Research Results")
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = semantic.warningContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "RESEARCH ONLY • NOT A MEDICAL RECOMMENDATION. Food Recommendation outputs reflect synthetic ordering behaviour, not nutritional suitability.",
+                        text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION. Food Recommendation outputs reflect synthetic ordering behaviour, not nutritional suitability.",
                         color = semantic.onWarningContainer,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -356,9 +360,135 @@ fun DoctorPatientDetailsScreen(
                         }
                     }
                 }
+
+                // 9. Doctor-Authored Dietary Recommendations (Independent Clinical Plan)
+                FormSectionHeader(title = "9. Doctor-Authored Dietary Recommendation")
+                Button(
+                    onClick = onCreateRecommendation,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Create Recommendation", fontWeight = FontWeight.SemiBold)
+                }
+
+                when {
+                    viewModel.isRecommendationsLoading -> SectionLoadingCard("Loading dietary recommendations...")
+                    viewModel.recommendationsError != null -> SectionErrorCard(
+                        message = viewModel.recommendationsError ?: "Unable to load dietary recommendations.",
+                        onRetry = { if (!patientId.isNullOrBlank()) viewModel.loadPatientRecommendations(patientId) }
+                    )
+                    viewModel.selectedPatientRecommendations.isEmpty() -> EmptySectionCard(
+                        "No doctor-authored dietary recommendations yet. Create one independently above."
+                    )
+                    else -> {
+                        val drafts = viewModel.selectedPatientRecommendations.filter { it.status == "DRAFT" }
+                        val submitted = viewModel.selectedPatientRecommendations.filter { it.status != "DRAFT" }
+
+                        if (drafts.isNotEmpty()) {
+                            Text(
+                                text = "Drafts (${drafts.size})",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            drafts.forEach { rec ->
+                                RecommendationSummaryCard(
+                                    rec = rec,
+                                    onClick = { onOpenRecommendation(rec) }
+                                )
+                            }
+                        }
+
+                        if (submitted.isNotEmpty()) {
+                            Text(
+                                text = "Submitted Recommendations (${submitted.size})",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            submitted.forEach { rec ->
+                                RecommendationSummaryCard(
+                                    rec = rec,
+                                    onClick = { onOpenRecommendation(rec) }
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun RecommendationSummaryCard(
+    rec: DoctorRecommendationResponse,
+    onClick: () -> Unit
+) {
+    val isDraft = rec.status == "DRAFT"
+    FormCard {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = rec.title,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 15.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isDraft) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer
+                    }
+                ) {
+                    Text(
+                        text = rec.status,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isDraft) {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        },
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+            rec.dietaryObjective?.let { obj ->
+                Text(
+                    text = "Objective: $obj",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = "${rec.meals.size} meal(s) • ${if (isDraft) "Tap to edit draft" else "Tap to view submitted plan"}",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            (rec.submittedAt ?: rec.updatedAt ?: rec.createdAt)?.let { ts ->
+                Text(
+                    text = if (rec.submittedAt != null) "Submitted: $ts" else "Updated: $ts",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

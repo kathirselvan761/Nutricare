@@ -9,6 +9,10 @@ import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.remote.AssignedPatientDetailResponse
 import com.example.nutricare.data.remote.AssignedPatientResponse
+import com.example.nutricare.data.remote.DoctorRecommendationCreateRequest
+import com.example.nutricare.data.remote.DoctorRecommendationMealRequest
+import com.example.nutricare.data.remote.DoctorRecommendationResponse
+import com.example.nutricare.data.remote.DoctorRecommendationUpdateRequest
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 import com.example.nutricare.data.remote.PatientFoodLogResponse
 import com.example.nutricare.data.remote.PatientPreferenceResponse
@@ -18,6 +22,26 @@ import com.example.nutricare.model.DietSurveyResponse
 import com.example.nutricare.model.FoodPredictionHistoryItem
 import com.example.nutricare.model.HealthSurveyResponse
 import kotlinx.coroutines.launch
+import java.util.UUID
+
+val DOCTOR_MEAL_TYPES = listOf(
+    "Breakfast",
+    "Mid-Morning",
+    "Lunch",
+    "Evening Snack",
+    "Dinner"
+)
+
+data class DoctorEditableMeal(
+    val localId: String = UUID.randomUUID().toString(),
+    val mealType: String = "Breakfast",
+    val mealTime: String = "",
+    val foodName: String = "",
+    val quantityText: String = "",
+    val unit: String = "",
+    val preparationNotes: String = "",
+    val additionalNotes: String = ""
+)
 
 class DoctorPortalViewModel(
     private var doctorRepository: DoctorRepository? = null
@@ -80,6 +104,35 @@ class DoctorPortalViewModel(
     var isAiPredictionsLoading by mutableStateOf(false)
         private set
     var aiPredictionsError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedPatientRecommendations by mutableStateOf<List<DoctorRecommendationResponse>>(emptyList())
+        private set
+    var isRecommendationsLoading by mutableStateOf(false)
+        private set
+    var recommendationsError by mutableStateOf<String?>(null)
+        private set
+
+    // Recommendation Editor State (strictly independent of AI predictions)
+    var editingRecommendationId by mutableStateOf<String?>(null)
+        private set
+    var editingRecommendationStatus by mutableStateOf("DRAFT")
+        private set
+    var editingSubmittedAt by mutableStateOf<String?>(null)
+        private set
+    var recTitle by mutableStateOf("")
+    var recDietaryObjective by mutableStateOf("")
+    var recSummary by mutableStateOf("")
+    var recStartDate by mutableStateOf("")
+    var recEndDate by mutableStateOf("")
+    var recDoctorComments by mutableStateOf("")
+    var recMeals by mutableStateOf<List<DoctorEditableMeal>>(emptyList())
+        private set
+    var isSavingRecommendation by mutableStateOf(false)
+        private set
+    var recommendationSaveError by mutableStateOf<String?>(null)
+        private set
+    var recommendationSaveSuccess by mutableStateOf<String?>(null)
         private set
 
     fun hasDoctorSession(): Boolean = doctorRepository?.hasDoctorSession() == true
@@ -184,6 +237,7 @@ class DoctorPortalViewModel(
         loadPatientCompliance(patientId)
         loadPatientHealthSnapshots(patientId)
         loadPatientAiPredictions(patientId)
+        loadPatientRecommendations(patientId)
     }
 
     fun loadPatientPreferences(patientId: String) {
@@ -266,6 +320,250 @@ class DoctorPortalViewModel(
         }
     }
 
+    fun loadPatientRecommendations(patientId: String) {
+        val repo = doctorRepository ?: return
+        isRecommendationsLoading = true
+        recommendationsError = null
+        viewModelScope.launch {
+            val result = repo.listPatientRecommendations(patientId)
+            isRecommendationsLoading = false
+            if (result.isSuccess) {
+                selectedPatientRecommendations = result.getOrNull() ?: emptyList()
+            } else {
+                recommendationsError = result.exceptionOrNull()?.message ?: "Failed to load dietary recommendations."
+            }
+        }
+    }
+
+    fun startNewRecommendation() {
+        editingRecommendationId = null
+        editingRecommendationStatus = "DRAFT"
+        editingSubmittedAt = null
+        recTitle = ""
+        recDietaryObjective = ""
+        recSummary = ""
+        recStartDate = ""
+        recEndDate = ""
+        recDoctorComments = ""
+        recMeals = emptyList()
+        recommendationSaveError = null
+        recommendationSaveSuccess = null
+    }
+
+    fun openRecommendation(rec: DoctorRecommendationResponse) {
+        editingRecommendationId = rec.id
+        editingRecommendationStatus = rec.status
+        editingSubmittedAt = rec.submittedAt
+        recTitle = rec.title
+        recDietaryObjective = rec.dietaryObjective ?: ""
+        recSummary = rec.summary ?: ""
+        recStartDate = rec.startDate ?: ""
+        recEndDate = rec.endDate ?: ""
+        recDoctorComments = rec.doctorComments ?: ""
+        recMeals = rec.meals.mapIndexed { idx, meal ->
+            DoctorEditableMeal(
+                localId = meal.id.ifBlank { "meal_$idx" },
+                mealType = meal.mealType,
+                mealTime = meal.mealTime ?: "",
+                foodName = meal.foodName,
+                quantityText = meal.quantity?.let { q ->
+                    if (q % 1.0 == 0.0) q.toInt().toString() else q.toString()
+                } ?: "",
+                unit = meal.unit ?: "",
+                preparationNotes = meal.preparationNotes ?: "",
+                additionalNotes = meal.additionalNotes ?: ""
+            )
+        }
+        recommendationSaveError = null
+        recommendationSaveSuccess = null
+    }
+
+    fun addMealToDraft(meal: DoctorEditableMeal) {
+        if (editingRecommendationStatus != "DRAFT") return
+        recMeals = recMeals + meal
+        recommendationSaveError = null
+    }
+
+    fun updateMealInDraft(index: Int, meal: DoctorEditableMeal) {
+        if (editingRecommendationStatus != "DRAFT") return
+        if (index !in recMeals.indices) return
+        recMeals = recMeals.toMutableList().apply { set(index, meal) }
+        recommendationSaveError = null
+    }
+
+    fun removeMealFromDraft(index: Int) {
+        if (editingRecommendationStatus != "DRAFT") return
+        if (index !in recMeals.indices) return
+        recMeals = recMeals.toMutableList().apply { removeAt(index) }
+        recommendationSaveError = null
+    }
+
+    fun clearRecommendationFeedback() {
+        recommendationSaveError = null
+        recommendationSaveSuccess = null
+    }
+
+    fun validateRecommendationForm(requireMeals: Boolean): String? {
+        if (recTitle.trim().isEmpty()) {
+            return "Recommendation title is required."
+        }
+        val start = recStartDate.trim()
+        val end = recEndDate.trim()
+        val dateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+        if (start.isNotEmpty() && !dateRegex.matches(start)) {
+            return "Start date must be in YYYY-MM-DD format."
+        }
+        if (end.isNotEmpty() && !dateRegex.matches(end)) {
+            return "End date must be in YYYY-MM-DD format."
+        }
+        if (start.isNotEmpty() && end.isNotEmpty() && end < start) {
+            return "End date must be on or after start date."
+        }
+        for ((idx, meal) in recMeals.withIndex()) {
+            if (meal.foodName.trim().isEmpty()) {
+                return "Meal #${idx + 1} food name is required."
+            }
+            if (meal.mealType !in DOCTOR_MEAL_TYPES) {
+                return "Meal #${idx + 1} has an invalid meal type."
+            }
+            val qty = meal.quantityText.trim()
+            if (qty.isNotEmpty()) {
+                val parsed = qty.toDoubleOrNull()
+                if (parsed == null || parsed <= 0.0) {
+                    return "Meal #${idx + 1} quantity must be greater than 0."
+                }
+            }
+        }
+        if (requireMeals && recMeals.isEmpty()) {
+            return "Add at least one meal entry before submitting the recommendation."
+        }
+        return null
+    }
+
+    private fun buildMealRequests(): List<DoctorRecommendationMealRequest> {
+        return recMeals.mapIndexed { idx, meal ->
+            DoctorRecommendationMealRequest(
+                mealType = meal.mealType,
+                mealTime = meal.mealTime.trim().ifEmpty { null },
+                foodName = meal.foodName.trim(),
+                quantity = meal.quantityText.trim().takeIf { it.isNotEmpty() }?.toDoubleOrNull(),
+                unit = meal.unit.trim().ifEmpty { null },
+                preparationNotes = meal.preparationNotes.trim().ifEmpty { null },
+                additionalNotes = meal.additionalNotes.trim().ifEmpty { null },
+                sortOrder = idx
+            )
+        }
+    }
+
+    fun saveDraftRecommendation(
+        patientId: String,
+        onSaved: (DoctorRecommendationResponse) -> Unit = {}
+    ) {
+        if (editingRecommendationStatus != "DRAFT") {
+            recommendationSaveError = "Submitted recommendations are immutable and cannot be edited."
+            return
+        }
+        val validationError = validateRecommendationForm(requireMeals = false)
+        if (validationError != null) {
+            recommendationSaveError = validationError
+            return
+        }
+        val repo = doctorRepository ?: return
+        isSavingRecommendation = true
+        recommendationSaveError = null
+        recommendationSaveSuccess = null
+
+        viewModelScope.launch {
+            val result = persistDraftInternal(repo, patientId)
+            isSavingRecommendation = false
+            if (result.isSuccess) {
+                val saved = result.getOrThrow()
+                openRecommendation(saved)
+                recommendationSaveSuccess = "Draft saved successfully."
+                loadPatientRecommendations(patientId)
+                onSaved(saved)
+            } else {
+                recommendationSaveError = result.exceptionOrNull()?.message ?: "Failed to save draft."
+            }
+        }
+    }
+
+    fun submitRecommendation(
+        patientId: String,
+        onSubmitted: (DoctorRecommendationResponse) -> Unit = {}
+    ) {
+        if (editingRecommendationStatus != "DRAFT") {
+            recommendationSaveError = "This recommendation has already been submitted."
+            return
+        }
+        val validationError = validateRecommendationForm(requireMeals = true)
+        if (validationError != null) {
+            recommendationSaveError = validationError
+            return
+        }
+        val repo = doctorRepository ?: return
+        isSavingRecommendation = true
+        recommendationSaveError = null
+        recommendationSaveSuccess = null
+
+        viewModelScope.launch {
+            val draftResult = persistDraftInternal(repo, patientId)
+            if (draftResult.isFailure) {
+                isSavingRecommendation = false
+                recommendationSaveError = draftResult.exceptionOrNull()?.message ?: "Failed to save draft before submit."
+                return@launch
+            }
+            val savedDraft = draftResult.getOrThrow()
+            val submitResult = repo.submitPatientRecommendation(patientId, savedDraft.id)
+            isSavingRecommendation = false
+            if (submitResult.isSuccess) {
+                val submitted = submitResult.getOrThrow()
+                openRecommendation(submitted)
+                recommendationSaveSuccess = "Dietary recommendation submitted."
+                loadPatientRecommendations(patientId)
+                onSubmitted(submitted)
+            } else {
+                recommendationSaveError = submitResult.exceptionOrNull()?.message ?: "Failed to submit recommendation."
+            }
+        }
+    }
+
+    private suspend fun persistDraftInternal(
+        repo: DoctorRepository,
+        patientId: String
+    ): Result<DoctorRecommendationResponse> {
+        val mealRequests = buildMealRequests()
+        val existingId = editingRecommendationId
+        return if (existingId == null) {
+            repo.createPatientRecommendation(
+                patientId,
+                DoctorRecommendationCreateRequest(
+                    title = recTitle.trim(),
+                    summary = recSummary.trim().ifEmpty { null },
+                    dietaryObjective = recDietaryObjective.trim().ifEmpty { null },
+                    startDate = recStartDate.trim().ifEmpty { null },
+                    endDate = recEndDate.trim().ifEmpty { null },
+                    doctorComments = recDoctorComments.trim().ifEmpty { null },
+                    meals = mealRequests
+                )
+            )
+        } else {
+            repo.updatePatientRecommendation(
+                patientId,
+                existingId,
+                DoctorRecommendationUpdateRequest(
+                    title = recTitle.trim(),
+                    summary = recSummary.trim().ifEmpty { null },
+                    dietaryObjective = recDietaryObjective.trim().ifEmpty { null },
+                    startDate = recStartDate.trim().ifEmpty { null },
+                    endDate = recEndDate.trim().ifEmpty { null },
+                    doctorComments = recDoctorComments.trim().ifEmpty { null },
+                    meals = mealRequests
+                )
+            )
+        }
+    }
+
     fun loadPatientHealthSurvey(patientId: String) {
         val repo = doctorRepository ?: return
         isLoading = true
@@ -314,6 +612,9 @@ class DoctorPortalViewModel(
         snapshotsError = null
         selectedPatientAiPredictions = emptyList()
         aiPredictionsError = null
+        selectedPatientRecommendations = emptyList()
+        recommendationsError = null
+        startNewRecommendation()
     }
 
     fun logout(onComplete: () -> Unit) {

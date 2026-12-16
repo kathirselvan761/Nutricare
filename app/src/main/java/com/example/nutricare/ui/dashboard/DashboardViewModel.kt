@@ -9,6 +9,7 @@ import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
+import com.example.nutricare.data.remote.PatientRecommendationResponse
 import com.example.nutricare.model.User
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -48,6 +49,24 @@ class DashboardViewModel(
         private set
 
     var errorMessage by mutableStateOf<String?>(null)
+        private set
+
+    var recommendations by mutableStateOf<List<PatientRecommendationResponse>>(emptyList())
+        private set
+
+    var isRecommendationsLoading by mutableStateOf(false)
+        private set
+
+    var recommendationsError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedRecommendation by mutableStateOf<PatientRecommendationResponse?>(null)
+        private set
+
+    var isRecommendationDetailLoading by mutableStateOf(false)
+        private set
+
+    var recommendationDetailError by mutableStateOf<String?>(null)
         private set
 
     fun loadUserProfile() {
@@ -117,9 +136,63 @@ class DashboardViewModel(
         }
     }
 
+    fun loadRecommendations() {
+        val sessionRepo = sessionRepository ?: return
+        val profileRepo = patientProfileRepository ?: return
+        if (!sessionRepo.hasValidSession()) {
+            recommendations = emptyList()
+            return
+        }
+
+        isRecommendationsLoading = true
+        recommendationsError = null
+
+        viewModelScope.launch {
+            val result = profileRepo.getMyRecommendations()
+            isRecommendationsLoading = false
+            if (result.isSuccess) {
+                recommendations = result.getOrNull() ?: emptyList()
+            } else {
+                recommendationsError = result.exceptionOrNull()?.message
+                    ?: "Failed to load dietary recommendations."
+            }
+        }
+    }
+
+    fun selectRecommendation(recommendation: PatientRecommendationResponse) {
+        selectedRecommendation = recommendation
+        recommendationDetailError = null
+    }
+
+    fun loadRecommendationDetail(recommendationId: String) {
+        val profileRepo = patientProfileRepository ?: return
+        isRecommendationDetailLoading = true
+        recommendationDetailError = null
+
+        viewModelScope.launch {
+            val result = profileRepo.getMyRecommendation(recommendationId)
+            isRecommendationDetailLoading = false
+            if (result.isSuccess) {
+                selectedRecommendation = result.getOrNull()
+            } else {
+                recommendationDetailError = result.exceptionOrNull()?.message
+                    ?: "Failed to load recommendation details."
+            }
+        }
+    }
+
+    fun clearSelectedRecommendation() {
+        selectedRecommendation = null
+        recommendationDetailError = null
+    }
+
     fun clearProfile() {
         currentUserProfile = null
         errorMessage = null
+        recommendations = emptyList()
+        recommendationsError = null
+        selectedRecommendation = null
+        recommendationDetailError = null
     }
 
     fun logout(onSuccess: () -> Unit) {

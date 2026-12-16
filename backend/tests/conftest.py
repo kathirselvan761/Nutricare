@@ -25,7 +25,9 @@ from app.models import (  # noqa: E402
     DeviceToken,
     DietSurvey,
     Doctor,
+    DoctorDietaryRecommendation,
     DoctorPatientAssignment,
+    DoctorRecommendationMeal,
     HealthSurvey,
     Notification,
     NotificationPreference,
@@ -208,6 +210,31 @@ def _on_assignment_before_insert(mapper, connection, target):
 def _on_ai_prediction_before_insert(mapper, connection, target):
     if target.id is None:
         target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(DoctorDietaryRecommendation, "before_insert")
+def _on_doc_rec_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.status is None:
+        target.status = "DRAFT"
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(DoctorRecommendationMeal, "before_insert")
+def _on_doc_rec_meal_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.sort_order is None:
+        target.sort_order = 0
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
     if target.created_at is None:
         target.created_at = datetime.now(timezone.utc)
 

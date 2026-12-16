@@ -8,6 +8,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -130,6 +131,68 @@ data class PatientQuarterlyHealthSnapshotResponse(
     @SerializedName("created_at") val createdAt: String? = null
 )
 
+data class DoctorRecommendationMealRequest(
+    @SerializedName("meal_type") val mealType: String,
+    @SerializedName("meal_time") val mealTime: String? = null,
+    @SerializedName("food_name") val foodName: String,
+    @SerializedName("quantity") val quantity: Double? = null,
+    @SerializedName("unit") val unit: String? = null,
+    @SerializedName("preparation_notes") val preparationNotes: String? = null,
+    @SerializedName("additional_notes") val additionalNotes: String? = null,
+    @SerializedName("sort_order") val sortOrder: Int? = null
+)
+
+data class DoctorRecommendationMealResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("recommendation_id") val recommendationId: String,
+    @SerializedName("meal_type") val mealType: String,
+    @SerializedName("meal_time") val mealTime: String? = null,
+    @SerializedName("food_name") val foodName: String,
+    @SerializedName("quantity") val quantity: Double? = null,
+    @SerializedName("unit") val unit: String? = null,
+    @SerializedName("preparation_notes") val preparationNotes: String? = null,
+    @SerializedName("additional_notes") val additionalNotes: String? = null,
+    @SerializedName("sort_order") val sortOrder: Int = 0,
+    @SerializedName("created_at") val createdAt: String? = null
+)
+
+data class DoctorRecommendationCreateRequest(
+    @SerializedName("title") val title: String,
+    @SerializedName("summary") val summary: String? = null,
+    @SerializedName("dietary_objective") val dietaryObjective: String? = null,
+    @SerializedName("start_date") val startDate: String? = null,
+    @SerializedName("end_date") val endDate: String? = null,
+    @SerializedName("doctor_comments") val doctorComments: String? = null,
+    @SerializedName("meals") val meals: List<DoctorRecommendationMealRequest> = emptyList()
+)
+
+data class DoctorRecommendationUpdateRequest(
+    @SerializedName("title") val title: String? = null,
+    @SerializedName("summary") val summary: String? = null,
+    @SerializedName("dietary_objective") val dietaryObjective: String? = null,
+    @SerializedName("start_date") val startDate: String? = null,
+    @SerializedName("end_date") val endDate: String? = null,
+    @SerializedName("doctor_comments") val doctorComments: String? = null,
+    @SerializedName("meals") val meals: List<DoctorRecommendationMealRequest>? = null
+)
+
+data class DoctorRecommendationResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("doctor_id") val doctorId: String,
+    @SerializedName("title") val title: String,
+    @SerializedName("summary") val summary: String? = null,
+    @SerializedName("dietary_objective") val dietaryObjective: String? = null,
+    @SerializedName("start_date") val startDate: String? = null,
+    @SerializedName("end_date") val endDate: String? = null,
+    @SerializedName("status") val status: String,
+    @SerializedName("doctor_comments") val doctorComments: String? = null,
+    @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("updated_at") val updatedAt: String? = null,
+    @SerializedName("submitted_at") val submittedAt: String? = null,
+    @SerializedName("meals") val meals: List<DoctorRecommendationMealResponse> = emptyList()
+)
+
 interface DoctorApiService {
     @POST("api/doctors/register")
     suspend fun registerDoctor(
@@ -191,4 +254,34 @@ interface DoctorApiService {
         @Query("limit") limit: Int = 20,
         @Query("offset") offset: Int = 0
     ): Response<FoodPredictionHistoryResponse>
+
+    @POST("api/doctors/patients/{patient_id}/recommendations")
+    suspend fun createPatientRecommendation(
+        @Path("patient_id") patientId: String,
+        @Body request: DoctorRecommendationCreateRequest
+    ): Response<DoctorRecommendationResponse>
+
+    @GET("api/doctors/patients/{patient_id}/recommendations")
+    suspend fun listPatientRecommendations(
+        @Path("patient_id") patientId: String
+    ): Response<List<DoctorRecommendationResponse>>
+
+    @GET("api/doctors/patients/{patient_id}/recommendations/{recommendation_id}")
+    suspend fun getPatientRecommendation(
+        @Path("patient_id") patientId: String,
+        @Path("recommendation_id") recommendationId: String
+    ): Response<DoctorRecommendationResponse>
+
+    @PUT("api/doctors/patients/{patient_id}/recommendations/{recommendation_id}")
+    suspend fun updatePatientRecommendation(
+        @Path("patient_id") patientId: String,
+        @Path("recommendation_id") recommendationId: String,
+        @Body request: DoctorRecommendationUpdateRequest
+    ): Response<DoctorRecommendationResponse>
+
+    @POST("api/doctors/patients/{patient_id}/recommendations/{recommendation_id}/submit")
+    suspend fun submitPatientRecommendation(
+        @Path("patient_id") patientId: String,
+        @Path("recommendation_id") recommendationId: String
+    ): Response<DoctorRecommendationResponse>
 }

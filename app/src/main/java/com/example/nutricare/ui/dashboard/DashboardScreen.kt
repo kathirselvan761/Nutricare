@@ -38,6 +38,7 @@ fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     onNavigateToHealthSurvey: () -> Unit,
     onNavigateToDietSurvey: () -> Unit,
+    onNavigateToRecommendations: () -> Unit = {},
     onNavigateToDietPlan: () -> Unit,
     onNavigateToDailyTracking: () -> Unit,
     onNavigateToChatbot: () -> Unit,
@@ -221,6 +222,17 @@ fun DashboardScreen(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Doctor-Authored Dietary Recommendations Card
+            DashboardActionCard(
+                title = "Doctor Dietary Recommendations",
+                description = "View personalized dietary plans authored and submitted by your doctor.",
+                icon = Icons.Default.List,
+                containerColor = MaterialTheme.colorScheme.surface,
+                onClick = onNavigateToRecommendations
             )
 
             Spacer(modifier = Modifier.height(12.dp))

@@ -3,6 +3,7 @@ package com.example.nutricare.data
 import com.example.nutricare.data.remote.PatientApiService
 import com.example.nutricare.data.remote.PatientProfileResponse
 import com.example.nutricare.data.remote.PatientProfileUpdateRequest
+import com.example.nutricare.data.remote.PatientRecommendationResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.google.gson.JsonParseException
 import retrofit2.Response
@@ -34,9 +35,19 @@ class PatientProfileRepository(
         }
     }
 
-    private suspend fun executeCall(
-        call: suspend () -> Response<PatientProfileResponse>
-    ): Result<PatientProfileResponse> {
+    suspend fun getMyRecommendations(): Result<List<PatientRecommendationResponse>> {
+        return executeCall { apiService.getMyRecommendations() }
+    }
+
+    suspend fun getMyRecommendation(
+        recommendationId: String
+    ): Result<PatientRecommendationResponse> {
+        return executeCall { apiService.getMyRecommendation(recommendationId) }
+    }
+
+    private suspend fun <T> executeCall(
+        call: suspend () -> Response<T>
+    ): Result<T> {
         return try {
             val response = call()
             if (response.isSuccessful) {

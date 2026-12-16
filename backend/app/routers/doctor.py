@@ -17,11 +17,15 @@ from app.models import (
     AiPrediction,
     DietSurvey,
     Doctor,
+    DoctorDietaryRecommendation,
     DoctorPatientAssignment,
+    DoctorRecommendationMeal,
     HealthSurvey,
+    Notification,
     PatientSession,
     User,
 )
+from app.services.fcm_service import send_fcm_notification_to_user
 from app.routers.ai_prediction import _parse_food_prediction_result
 from app.routers.auth import _issue_session_for_user
 from app.schemas import (
@@ -30,6 +34,10 @@ from app.schemas import (
     DietSurveyResponse,
     DoctorAuthResponse,
     DoctorLoginRequest,
+    DoctorRecommendationCreateRequest,
+    DoctorRecommendationMealInput,
+    DoctorRecommendationResponse,
+    DoctorRecommendationUpdateRequest,
     DoctorRegisterRequest,
     DoctorRegisterResponse,
     DoctorSummaryResponse,
@@ -414,3 +422,248 @@ def get_assigned_patient_food_research_predictions(
         has_more=(offset + len(items)) < total,
         research_only=True,
     )
+
+
+def _get_doctor_recommendation_or_error(
+    doctor: Doctor,
+    patient_id: UUID,
+    recommendation_id: UUID,
+    db: Session,
+) -> DoctorDietaryRecommendation:
+    rec = (
+        db.query(DoctorDietaryRecommendation)
+        .filter(DoctorDietaryRecommendation.id == recommendation_id)
+        .first()
+    )
+    if not rec:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dietary recommendation not found",
+        )
+    if rec.doctor_id != doctor.id or rec.patient_id != patient_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied for this dietary recommendation",
+        )
+    return rec
+
+
+def _build_meal_models(
+    recommendation_id: UUID,
+    meals: list[DoctorRecommendationMealInput],
+) -> list[DoctorRecommendationMeal]:
+    rows: list[DoctorRecommendationMeal] = []
+    for idx, meal in enumerate(meals):
+        rows.append(
+            DoctorRecommendationMeal(
+                recommendation_id=recommendation_id,
+                meal_type=meal.meal_type,
+                meal_time=meal.meal_time,
+                food_name=meal.food_name,
+                quantity=meal.quantity,
+                unit=meal.unit,
+                preparation_notes=meal.preparation_notes,
+                additional_notes=meal.additional_notes,
+                sort_order=meal.sort_order if meal.sort_order is not None else idx,
+            )
+        )
+    return rows
+
+
+@router.post(
+    "/patients/{patient_id}/recommendations",
+    response_model=DoctorRecommendationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_doctor_recommendation(
+    patient_id: UUID,
+    payload: DoctorRecommendationCreateRequest,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Create a doctor-authored dietary recommendation draft for an assigned patient."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    now = datetime.now(timezone.utc)
+    rec = DoctorDietaryRecommendation(
+        patient_id=patient_id,
+        doctor_id=doctor.id,
+        title=payload.title,
+        summary=payload.summary,
+        dietary_objective=payload.dietary_objective,
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        status="DRAFT",
+        doctor_comments=payload.doctor_comments,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(rec)
+    db.flush()
+
+    for meal_row in _build_meal_models(rec.id, payload.meals):
+        db.add(meal_row)
+
+    db.commit()
+    db.refresh(rec)
+    return rec
+
+
+@router.get(
+    "/patients/{patient_id}/recommendations",
+    response_model=list[DoctorRecommendationResponse],
+)
+def list_doctor_recommendations(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """List doctor-authored dietary recommendations for an assigned patient."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    return (
+        db.query(DoctorDietaryRecommendation)
+        .filter(
+            DoctorDietaryRecommendation.patient_id == patient_id,
+            DoctorDietaryRecommendation.doctor_id == doctor.id,
+        )
+        .order_by(
+            DoctorDietaryRecommendation.created_at.desc(),
+            DoctorDietaryRecommendation.id.desc(),
+        )
+        .all()
+    )
+
+
+@router.get(
+    "/patients/{patient_id}/recommendations/{recommendation_id}",
+    response_model=DoctorRecommendationResponse,
+)
+def get_doctor_recommendation(
+    patient_id: UUID,
+    recommendation_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Retrieve a specific doctor-authored dietary recommendation."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+    return _get_doctor_recommendation_or_error(doctor, patient_id, recommendation_id, db)
+
+
+@router.put(
+    "/patients/{patient_id}/recommendations/{recommendation_id}",
+    response_model=DoctorRecommendationResponse,
+)
+def update_doctor_recommendation(
+    patient_id: UUID,
+    recommendation_id: UUID,
+    payload: DoctorRecommendationUpdateRequest,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Update a DRAFT doctor-authored dietary recommendation. Submitted recommendations are immutable."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+    rec = _get_doctor_recommendation_or_error(doctor, patient_id, recommendation_id, db)
+
+    if rec.status != "DRAFT":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Submitted recommendations are immutable and cannot be edited",
+        )
+
+    update_data = payload.dict(exclude_unset=True)
+    new_start = update_data.get("start_date", rec.start_date)
+    new_end = update_data.get("end_date", rec.end_date)
+    if new_start is not None and new_end is not None and new_end < new_start:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="end_date must be on or after start_date",
+        )
+
+    for field in ("title", "summary", "dietary_objective", "start_date", "end_date", "doctor_comments"):
+        if field in update_data:
+            setattr(rec, field, update_data[field])
+
+    if "meals" in update_data and payload.meals is not None:
+        rec.meals.clear()
+        db.flush()
+        for meal_row in _build_meal_models(rec.id, payload.meals):
+            db.add(meal_row)
+
+    rec.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(rec)
+    return rec
+
+
+@router.post(
+    "/patients/{patient_id}/recommendations/{recommendation_id}/submit",
+    response_model=DoctorRecommendationResponse,
+)
+def submit_doctor_recommendation(
+    patient_id: UUID,
+    recommendation_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Submit a DRAFT dietary recommendation, locking it from further silent edits."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+    rec = _get_doctor_recommendation_or_error(doctor, patient_id, recommendation_id, db)
+
+    if rec.status != "DRAFT":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Recommendation has already been submitted",
+        )
+
+    if not rec.title or not rec.title.strip():
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Recommendation title is required before submission",
+        )
+
+    if not rec.meals:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="At least one meal entry is required before submitting a recommendation",
+        )
+
+    now = datetime.now(timezone.utc)
+    rec.status = "SUBMITTED"
+    rec.submitted_at = now
+    rec.updated_at = now
+
+    notification = Notification(
+        user_id=rec.patient_id,
+        recipient_role="patient",
+        event_type="dietary_recommendation_submitted",
+        title="New Dietary Recommendation",
+        message="Your doctor has submitted a new dietary recommendation. Open NutriCare to view it.",
+        is_read=False,
+        created_at=now,
+    )
+    db.add(notification)
+
+    db.commit()
+    db.refresh(rec)
+
+    try:
+        send_fcm_notification_to_user(
+            db,
+            rec.patient_id,
+            title="New Dietary Recommendation",
+            body="Your doctor has submitted a new dietary recommendation. Open NutriCare to view it.",
+            data={
+                "event_type": "dietary_recommendation_submitted",
+                "recommendation_id": str(rec.id),
+            },
+        )
+    except Exception:
+        pass
+
+    return rec

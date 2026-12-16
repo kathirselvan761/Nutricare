@@ -6,6 +6,9 @@ import com.example.nutricare.data.remote.AssignedPatientResponse
 import com.example.nutricare.data.remote.DoctorApiService
 import com.example.nutricare.data.remote.DoctorAuthResponse
 import com.example.nutricare.data.remote.DoctorLoginRequest
+import com.example.nutricare.data.remote.DoctorRecommendationCreateRequest
+import com.example.nutricare.data.remote.DoctorRecommendationResponse
+import com.example.nutricare.data.remote.DoctorRecommendationUpdateRequest
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorRegisterResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
@@ -110,6 +113,51 @@ class DoctorRepository(
     ): Result<FoodPredictionHistoryResponse> {
         return executeCall("Patient AI research predictions") {
             apiService.getAssignedPatientFoodResearchPredictions(patientId, limit, offset)
+        }
+    }
+
+    suspend fun listPatientRecommendations(
+        patientId: String
+    ): Result<List<DoctorRecommendationResponse>> {
+        return executeCall("Doctor recommendations") {
+            apiService.listPatientRecommendations(patientId)
+        }
+    }
+
+    suspend fun getPatientRecommendation(
+        patientId: String,
+        recommendationId: String
+    ): Result<DoctorRecommendationResponse> {
+        return executeCall("Doctor recommendation details") {
+            apiService.getPatientRecommendation(patientId, recommendationId)
+        }
+    }
+
+    suspend fun createPatientRecommendation(
+        patientId: String,
+        request: DoctorRecommendationCreateRequest
+    ): Result<DoctorRecommendationResponse> {
+        return executeCall("Create recommendation") {
+            apiService.createPatientRecommendation(patientId, request)
+        }
+    }
+
+    suspend fun updatePatientRecommendation(
+        patientId: String,
+        recommendationId: String,
+        request: DoctorRecommendationUpdateRequest
+    ): Result<DoctorRecommendationResponse> {
+        return executeCall("Update recommendation") {
+            apiService.updatePatientRecommendation(patientId, recommendationId, request)
+        }
+    }
+
+    suspend fun submitPatientRecommendation(
+        patientId: String,
+        recommendationId: String
+    ): Result<DoctorRecommendationResponse> {
+        return executeCall("Submit recommendation") {
+            apiService.submitPatientRecommendation(patientId, recommendationId)
         }
     }
 

@@ -16,3 +16,7 @@ from app.models.notification import (
     Notification,
     NotificationPreference,
 )
+from app.models.doctor_recommendation import (
+    DoctorDietaryRecommendation,
+    DoctorRecommendationMeal,
+)

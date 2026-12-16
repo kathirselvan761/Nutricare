@@ -32,6 +32,8 @@ from app.models import (
     Notification,
     NotificationPreference,
     DeviceToken,
+    DoctorDietaryRecommendation,
+    DoctorRecommendationMeal,
 )
 
 app = FastAPI(

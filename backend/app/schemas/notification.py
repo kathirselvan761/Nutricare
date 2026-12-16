@@ -7,7 +7,13 @@ from pydantic import BaseModel, Field, validator
 
 ROLE_EVENT_TYPES: dict[str, frozenset[str]] = {
     "patient": frozenset(
-        {"meal_reminder", "water_reminder", "survey_reminder", "appointment_update"}
+        {
+            "meal_reminder",
+            "water_reminder",
+            "survey_reminder",
+            "appointment_update",
+            "dietary_recommendation_submitted",
+        }
     ),
     "doctor": frozenset(
         {"patient_assigned", "patient_survey_updated", "appointment_request"}

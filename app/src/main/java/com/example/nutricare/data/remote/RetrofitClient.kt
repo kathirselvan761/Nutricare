@@ -93,6 +93,7 @@ object RetrofitClient {
 
         val okHttpClient = OkHttpClient.Builder()
             .retryOnConnectionFailure(false)
+            .connectionPool(okhttp3.ConnectionPool(5, 4, TimeUnit.SECONDS))
             .addInterceptor(AuthInterceptor(sessionManager))
             .addInterceptor(diagnosticInterceptor)
             .addInterceptor(loggingInterceptor)

@@ -66,3 +66,12 @@ from app.schemas.notification import (
     NotificationResponse,
     UnreadCountResponse,
 )
+from app.schemas.doctor_recommendation import (
+    DoctorRecommendationCreateRequest,
+    DoctorRecommendationMealInput,
+    DoctorRecommendationMealResponse,
+    DoctorRecommendationResponse,
+    DoctorRecommendationUpdateRequest,
+    PatientRecommendationMealResponse,
+    PatientRecommendationResponse,
+)
