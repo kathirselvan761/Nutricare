@@ -1,5 +1,6 @@
 package com.example.nutricare.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +56,7 @@ fun AppNavigation() {
 
     var selectedDoctorId by rememberSaveable { mutableStateOf<String?>(null) }
     var doctorDetailsReturnScreen by rememberSaveable { mutableStateOf("ADMIN_VERIFIED") }
+    var selectedAdminPatientId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedAssignedPatientId by rememberSaveable { mutableStateOf<String?>(null) }
 
     var currentScreen by rememberSaveable {
@@ -76,6 +78,25 @@ fun AppNavigation() {
             dietSurveyViewModel.resetForm()
             currentScreen = "ONBOARDING"
         }
+    }
+
+    val backTarget: String? = when (currentScreen) {
+        "SIGNUP", "ADMIN_LOGIN", "DOCTOR_LOGIN" -> "LOGIN"
+        "DOCTOR_REGISTER" -> "DOCTOR_LOGIN"
+        "PROFILE_SETUP", "HEALTH_SURVEY", "DIET_SURVEY", "DAILY_TRACKING",
+        "AI_CHATBOT", "AI_FOOD_RECOMMENDATION", "AI_DIETARY_COMPLIANCE",
+        "AI_HEALTH_TREND", "PROFILE", "NOTIFICATIONS" -> "DASHBOARD"
+        "NOTIFICATION_SETTINGS" -> "NOTIFICATIONS"
+        "ADMIN_AI_STATUS", "ADMIN_APPROVED_DOCTORS", "ADMIN_PATIENTS" -> "ADMIN_VERIFIED"
+        "ADMIN_DOCTOR_DETAILS" -> doctorDetailsReturnScreen
+        "ADMIN_PATIENT_DETAILS" -> "ADMIN_PATIENTS"
+        "DOCTOR_PATIENTS" -> "DOCTOR_DASHBOARD"
+        "DOCTOR_PATIENT_DETAILS" -> "DOCTOR_PATIENTS"
+        "DOCTOR_PATIENT_HEALTH_SURVEY", "DOCTOR_PATIENT_DIET_SURVEY" -> "DOCTOR_PATIENT_DETAILS"
+        else -> null
+    }
+    if (backTarget != null) {
+        BackHandler { currentScreen = backTarget }
     }
 
     when (currentScreen) {
@@ -219,9 +240,33 @@ fun AppNavigation() {
                     currentScreen = "ADMIN_DOCTOR_DETAILS"
                 },
                 onNavigateToApproved = { currentScreen = "ADMIN_APPROVED_DOCTORS" },
+                onNavigateToPatients = { currentScreen = "ADMIN_PATIENTS" },
                 onNavigateToAiStatus = { currentScreen = "ADMIN_AI_STATUS" },
                 onLogout = { currentScreen = "LOGIN" }
             )
+        }
+        "ADMIN_PATIENTS" -> {
+            AdminPatientsScreen(
+                doctorViewModel = adminDoctorViewModel,
+                onPatientClick = { patient ->
+                    adminDoctorViewModel.selectPatient(patient)
+                    selectedAdminPatientId = patient.patientId
+                    currentScreen = "ADMIN_PATIENT_DETAILS"
+                },
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
+            )
+        }
+        "ADMIN_PATIENT_DETAILS" -> {
+            val pid = selectedAdminPatientId
+            if (pid != null) {
+                AdminPatientDetailsScreen(
+                    patientId = pid,
+                    doctorViewModel = adminDoctorViewModel,
+                    onNavigateBack = { currentScreen = "ADMIN_PATIENTS" }
+                )
+            } else {
+                currentScreen = "ADMIN_PATIENTS"
+            }
         }
         "ADMIN_AI_STATUS" -> {
             AiStatusScreen(

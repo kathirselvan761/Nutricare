@@ -222,4 +222,211 @@ class AiPredictionPreparationTest {
         assertFalse(body?.parsedFoodResult?.clinicalUseAllowed ?: true)
         assertEquals(2, server.requestCount)
     }
+
+    @Test
+    fun viewModel_previewMockFoodResult_handlesClass0And1_withoutNetwork() = runTest(testDispatcher) {
+        val viewModel = AiPredictionViewModel()
+        viewModel.configureRepository(repository)
+
+        viewModel.previewMockFoodResult(1)
+        assertTrue(viewModel.uiState.isMockResult)
+        assertEquals(1, viewModel.uiState.predictionResponse?.parsedFoodResult?.prediction)
+        assertEquals("ordered", viewModel.uiState.predictionResponse?.parsedFoodResult?.predictedLabel)
+
+        viewModel.previewMockFoodResult(0)
+        assertTrue(viewModel.uiState.isMockResult)
+        assertEquals(0, viewModel.uiState.predictionResponse?.parsedFoodResult?.prediction)
+        assertEquals("not_ordered", viewModel.uiState.predictionResponse?.parsedFoodResult?.predictedLabel)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun repository_handlesMissingSession_authFailure_backendUnavailable_andInvalidResponses() = runTest(testDispatcher) {
+        // 1. Missing patient session -> fails without network call
+        sessionManager.clearSession()
+        val missingSession = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+        assertTrue(missingSession.isFailure)
+        assertEquals(0, server.requestCount)
+
+        // Restore session for HTTP error tests
+        sessionManager.saveSession("patient-uuid-123", "patient-token-abc")
+
+        // 2. Backend unavailable (503 on status)
+        server.enqueue(MockResponse().setResponseCode(503).setBody("""{"detail":"Unavailable"}"""))
+        val unavailable = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+        assertTrue(unavailable.isFailure)
+
+        // 3. Authentication failure (401 on predict)
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"overall_status":"available","safety":{"research_predictions_enabled":true,"patient_predictions_enabled":false}}"""
+            )
+        )
+        server.enqueue(MockResponse().setResponseCode(401).setBody("""{"detail":"Unauthorized"}"""))
+        val authFail = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+        assertTrue(authFail.isFailure)
+
+        // 4. Invalid response format (malformed JSON)
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"overall_status":"available","safety":{"research_predictions_enabled":true,"patient_predictions_enabled":false}}"""
+            )
+        )
+        server.enqueue(MockResponse().setResponseCode(200).setBody("not-json"))
+        val invalidJson = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+        assertTrue(invalidJson.isFailure)
+
+        // 5. Missing response fields -> parsedFoodResult is null
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"overall_status":"available","safety":{"research_predictions_enabled":true,"patient_predictions_enabled":false}}"""
+            )
+        )
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"patient_id":"patient-uuid-123","model_name":"food_recommendation","prediction_status":"success"}"""
+            )
+        )
+        val missingFields = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+        assertTrue(missingFields.isSuccess)
+        assertNull(missingFields.getOrNull()?.parsedFoodResult)
+    }
+
+    @Test
+    fun viewModel_foodErrorState_setsErrorMessage_andKeepsInferenceDisabled() = runTest(testDispatcher) {
+        server.enqueue(MockResponse().setResponseCode(503).setBody("""{"detail":"Unavailable"}"""))
+
+        val viewModel = AiPredictionViewModel()
+        viewModel.configureRepository(repository)
+        viewModel.loadSafetyStatus(AiPredictionDomain.FOOD_RECOMMENDATION)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!viewModel.uiState.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+
+        assertFalse(viewModel.uiState.isLoading)
+        assertFalse(viewModel.uiState.isInferenceEnabled)
+        assertNotNull(viewModel.uiState.errorMessage)
+        assertNull(viewModel.uiState.predictionResponse)
+    }
+
+    @Test
+    fun viewModel_foodHistory_handlesEmpty_successPagination_errorAndRetry() = runTest(testDispatcher) {
+        val viewModel = AiPredictionViewModel()
+        viewModel.configureRepository(repository)
+
+        // 1. Error state -> sets historyErrorMessage
+        server.enqueue(MockResponse().setResponseCode(500).setBody("""{"detail":"Server error"}"""))
+        viewModel.loadFoodPredictionHistory(limit = 1)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!viewModel.uiState.isHistoryLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertFalse(viewModel.uiState.isHistoryLoading)
+        assertNotNull(viewModel.uiState.historyErrorMessage)
+        assertTrue(viewModel.uiState.historyItems.isEmpty())
+
+        // 2. Retry -> Empty history
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"items":[],"total":0,"limit":1,"offset":0,"has_more":false,"research_only":true}"""
+            )
+        )
+        viewModel.loadFoodPredictionHistory(limit = 1)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!viewModel.uiState.isHistoryLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertNull(viewModel.uiState.historyErrorMessage)
+        assertEquals(0, viewModel.uiState.historyTotal)
+        assertTrue(viewModel.uiState.historyItems.isEmpty())
+
+        // 3. Success page 1 + Load More page 2
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "items": [{
+                    "prediction_id": "pred-2",
+                    "model_name": "food_recommendation",
+                    "prediction_status": "success",
+                    "predicted_class": 1,
+                    "predicted_label": "ordered",
+                    "prediction_probability": 0.87,
+                    "research_only": true,
+                    "clinical_use_allowed": false,
+                    "created_at": "2026-12-16T10:00:00Z"
+                  }],
+                  "total": 2,
+                  "limit": 1,
+                  "offset": 0,
+                  "has_more": true,
+                  "research_only": true
+                }
+                """.trimIndent()
+            )
+        )
+        viewModel.loadFoodPredictionHistory(limit = 1)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!viewModel.uiState.isHistoryLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertEquals(1, viewModel.uiState.historyItems.size)
+        assertTrue(viewModel.uiState.hasMoreHistory)
+        assertTrue(viewModel.uiState.historyItems[0].researchOnly)
+        assertFalse(viewModel.uiState.historyItems[0].clinicalUseAllowed)
+
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "items": [{
+                    "prediction_id": "pred-1",
+                    "model_name": "food_recommendation",
+                    "prediction_status": "success",
+                    "predicted_class": 0,
+                    "predicted_label": "not_ordered",
+                    "prediction_probability": 0.21,
+                    "research_only": true,
+                    "clinical_use_allowed": false,
+                    "created_at": "2026-12-16T09:00:00Z"
+                  }],
+                  "total": 2,
+                  "limit": 1,
+                  "offset": 1,
+                  "has_more": false,
+                  "research_only": true
+                }
+                """.trimIndent()
+            )
+        )
+        viewModel.loadMoreFoodPredictionHistory(limit = 1)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!viewModel.uiState.isLoadingMoreHistory) return@repeat
+            Thread.sleep(25)
+        }
+        assertEquals(2, viewModel.uiState.historyItems.size)
+        assertFalse(viewModel.uiState.hasMoreHistory)
+        assertEquals("pred-1", viewModel.uiState.historyItems[1].predictionId)
+    }
 }

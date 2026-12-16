@@ -9,8 +9,13 @@ import com.example.nutricare.data.remote.DoctorLoginRequest
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorRegisterResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.data.remote.PatientFoodLogResponse
+import com.example.nutricare.data.remote.PatientPreferenceResponse
+import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
+import com.example.nutricare.data.remote.PatientWeeklyComplianceResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.HealthSurveyResponse
 import com.google.gson.JsonParseException
 import retrofit2.Response
@@ -76,6 +81,36 @@ class DoctorRepository(
 
     suspend fun getPatientDietSurvey(patientId: String): Result<DietSurveyResponse> {
         return executeCall("Patient diet survey") { apiService.getAssignedPatientDietSurvey(patientId) }
+    }
+
+    suspend fun getPatientPreferences(patientId: String): Result<PatientPreferenceResponse> {
+        return executeCall("Patient preferences") { apiService.getAssignedPatientPreferences(patientId) }
+    }
+
+    suspend fun getPatientFoodLogs(patientId: String): Result<List<PatientFoodLogResponse>> {
+        return executeCall("Patient food logs") { apiService.getAssignedPatientFoodLogs(patientId) }
+    }
+
+    suspend fun getPatientComplianceHistory(patientId: String): Result<List<PatientWeeklyComplianceResponse>> {
+        return executeCall("Patient compliance history") {
+            apiService.getAssignedPatientComplianceHistory(patientId)
+        }
+    }
+
+    suspend fun getPatientHealthSnapshots(patientId: String): Result<List<PatientQuarterlyHealthSnapshotResponse>> {
+        return executeCall("Patient health snapshots") {
+            apiService.getAssignedPatientHealthSnapshots(patientId)
+        }
+    }
+
+    suspend fun getPatientFoodResearchPredictions(
+        patientId: String,
+        limit: Int = 20,
+        offset: Int = 0
+    ): Result<FoodPredictionHistoryResponse> {
+        return executeCall("Patient AI research predictions") {
+            apiService.getAssignedPatientFoodResearchPredictions(patientId, limit, offset)
+        }
     }
 
     private suspend fun <T> executeCall(

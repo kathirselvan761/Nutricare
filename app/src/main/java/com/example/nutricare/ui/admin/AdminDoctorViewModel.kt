@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.nutricare.data.AdminRepository
+import com.example.nutricare.data.remote.AdminPatientResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 import kotlinx.coroutines.launch
 
@@ -25,14 +26,22 @@ class AdminDoctorViewModel(
         private set
     var selectedDoctor by mutableStateOf<DoctorSummaryResponse?>(null)
         private set
+    var registeredPatients by mutableStateOf<List<AdminPatientResponse>>(emptyList())
+        private set
+    var selectedPatient by mutableStateOf<AdminPatientResponse?>(null)
+        private set
 
     var isLoading by mutableStateOf(false)
         private set
     var isApproving by mutableStateOf(false)
         private set
+    var isAssigning by mutableStateOf(false)
+        private set
     var errorMessage by mutableStateOf<String?>(null)
         private set
     var approvalSuccessMessage by mutableStateOf<String?>(null)
+        private set
+    var assignmentSuccessMessage by mutableStateOf<String?>(null)
         private set
 
     fun loadPendingDoctors() {
@@ -117,6 +126,68 @@ class AdminDoctorViewModel(
 
     fun clearStatusMessages() {
         approvalSuccessMessage = null
+        assignmentSuccessMessage = null
         errorMessage = null
+    }
+
+    fun loadRegisteredPatients() {
+        val repo = adminRepository ?: return
+        isLoading = true
+        errorMessage = null
+
+        viewModelScope.launch {
+            val result = repo.getRegisteredPatients()
+            isLoading = false
+            if (result.isSuccess) {
+                registeredPatients = result.getOrNull() ?: emptyList()
+            } else {
+                errorMessage = result.exceptionOrNull()?.message ?: "Failed to load registered patients."
+            }
+        }
+    }
+
+    fun selectPatient(patient: AdminPatientResponse) {
+        selectedPatient = patient
+        assignmentSuccessMessage = null
+        errorMessage = null
+    }
+
+    fun loadPatientDetails(patientId: String) {
+        val repo = adminRepository ?: return
+        isLoading = true
+        errorMessage = null
+        assignmentSuccessMessage = null
+
+        viewModelScope.launch {
+            val result = repo.getRegisteredPatientDetails(patientId)
+            isLoading = false
+            if (result.isSuccess) {
+                selectedPatient = result.getOrNull()
+            } else {
+                errorMessage = result.exceptionOrNull()?.message ?: "Failed to load patient details."
+            }
+        }
+    }
+
+    fun assignDoctorToPatient(patientId: String, doctorId: String) {
+        val repo = adminRepository ?: return
+        isAssigning = true
+        errorMessage = null
+        assignmentSuccessMessage = null
+
+        viewModelScope.launch {
+            val result = repo.assignDoctorToPatient(patientId, doctorId)
+            isAssigning = false
+            if (result.isSuccess) {
+                val resp = result.getOrThrow()
+                selectedPatient = resp.patient
+                registeredPatients = registeredPatients.map {
+                    if (it.patientId == resp.patient.patientId) resp.patient else it
+                }
+                assignmentSuccessMessage = resp.message
+            } else {
+                errorMessage = result.exceptionOrNull()?.message ?: "Failed to assign doctor."
+            }
+        }
     }
 }

@@ -11,13 +11,24 @@ from app.dependencies import (
     require_admin,
     verify_password,
 )
-from app.models import DietSurvey, Doctor, HealthSurvey, PatientSession, User
+from app.models import (
+    DietSurvey,
+    Doctor,
+    DoctorPatientAssignment,
+    HealthSurvey,
+    PatientSession,
+    User,
+)
 from app.routers.auth import _issue_session_for_user
 from app.routers.doctor import build_doctor_summary
 from app.schemas import (
+    AdminAssignDoctorRequest,
+    AdminAssignDoctorResponse,
     AdminAuthResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
+    AdminPatientDetailResponse,
+    AdminPatientSummaryResponse,
     AdminProfileResponse,
     DoctorApprovalResponse,
     DoctorSummaryResponse,
@@ -192,4 +203,143 @@ def approve_doctor(
     return DoctorApprovalResponse(
         message="Doctor approved successfully",
         doctor=build_doctor_summary(doctor, user),
+    )
+
+
+def _build_admin_patient_detail(patient: User, db: Session) -> AdminPatientDetailResponse:
+    active_assignment = (
+        db.query(DoctorPatientAssignment, Doctor, User)
+        .join(Doctor, DoctorPatientAssignment.doctor_id == Doctor.id)
+        .join(User, Doctor.user_id == User.id)
+        .filter(
+            DoctorPatientAssignment.patient_id == patient.id,
+            DoctorPatientAssignment.status == "active",
+        )
+        .order_by(DoctorPatientAssignment.assigned_at.desc())
+        .first()
+    )
+    has_health = (
+        db.query(HealthSurvey.id).filter(HealthSurvey.patient_id == patient.id).first() is not None
+    )
+    has_diet = (
+        db.query(DietSurvey.id).filter(DietSurvey.patient_id == patient.id).first() is not None
+    )
+
+    assignment = active_assignment[0] if active_assignment else None
+    doctor = active_assignment[1] if active_assignment else None
+    doctor_user = active_assignment[2] if active_assignment else None
+
+    return AdminPatientDetailResponse(
+        patient_id=patient.id,
+        full_name=patient.full_name,
+        email=patient.email,
+        phone_number=patient.phone_number,
+        is_active=bool(patient.is_active),
+        created_at=patient.created_at,
+        assigned_doctor_id=doctor.id if doctor else None,
+        assigned_doctor_name=doctor_user.full_name if doctor_user else None,
+        assigned_doctor_email=doctor_user.email if doctor_user else None,
+        assignment_status=assignment.status if assignment else None,
+        health_survey_completed=has_health,
+        diet_survey_completed=has_diet,
+        assigned_at=assignment.assigned_at if assignment else None,
+    )
+
+
+@router.get("/patients", response_model=list[AdminPatientSummaryResponse])
+def list_registered_patients(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List registered patients along with their active doctor assignment (if any)."""
+    patients = (
+        db.query(User)
+        .filter(User.role == "patient", User.email.isnot(None))
+        .order_by(User.created_at.desc())
+        .all()
+    )
+    return [_build_admin_patient_detail(patient, db) for patient in patients]
+
+
+@router.get("/patients/{patient_id}", response_model=AdminPatientDetailResponse)
+def get_registered_patient_details(
+    patient_id: UUID,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Retrieve a registered patient's details and current doctor assignment."""
+    patient = (
+        db.query(User)
+        .filter(User.id == patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Patient not found",
+        )
+    return _build_admin_patient_detail(patient, db)
+
+
+@router.post("/patients/{patient_id}/assign-doctor", response_model=AdminAssignDoctorResponse)
+def assign_doctor_to_patient(
+    patient_id: UUID,
+    payload: AdminAssignDoctorRequest,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Assign or reassign a patient to an admin-approved doctor."""
+    patient = (
+        db.query(User)
+        .filter(User.id == patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Patient not found",
+        )
+
+    doctor = db.query(Doctor).filter(Doctor.id == payload.doctor_id).first()
+    if not doctor:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor not found",
+        )
+    if doctor.verification_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Only approved doctors can be assigned to patients",
+        )
+
+    now = datetime.now(timezone.utc)
+    existing_for_patient = (
+        db.query(DoctorPatientAssignment)
+        .filter(DoctorPatientAssignment.patient_id == patient.id)
+        .all()
+    )
+    target_assignment = None
+    for row in existing_for_patient:
+        if row.doctor_id == doctor.id:
+            target_assignment = row
+        elif row.status == "active":
+            row.status = "inactive"
+
+    if target_assignment is not None:
+        target_assignment.status = "active"
+        target_assignment.assigned_at = now
+    else:
+        db.add(
+            DoctorPatientAssignment(
+                doctor_id=doctor.id,
+                patient_id=patient.id,
+                status="active",
+                assigned_at=now,
+            )
+        )
+
+    db.commit()
+    return AdminAssignDoctorResponse(
+        message="Doctor assigned to patient successfully",
+        patient=_build_admin_patient_detail(patient, db),
     )

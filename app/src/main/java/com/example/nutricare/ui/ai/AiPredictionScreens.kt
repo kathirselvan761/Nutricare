@@ -68,6 +68,9 @@ private fun AiPredictionTemplateScreen(
 ) {
     LaunchedEffect(domain) {
         viewModel.loadSafetyStatus(domain)
+        if (domain == AiPredictionDomain.FOOD_RECOMMENDATION) {
+            viewModel.loadFoodPredictionHistory()
+        }
     }
 
     val state = viewModel.uiState
@@ -268,8 +271,22 @@ private fun AiPredictionTemplateScreen(
                     val foodParsed = response.parsedFoodResult
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (state.isMockResult) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = semantic.warningContainer
+                            ) {
+                                Text(
+                                    text = "MOCK DATA • NOT A REAL ML PREDICTION",
+                                    color = semantic.onWarningContainer,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
                         Text(
                             text = "Status: ${response.predictionStatus}",
                             color = MaterialTheme.colorScheme.onSurface,
@@ -295,10 +312,151 @@ private fun AiPredictionTemplateScreen(
                                 )
                             }
                             Text(
-                                text = foodParsed.interpretation,
+                                text = "RESEARCH ONLY • NOT A MEDICAL RECOMMENDATION. Predicts food ordering behaviour, not nutritional suitability.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp
                             )
+                        }
+                    }
+                }
+            }
+
+            if (domain == AiPredictionDomain.FOOD_RECOMMENDATION) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { viewModel.previewMockFoodResult(1) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Mock Class 1", fontSize = 12.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.previewMockFoodResult(0) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Mock Class 0", fontSize = 12.sp)
+                    }
+                }
+
+                FormSectionHeader(title = "Prediction History (Research Only)")
+                when {
+                    state.isHistoryLoading -> {
+                        FormCard {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    strokeWidth = 2.dp
+                                )
+                                Text(
+                                    text = "Loading prediction history...",
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    }
+
+                    state.historyErrorMessage != null -> {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "Unable to load prediction history",
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    fontSize = 14.sp
+                                )
+                                Text(
+                                    text = state.historyErrorMessage,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    fontSize = 13.sp
+                                )
+                                OutlinedButton(onClick = { viewModel.loadFoodPredictionHistory() }) {
+                                    Text("Retry", color = MaterialTheme.colorScheme.onErrorContainer)
+                                }
+                            }
+                        }
+                    }
+
+                    state.historyItems.isEmpty() -> {
+                        FormCard {
+                            Text(
+                                text = "No previous Food Recommendation predictions recorded.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                    }
+
+                    else -> {
+                        state.historyItems.forEach { item ->
+                            FormCard {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    val classLabel = when (item.predictedClass) {
+                                        1 -> "Class 1: Ordered"
+                                        0 -> "Class 0: Not ordered"
+                                        else -> "Status: ${item.predictionStatus}"
+                                    }
+                                    Text(
+                                        text = classLabel,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp
+                                    )
+                                    item.predictionProbability?.let { prob ->
+                                        Text(
+                                            text = "Uncalibrated Order Score: ${"%.2f".format(prob * 100)}%",
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                    item.createdAt?.let { ts ->
+                                        Text(
+                                            text = "Date: $ts",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                    Text(
+                                        text = "RESEARCH ONLY • NOT A MEDICAL RECOMMENDATION",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+
+                        if (state.hasMoreHistory) {
+                            OutlinedButton(
+                                onClick = { viewModel.loadMoreFoodPredictionHistory() },
+                                enabled = !state.isLoadingMoreHistory,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(
+                                    text = if (state.isLoadingMoreHistory) "Loading more..." else "Load More"
+                                )
+                            }
                         }
                     }
                 }

@@ -45,3 +45,31 @@ class AdminOverviewResponse(BaseModel):
     total_patients: int
     total_health_surveys: int
     total_diet_surveys: int
+
+
+class AdminPatientSummaryResponse(BaseModel):
+    patient_id: UUID
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone_number: Optional[str] = None
+    is_active: bool = True
+    created_at: Optional[datetime] = None
+    assigned_doctor_id: Optional[UUID] = None
+    assigned_doctor_name: Optional[str] = None
+    assigned_doctor_email: Optional[str] = None
+    assignment_status: Optional[str] = None
+
+
+class AdminPatientDetailResponse(AdminPatientSummaryResponse):
+    health_survey_completed: bool = False
+    diet_survey_completed: bool = False
+    assigned_at: Optional[datetime] = None
+
+
+class AdminAssignDoctorRequest(BaseModel):
+    doctor_id: UUID
+
+
+class AdminAssignDoctorResponse(BaseModel):
+    message: str
+    patient: AdminPatientDetailResponse

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -14,6 +14,7 @@ from app.dependencies import (
     verify_password,
 )
 from app.models import (
+    AiPrediction,
     DietSurvey,
     Doctor,
     DoctorPatientAssignment,
@@ -21,6 +22,7 @@ from app.models import (
     PatientSession,
     User,
 )
+from app.routers.ai_prediction import _parse_food_prediction_result
 from app.routers.auth import _issue_session_for_user
 from app.schemas import (
     AssignedPatientDetailResponse,
@@ -31,6 +33,8 @@ from app.schemas import (
     DoctorRegisterRequest,
     DoctorRegisterResponse,
     DoctorSummaryResponse,
+    FoodPredictionHistoryItem,
+    FoodPredictionHistoryResponse,
     HealthSurveyResponse,
     SessionRevokeResponse,
 )
@@ -350,3 +354,63 @@ def get_assigned_patient_diet_survey(
             detail="Dietary survey not found",
         )
     return survey
+
+
+@router.get(
+    "/patients/{patient_id}/ai-research/food-predictions",
+    response_model=FoodPredictionHistoryResponse,
+)
+def get_assigned_patient_food_research_predictions(
+    patient_id: UUID,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Read-only Food Recommendation research history for an assigned patient."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    base_query = db.query(AiPrediction).filter(
+        AiPrediction.patient_id == patient_id,
+        AiPrediction.model_name == "food_recommendation",
+    )
+    total = base_query.count()
+    rows = (
+        base_query.order_by(AiPrediction.created_at.desc(), AiPrediction.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    items: list[FoodPredictionHistoryItem] = []
+    for row in rows:
+        raw_result = row.prediction_result if isinstance(row.prediction_result, dict) else {}
+        parsed = _parse_food_prediction_result(raw_result)
+        items.append(
+            FoodPredictionHistoryItem(
+                prediction_id=row.id,
+                model_name=row.model_name,
+                prediction_status=row.prediction_status,
+                predicted_class=parsed.prediction if parsed else None,
+                predicted_label=parsed.predicted_label if parsed else None,
+                prediction_probability=parsed.order_probability if parsed else None,
+                interpretation=(
+                    parsed.interpretation
+                    if parsed
+                    else "Synthetic food ordering prediction. Not nutritional suitability."
+                ),
+                research_only=True,
+                clinical_use_allowed=False,
+                created_at=row.created_at,
+            )
+        )
+
+    return FoodPredictionHistoryResponse(
+        items=items,
+        total=total,
+        limit=limit,
+        offset=offset,
+        has_more=(offset + len(items)) < total,
+        research_only=True,
+    )

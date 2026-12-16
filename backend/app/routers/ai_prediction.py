@@ -2,7 +2,7 @@ import time
 from typing import Any, Callable
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app import config
@@ -17,6 +17,8 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    FoodPredictionHistoryItem,
+    FoodPredictionHistoryResponse,
     FoodPredictionResult,
     ResearchPredictionRequest,
     ResearchPredictionResponse,
@@ -247,6 +249,64 @@ async def _run_research_prediction(
                 "RESEARCH_ONLY: Do not use predictions to prescribe diets or medical treatment.",
             )
         ),
+    )
+
+
+@router.get("/predictions", response_model=FoodPredictionHistoryResponse)
+def get_food_prediction_history(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    if current_user.role != "patient":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only patients can access their own prediction history",
+        )
+
+    base_query = db.query(AiPrediction).filter(
+        AiPrediction.patient_id == current_user.id,
+        AiPrediction.model_name == "food_recommendation",
+    )
+    total = base_query.count()
+    rows = (
+        base_query.order_by(AiPrediction.created_at.desc(), AiPrediction.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+    items: list[FoodPredictionHistoryItem] = []
+    for row in rows:
+        raw_result = row.prediction_result if isinstance(row.prediction_result, dict) else {}
+        parsed = _parse_food_prediction_result(raw_result)
+        items.append(
+            FoodPredictionHistoryItem(
+                prediction_id=row.id,
+                model_name=row.model_name,
+                prediction_status=row.prediction_status,
+                predicted_class=parsed.prediction if parsed else None,
+                predicted_label=parsed.predicted_label if parsed else None,
+                prediction_probability=parsed.order_probability if parsed else None,
+                interpretation=(
+                    parsed.interpretation
+                    if parsed
+                    else "Synthetic food ordering prediction. Not nutritional suitability."
+                ),
+                research_only=True,
+                clinical_use_allowed=False,
+                created_at=row.created_at,
+            )
+        )
+
+    return FoodPredictionHistoryResponse(
+        items=items,
+        total=total,
+        limit=limit,
+        offset=offset,
+        has_more=(offset + len(items)) < total,
+        research_only=True,
     )
 
 

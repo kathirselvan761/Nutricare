@@ -1,10 +1,13 @@
 package com.example.nutricare.data.remote
 
+import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.ResearchPredictionRequest
 import com.example.nutricare.model.ResearchPredictionResponse
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 /**
  * Prepared Retrofit interface for FastAPI research prediction endpoints.
@@ -13,6 +16,12 @@ import retrofit2.http.POST
  * Inner `prediction_result` keys remain pending ML team response contract verification.
  */
 interface AiPredictionApiService {
+
+    @GET("api/ai/research/predictions")
+    suspend fun getFoodPredictionHistory(
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0
+    ): Response<FoodPredictionHistoryResponse>
 
     @POST("api/ai/research/predict/food")
     suspend fun predictFoodResearch(

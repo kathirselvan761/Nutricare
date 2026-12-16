@@ -2,9 +2,12 @@ package com.example.nutricare.data
 
 import com.example.nutricare.data.local.SessionManager
 import com.example.nutricare.data.remote.AdminApiService
+import com.example.nutricare.data.remote.AdminAssignDoctorRequest
+import com.example.nutricare.data.remote.AdminAssignDoctorResponse
 import com.example.nutricare.data.remote.AdminAuthResponse
 import com.example.nutricare.data.remote.AdminLoginRequest
 import com.example.nutricare.data.remote.AdminOverviewResponse
+import com.example.nutricare.data.remote.AdminPatientResponse
 import com.example.nutricare.data.remote.AdminProfileResponse
 import com.example.nutricare.data.remote.DoctorApprovalResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
@@ -71,6 +74,26 @@ class AdminRepository(
 
     suspend fun approveDoctor(doctorId: String): Result<DoctorApprovalResponse> {
         return executeGet { apiService.approveDoctor(doctorId) }
+    }
+
+    suspend fun getRegisteredPatients(): Result<List<AdminPatientResponse>> {
+        return executeGet { apiService.getRegisteredPatients() }
+    }
+
+    suspend fun getRegisteredPatientDetails(patientId: String): Result<AdminPatientResponse> {
+        return executeGet { apiService.getRegisteredPatientDetails(patientId) }
+    }
+
+    suspend fun assignDoctorToPatient(
+        patientId: String,
+        doctorId: String
+    ): Result<AdminAssignDoctorResponse> {
+        return executeGet {
+            apiService.assignDoctorToPatient(
+                patientId = patientId,
+                request = AdminAssignDoctorRequest(doctorId = doctorId)
+            )
+        }
     }
 
     suspend fun logout(): Result<Unit> {

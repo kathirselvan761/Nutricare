@@ -10,7 +10,12 @@ import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.remote.AssignedPatientDetailResponse
 import com.example.nutricare.data.remote.AssignedPatientResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.data.remote.PatientFoodLogResponse
+import com.example.nutricare.data.remote.PatientPreferenceResponse
+import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
+import com.example.nutricare.data.remote.PatientWeeklyComplianceResponse
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodPredictionHistoryItem
 import com.example.nutricare.model.HealthSurveyResponse
 import kotlinx.coroutines.launch
 
@@ -40,6 +45,41 @@ class DoctorPortalViewModel(
     var selectedHealthSurvey by mutableStateOf<HealthSurveyResponse?>(null)
         private set
     var selectedDietSurvey by mutableStateOf<DietSurveyResponse?>(null)
+        private set
+
+    var selectedPatientPreferences by mutableStateOf<PatientPreferenceResponse?>(null)
+        private set
+    var isPreferencesLoading by mutableStateOf(false)
+        private set
+    var preferencesError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedPatientFoodLogs by mutableStateOf<List<PatientFoodLogResponse>>(emptyList())
+        private set
+    var isFoodLogsLoading by mutableStateOf(false)
+        private set
+    var foodLogsError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedPatientCompliance by mutableStateOf<List<PatientWeeklyComplianceResponse>>(emptyList())
+        private set
+    var isComplianceLoading by mutableStateOf(false)
+        private set
+    var complianceError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedPatientSnapshots by mutableStateOf<List<PatientQuarterlyHealthSnapshotResponse>>(emptyList())
+        private set
+    var isSnapshotsLoading by mutableStateOf(false)
+        private set
+    var snapshotsError by mutableStateOf<String?>(null)
+        private set
+
+    var selectedPatientAiPredictions by mutableStateOf<List<FoodPredictionHistoryItem>>(emptyList())
+        private set
+    var isAiPredictionsLoading by mutableStateOf(false)
+        private set
+    var aiPredictionsError by mutableStateOf<String?>(null)
         private set
 
     fun hasDoctorSession(): Boolean = doctorRepository?.hasDoctorSession() == true
@@ -139,6 +179,91 @@ class DoctorPortalViewModel(
                 errorMessage = result.exceptionOrNull()?.message ?: "Failed to load patient details."
             }
         }
+        loadPatientPreferences(patientId)
+        loadPatientFoodLogs(patientId)
+        loadPatientCompliance(patientId)
+        loadPatientHealthSnapshots(patientId)
+        loadPatientAiPredictions(patientId)
+    }
+
+    fun loadPatientPreferences(patientId: String) {
+        val repo = doctorRepository ?: return
+        isPreferencesLoading = true
+        preferencesError = null
+        viewModelScope.launch {
+            val result = repo.getPatientPreferences(patientId)
+            isPreferencesLoading = false
+            if (result.isSuccess) {
+                selectedPatientPreferences = result.getOrNull()
+            } else {
+                val ex = result.exceptionOrNull()
+                if (ex is ApiException && ex.statusCode == 404) {
+                    selectedPatientPreferences = null
+                } else {
+                    preferencesError = ex?.message ?: "Failed to load dietary preferences."
+                }
+            }
+        }
+    }
+
+    fun loadPatientFoodLogs(patientId: String) {
+        val repo = doctorRepository ?: return
+        isFoodLogsLoading = true
+        foodLogsError = null
+        viewModelScope.launch {
+            val result = repo.getPatientFoodLogs(patientId)
+            isFoodLogsLoading = false
+            if (result.isSuccess) {
+                selectedPatientFoodLogs = result.getOrNull() ?: emptyList()
+            } else {
+                foodLogsError = result.exceptionOrNull()?.message ?: "Failed to load food logs."
+            }
+        }
+    }
+
+    fun loadPatientCompliance(patientId: String) {
+        val repo = doctorRepository ?: return
+        isComplianceLoading = true
+        complianceError = null
+        viewModelScope.launch {
+            val result = repo.getPatientComplianceHistory(patientId)
+            isComplianceLoading = false
+            if (result.isSuccess) {
+                selectedPatientCompliance = result.getOrNull() ?: emptyList()
+            } else {
+                complianceError = result.exceptionOrNull()?.message ?: "Failed to load compliance history."
+            }
+        }
+    }
+
+    fun loadPatientHealthSnapshots(patientId: String) {
+        val repo = doctorRepository ?: return
+        isSnapshotsLoading = true
+        snapshotsError = null
+        viewModelScope.launch {
+            val result = repo.getPatientHealthSnapshots(patientId)
+            isSnapshotsLoading = false
+            if (result.isSuccess) {
+                selectedPatientSnapshots = result.getOrNull() ?: emptyList()
+            } else {
+                snapshotsError = result.exceptionOrNull()?.message ?: "Failed to load health snapshots."
+            }
+        }
+    }
+
+    fun loadPatientAiPredictions(patientId: String) {
+        val repo = doctorRepository ?: return
+        isAiPredictionsLoading = true
+        aiPredictionsError = null
+        viewModelScope.launch {
+            val result = repo.getPatientFoodResearchPredictions(patientId)
+            isAiPredictionsLoading = false
+            if (result.isSuccess) {
+                selectedPatientAiPredictions = result.getOrNull()?.items ?: emptyList()
+            } else {
+                aiPredictionsError = result.exceptionOrNull()?.message ?: "Failed to load AI research results."
+            }
+        }
     }
 
     fun loadPatientHealthSurvey(patientId: String) {
@@ -175,14 +300,28 @@ class DoctorPortalViewModel(
         }
     }
 
+    private fun clearSelectedPatientState() {
+        selectedPatientDetail = null
+        selectedHealthSurvey = null
+        selectedDietSurvey = null
+        selectedPatientPreferences = null
+        preferencesError = null
+        selectedPatientFoodLogs = emptyList()
+        foodLogsError = null
+        selectedPatientCompliance = emptyList()
+        complianceError = null
+        selectedPatientSnapshots = emptyList()
+        snapshotsError = null
+        selectedPatientAiPredictions = emptyList()
+        aiPredictionsError = null
+    }
+
     fun logout(onComplete: () -> Unit) {
         val repo = doctorRepository
         if (repo == null) {
             doctorProfile = null
             assignedPatients = emptyList()
-            selectedPatientDetail = null
-            selectedHealthSurvey = null
-            selectedDietSurvey = null
+            clearSelectedPatientState()
             passwordInput = ""
             onComplete()
             return
@@ -192,9 +331,7 @@ class DoctorPortalViewModel(
             repo.logoutDoctor()
             doctorProfile = null
             assignedPatients = emptyList()
-            selectedPatientDetail = null
-            selectedHealthSurvey = null
-            selectedDietSurvey = null
+            clearSelectedPatientState()
             passwordInput = ""
             errorMessage = null
             onComplete()

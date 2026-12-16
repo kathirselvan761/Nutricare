@@ -1,6 +1,7 @@
 package com.example.nutricare.data.remote
 
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.HealthSurveyResponse
 import com.google.gson.annotations.SerializedName
 import retrofit2.Response
@@ -8,6 +9,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 data class DoctorRegisterRequest(
     @SerializedName("full_name") val fullName: String,
@@ -77,6 +79,57 @@ data class AssignedPatientDetailResponse(
     @SerializedName("diet_survey") val dietSurvey: DietSurveyResponse? = null
 )
 
+data class PatientPreferenceResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("fitness_goal") val fitnessGoal: String? = null,
+    @SerializedName("cuisine_preferences") val cuisinePreferences: List<String>? = null,
+    @SerializedName("dietary_notes") val dietaryNotes: String? = null,
+    @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("updated_at") val updatedAt: String? = null
+)
+
+data class PatientFoodLogResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("food_name") val foodName: String,
+    @SerializedName("cuisine_type") val cuisineType: String? = null,
+    @SerializedName("meal_category") val mealCategory: String,
+    @SerializedName("consumed_at") val consumedAt: String,
+    @SerializedName("quantity_value") val quantityValue: Double? = null,
+    @SerializedName("quantity_unit") val quantityUnit: String? = null,
+    @SerializedName("notes") val notes: String? = null
+)
+
+data class PatientWeeklyComplianceResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("iso_year") val isoYear: Int,
+    @SerializedName("week_of_year") val weekOfYear: Int,
+    @SerializedName("month") val month: Int,
+    @SerializedName("health_compliance_rate") val healthComplianceRate: Double? = null,
+    @SerializedName("previous_week_compliance") val previousWeekCompliance: Double? = null,
+    @SerializedName("weekly_compliance_change") val weeklyComplianceChange: Double? = null,
+    @SerializedName("compliance_rolling_3weeks") val complianceRolling3Weeks: Double? = null,
+    @SerializedName("compliance_rolling_4weeks") val complianceRolling4Weeks: Double? = null,
+    @SerializedName("compliance_std_4weeks") val complianceStd4Weeks: Double? = null
+)
+
+data class PatientQuarterlyHealthSnapshotResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("snapshot_year") val snapshotYear: Int,
+    @SerializedName("quarter") val quarter: Int,
+    @SerializedName("current_bmi") val currentBmi: Double,
+    @SerializedName("previous_quarter_bmi") val previousQuarterBmi: Double? = null,
+    @SerializedName("bmi_change") val bmiChange: Double? = null,
+    @SerializedName("compliance_rate") val complianceRate: Double? = null,
+    @SerializedName("condition_severity_change") val conditionSeverityChange: Double? = null,
+    @SerializedName("nutritional_gap_score") val nutritionalGapScore: Double? = null,
+    @SerializedName("health_trend") val healthTrend: String? = null,
+    @SerializedName("created_at") val createdAt: String? = null
+)
+
 interface DoctorApiService {
     @POST("api/doctors/register")
     suspend fun registerDoctor(
@@ -111,4 +164,31 @@ interface DoctorApiService {
     suspend fun getAssignedPatientDietSurvey(
         @Path("patient_id") patientId: String
     ): Response<DietSurveyResponse>
+
+    @GET("api/doctors/patients/{patient_id}/preferences")
+    suspend fun getAssignedPatientPreferences(
+        @Path("patient_id") patientId: String
+    ): Response<PatientPreferenceResponse>
+
+    @GET("api/doctors/patients/{patient_id}/food-logs")
+    suspend fun getAssignedPatientFoodLogs(
+        @Path("patient_id") patientId: String
+    ): Response<List<PatientFoodLogResponse>>
+
+    @GET("api/doctors/patients/{patient_id}/compliance-history")
+    suspend fun getAssignedPatientComplianceHistory(
+        @Path("patient_id") patientId: String
+    ): Response<List<PatientWeeklyComplianceResponse>>
+
+    @GET("api/doctors/patients/{patient_id}/health-snapshots")
+    suspend fun getAssignedPatientHealthSnapshots(
+        @Path("patient_id") patientId: String
+    ): Response<List<PatientQuarterlyHealthSnapshotResponse>>
+
+    @GET("api/doctors/patients/{patient_id}/ai-research/food-predictions")
+    suspend fun getAssignedPatientFoodResearchPredictions(
+        @Path("patient_id") patientId: String,
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0
+    ): Response<FoodPredictionHistoryResponse>
 }

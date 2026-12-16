@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
@@ -31,6 +32,7 @@ fun AdminDashboardScreen(
     doctorViewModel: AdminDoctorViewModel,
     onDoctorClick: (DoctorSummaryResponse) -> Unit,
     onNavigateToApproved: () -> Unit,
+    onNavigateToPatients: () -> Unit = {},
     onNavigateToAiStatus: () -> Unit = {},
     onLogout: () -> Unit
 ) {
@@ -111,6 +113,27 @@ fun AdminDashboardScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "View Approved Doctors List",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedButton(
+                    onClick = onNavigateToPatients,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Manage Registered Patients",
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )

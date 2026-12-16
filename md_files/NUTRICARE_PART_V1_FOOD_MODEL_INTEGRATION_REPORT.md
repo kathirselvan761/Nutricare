@@ -1,39 +1,52 @@
 # NutriCare AI – Part V1: Food Recommendation Model Integration Report
 
-## 1. Integration Preparation Implemented
-
-### FastAPI Backend
-- **`backend/app/schemas/ai_prediction.py` & `backend/app/schemas/__init__.py`:**
-  - Added `FoodPredictionResult` (`prediction`, `predicted_label` [`"not_ordered"` / `"ordered"`], `order_probability`, `class_probabilities`, `interpretation`, `clinical_use_allowed`, `patient_consumption_allowed`).
-  - Added optional `parsed_food_result: Optional[FoodPredictionResult] = None` to `ResearchPredictionResponse` (preserving `prediction_result: dict[str, Any]` and all existing schemas).
-- **`backend/app/routers/ai_prediction.py`:**
-  - Added `_parse_food_prediction_result()` to map `prediction` (`0` -> `"not_ordered"`, `1` -> `"ordered"`), `class_probabilities["1"]`, and `"Synthetic food ordering prediction. Not nutritional suitability."` on `POST /api/ai/research/predict/food` while preserving `AiPrediction` persistence, patient ownership, and safety gating (`ML_RESEARCH_INFERENCE_ENABLED=false`).
-- **`backend/tests/test_ai_prediction.py`:**
-  - Added `test_food_prediction_parsed_ordering_labels_mocked` verifying mocked `1` (`ordered`) and `0` (`not_ordered`) responses and `AiPrediction` persistence.
-
-### Android Application
-- **`app/src/main/java/com/example/nutricare/model/AiPredictionModels.kt`:**
-  - Updated `AiPredictionDomain.FOOD_RECOMMENDATION` description to state accurately: *"Class 0 = Not ordered, Class 1 = Ordered. Predicts ordering behaviour, NOT nutritional suitability."*
-  - Added `FoodPredictionResult` and `parsedFoodResult` to `ResearchPredictionResponse`.
-- **`app/src/main/java/com/example/nutricare/ui/ai/AiPredictionScreens.kt`:**
-  - Updated `FoodRecommendationScreen` output card to render `Predicted Behaviour: Class 1: Ordered` / `Class 0: Not ordered`, `Uncalibrated Order Score`, and non-clinical interpretation when a response is present, while keeping live inference button disabled (`Live Inference Disabled (Research Only)`).
-- **`app/src/test/java/com/example/nutricare/AiPredictionPreparationTest.kt`:**
-  - Added `repository_parsesMockedFoodOrderingResponse_whenSafetyMockEnabled` using `MockWebServer`.
+## 1. Files Created & Modified
+- **Reports Created (`md_files/`):**
+  - `md_files/NUTRICARE_PART_V1_FOOD_MODEL_READINESS_REPORT.md`
+  - `md_files/NUTRICARE_PART_V1_FOOD_MODEL_INTEGRATION_REPORT.md`
+- **Backend Modified:**
+  - `backend/app/schemas/ai_prediction.py` (added `FoodPredictionResult`, optional `parsed_food_result` on `ResearchPredictionResponse`)
+  - `backend/app/schemas/__init__.py` (exported `FoodPredictionResult`)
+  - `backend/app/routers/ai_prediction.py` (added `_parse_food_prediction_result()` mapping `0 -> "not_ordered"`, `1 -> "ordered"`, `order_probability`, and non-clinical disclaimer; reused existing `POST /api/ai/research/predict/food`, `MLClient`, `AiPrediction` persistence, and safety checks)
+  - `backend/tests/test_ai_prediction.py` (added mocked class 0/1 parsing test and missing-fields / invalid-response-format test)
+- **Android Modified:**
+  - `app/src/main/java/com/example/nutricare/model/AiPredictionModels.kt` (updated `FOOD_RECOMMENDATION` description, added `FoodPredictionResult`, `parsedFoodResult`, and `isMockResult` in `AiPredictionUiState`)
+  - `app/src/main/java/com/example/nutricare/ui/ai/AiPredictionViewModel.kt` (added local `previewMockFoodResult(predictedClass)` for safe UI testing without network/DB calls)
+  - `app/src/main/java/com/example/nutricare/ui/ai/AiPredictionScreens.kt` (added `MOCK DATA • NOT A REAL ML PREDICTION` banner, class 0/1 ordering behaviour display, `RESEARCH ONLY • NOT A MEDICAL RECOMMENDATION` notice, and `Mock Class 1` / `Mock Class 0` preview buttons on `FoodRecommendationScreen`, keeping live inference button disabled)
+  - `app/src/test/java/com/example/nutricare/AiPredictionPreparationTest.kt` (added tests for mocked Food response parsing, local mock class 0/1 preview, missing session, backend unavailable `503`, auth failure `401`, invalid JSON, and missing response fields)
 
 ---
 
-## 2. Verification & Test Results
-- **Backend Pytest (`.\venv\Scripts\python.exe -m pytest -v`):** **99 passed, 0 failed, 1 warning in 26.82s** (all mocked for ML endpoints; `ML_RESEARCH_INFERENCE_ENABLED` remained `false`).
-- **Android Build & JVM Unit Tests (`.\gradlew.bat assembleDebug testDebugUnitTest`):** **BUILD SUCCESSFUL in 1m 34s** (`45 actionable tasks: 9 executed, 36 up-to-date`).
+## 2. Mock Testing Coverage
+All required Section 8 cases were tested without calling external prediction endpoints or persisting mock previews as genuine `AiPrediction` records:
+- Mock Class 0 (`not_ordered`) & Mock Class 1 (`ordered`) responses (Backend Pytest + Android `MockWebServer` + Android `AiPredictionViewModel.previewMockFoodResult()`).
+- Missing response fields (`parsed_food_result` / `parsedFoodResult` safely `None` / `null`).
+- Invalid response format (Backend HTTP `502` on non-dict JSON, `0` DB rows saved; Android `Result.isFailure` on malformed JSON).
+- Backend unavailable (`503` -> `Result.isFailure`), Authentication failure (`401` -> `Result.isFailure`), Patient session missing (`clearSession()` -> `Result.isFailure` with `0` requests).
+- Invalid categorical value (`422`), Nullable numeric features (`recorded_condition_count=None` preserved), Invalid numeric values (`422`), and ML inference disabled (`503` / `403` blocked).
 
 ---
 
-## 3. Explicit Status Distinction
+## 3. Test & Build Results
+- **Backend Pytest (`.\venv\Scripts\python.exe -m pytest -v`):** **100 passed, 0 failed, 1 warning in 38.54s**.
+- **Android Build & JVM Unit Tests (`.\gradlew.bat assembleDebug testDebugUnitTest`):** **BUILD SUCCESSFUL in 2m 28s** (`45 actionable tasks: 2 executed, 43 up-to-date`).
 
-| Stage | Status | Notes |
-|---|---|---|
-| **Completed Integration Preparation** | **COMPLETE** | Backend 28-feature validation, `FoodPredictionResult` schema/parser, `AiPrediction` persistence, and Android DTO/UI/Repository support are implemented without altering the 50-feature contract or existing portals. |
-| **Mock Testing** | **PASSED** | Verified via mocked FastAPI `MLClient` (`test_food_prediction_parsed_ordering_labels_mocked`) and Android `MockWebServer` (`repository_parsesMockedFoodOrderingResponse_whenSafetyMockEnabled`). |
-| **Actual Cloud Inference** | **NOT EXECUTED** | No live `POST /predict/food` call was sent to Render; no live HTTP `200` response has been observed from the deployed ML service. |
-| **Research Authorization** | **PENDING** | `ML_RESEARCH_INFERENCE_ENABLED` remains `false`; Render `research_predictions_enabled` remains `false`. |
-| **Clinical Approval** | **NOT APPROVED** | `clinical_validation: false`, `probability_calibrated: false`, `test_evaluation_completed: false`, `deployment_ready: false`. Model predicts food ordering behaviour only, not nutritional suitability. |
+---
+
+## 4. Existing Functionality & Safety Verification
+- `ML_RESEARCH_INFERENCE_ENABLED` remains `false` in `backend/.env` and `backend/app/config.py`.
+- No prediction `POST` requests were sent to `https://nutricare-new-ml-model.onrender.com`.
+- No `.joblib` model files were loaded or modified; `50-feature` contract untouched.
+- Existing Dietary Compliance, Health Trend, Patient, Doctor, and Admin screens, auth, and APIs remain intact.
+
+---
+
+## 5. Status Summary
+
+| Category | Status |
+|---|---|
+| **A. Integration preparation** | **COMPLETE** |
+| **B. Mock testing** | **COMPLETE** |
+| **C. Actual cloud inference** | **NOT TESTED** |
+| **D. Research authorization** | **PENDING** |
+| **E. Clinical approval** | **NOT APPROVED** |

@@ -79,12 +79,59 @@ data class ResearchPredictionResponse(
     val safetyNotice: String = "RESEARCH_ONLY: Not approved for clinical use."
 )
 
+data class FoodPredictionHistoryItem(
+    @SerializedName("prediction_id")
+    val predictionId: String = "",
+    @SerializedName("model_name")
+    val modelName: String = "food_recommendation",
+    @SerializedName("prediction_status")
+    val predictionStatus: String = "",
+    @SerializedName("predicted_class")
+    val predictedClass: Int? = null,
+    @SerializedName("predicted_label")
+    val predictedLabel: String? = null,
+    @SerializedName("prediction_probability")
+    val predictionProbability: Double? = null,
+    @SerializedName("interpretation")
+    val interpretation: String = "Synthetic food ordering prediction. Not nutritional suitability.",
+    @SerializedName("research_only")
+    val researchOnly: Boolean = true,
+    @SerializedName("clinical_use_allowed")
+    val clinicalUseAllowed: Boolean = false,
+    @SerializedName("created_at")
+    val createdAt: String? = null
+)
+
+data class FoodPredictionHistoryResponse(
+    @SerializedName("items")
+    val items: List<FoodPredictionHistoryItem> = emptyList(),
+    @SerializedName("total")
+    val total: Int = 0,
+    @SerializedName("limit")
+    val limit: Int = 20,
+    @SerializedName("offset")
+    val offset: Int = 0,
+    @SerializedName("has_more")
+    val hasMore: Boolean = false,
+    @SerializedName("research_only")
+    val researchOnly: Boolean = true,
+    @SerializedName("safety_notice")
+    val safetyNotice: String = "RESEARCH_ONLY: Predictions reflect synthetic ordering behaviour, not nutritional suitability or medical advice."
+)
+
 data class AiPredictionUiState(
     val selectedDomain: AiPredictionDomain = AiPredictionDomain.FOOD_RECOMMENDATION,
     val isLoading: Boolean = false,
     val isInferenceEnabled: Boolean = false,
+    val isMockResult: Boolean = false,
     val safetyStatus: AiStatusResponse? = null,
     val predictionResponse: ResearchPredictionResponse? = null,
     val infoMessage: String? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isHistoryLoading: Boolean = false,
+    val isLoadingMoreHistory: Boolean = false,
+    val historyItems: List<FoodPredictionHistoryItem> = emptyList(),
+    val historyTotal: Int = 0,
+    val hasMoreHistory: Boolean = false,
+    val historyErrorMessage: String? = null
 )

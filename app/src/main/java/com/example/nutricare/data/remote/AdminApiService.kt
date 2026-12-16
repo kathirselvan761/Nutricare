@@ -37,6 +37,31 @@ data class AdminOverviewResponse(
     @SerializedName("total_diet_surveys") val totalDietSurveys: Int
 )
 
+data class AdminPatientResponse(
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("full_name") val fullName: String? = null,
+    @SerializedName("email") val email: String? = null,
+    @SerializedName("phone_number") val phoneNumber: String? = null,
+    @SerializedName("is_active") val isActive: Boolean = true,
+    @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("assigned_doctor_id") val assignedDoctorId: String? = null,
+    @SerializedName("assigned_doctor_name") val assignedDoctorName: String? = null,
+    @SerializedName("assigned_doctor_email") val assignedDoctorEmail: String? = null,
+    @SerializedName("assignment_status") val assignmentStatus: String? = null,
+    @SerializedName("health_survey_completed") val healthSurveyCompleted: Boolean = false,
+    @SerializedName("diet_survey_completed") val dietSurveyCompleted: Boolean = false,
+    @SerializedName("assigned_at") val assignedAt: String? = null
+)
+
+data class AdminAssignDoctorRequest(
+    @SerializedName("doctor_id") val doctorId: String
+)
+
+data class AdminAssignDoctorResponse(
+    @SerializedName("message") val message: String,
+    @SerializedName("patient") val patient: AdminPatientResponse
+)
+
 interface AdminApiService {
     @POST("api/admin/login")
     suspend fun login(
@@ -67,4 +92,18 @@ interface AdminApiService {
     suspend fun approveDoctor(
         @Path("doctor_id") doctorId: String
     ): Response<DoctorApprovalResponse>
+
+    @GET("api/admin/patients")
+    suspend fun getRegisteredPatients(): Response<List<AdminPatientResponse>>
+
+    @GET("api/admin/patients/{patient_id}")
+    suspend fun getRegisteredPatientDetails(
+        @Path("patient_id") patientId: String
+    ): Response<AdminPatientResponse>
+
+    @POST("api/admin/patients/{patient_id}/assign-doctor")
+    suspend fun assignDoctorToPatient(
+        @Path("patient_id") patientId: String,
+        @Body request: AdminAssignDoctorRequest
+    ): Response<AdminAssignDoctorResponse>
 }

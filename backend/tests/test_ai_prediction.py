@@ -404,6 +404,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
 
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -649,6 +681,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
@@ -995,6 +1059,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
         # Case 2: Backend enabled, but ML server /safety says research_predictions_enabled=False -> 503
         monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
@@ -1186,6 +1282,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
 
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -1431,6 +1559,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
@@ -1777,6 +1937,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_successful_mocked_research_predictions_for_all_four_endpoints(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -2076,6 +2268,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
 
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -2321,6 +2545,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
@@ -2667,6 +2923,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_patient_ownership_and_unauthenticated_401(
         self, client, auth_headers
@@ -2903,6 +3191,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
 
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -3148,6 +3468,38 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1
 
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
@@ -3494,3 +3846,35 @@ class TestAIResearchPredictions:
         assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
         assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
         assert db_session.query(AiPrediction).count() == 2
+
+    def test_food_prediction_missing_fields_and_invalid_response_format(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        responses = iter([
+            httpx.Response(200, json={"status": "SUCCESS"}),  # missing prediction field
+            httpx.Response(200, json=["unexpected-list"]),    # invalid response format
+        ])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return next(responses)
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res_missing = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_missing.status_code == 200
+        assert res_missing.json()["parsed_food_result"] is None
+
+        res_invalid = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res_invalid.status_code == 502
+        assert db_session.query(AiPrediction).count() == 1

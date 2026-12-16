@@ -15,12 +15,18 @@ from app.schemas.doctor import (
     DoctorSummaryResponse
 )
 from app.schemas.admin import (
+    AdminAssignDoctorRequest,
+    AdminAssignDoctorResponse,
     AdminAuthResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
+    AdminPatientDetailResponse,
+    AdminPatientSummaryResponse,
     AdminProfileResponse
 )
 from app.schemas.ai_prediction import (
+    FoodPredictionHistoryItem,
+    FoodPredictionHistoryResponse,
     FoodPredictionResult,
     ResearchPredictionRequest,
     ResearchPredictionResponse

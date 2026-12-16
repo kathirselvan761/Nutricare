@@ -5,6 +5,7 @@ import com.example.nutricare.data.remote.AiPredictionApiService
 import com.example.nutricare.data.remote.SafeLogger
 import com.example.nutricare.model.AiPredictionDomain
 import com.example.nutricare.model.AiStatusResponse
+import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.ResearchPredictionRequest
 import com.example.nutricare.model.ResearchPredictionResponse
 
@@ -20,6 +21,31 @@ class AiPredictionRepository(
 
     suspend fun fetchSafetyStatus(): Result<AiStatusResponse> {
         return aiRepository.fetchAiStatus()
+    }
+
+    suspend fun fetchFoodPredictionHistory(
+        limit: Int = 20,
+        offset: Int = 0
+    ): Result<FoodPredictionHistoryResponse> {
+        if (!sessionManager.hasValidSession()) {
+            return Result.failure(IllegalStateException("Authenticated patient session is required."))
+        }
+        return try {
+            val response = predictionApiService.getFoodPredictionHistory(limit = limit, offset = offset)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                Result.failure(
+                    ApiException(
+                        response.code(),
+                        "Unable to load prediction history (HTTP ${response.code()})."
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            SafeLogger.e("Prediction history fetch error", e)
+            Result.failure(e)
+        }
     }
 
     /**
