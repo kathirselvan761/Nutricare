@@ -235,6 +235,175 @@ class TestAIResearchPredictions:
         assert res.status_code == 503
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -312,6 +481,175 @@ class TestAIResearchPredictions:
         assert "current_bmi" in res_health.json()["detail"]
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
     ):
@@ -369,7 +707,7 @@ class TestAIResearchPredictions:
         assert res_case_health.status_code == 422
         assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
 
-        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        # 4. Unknown category strictly rejected with 422 (aligned with prediction.py)
         unknown_food = _sample_food_features()
         unknown_food["cuisine_type"] = "mediterranean"
         res_unknown = client.post(
@@ -377,8 +715,19 @@ class TestAIResearchPredictions:
             json={"override_features": unknown_food},
             headers=auth_headers,
         )
-        assert res_unknown.status_code == 200
-        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+        assert res_unknown.status_code == 422
+        assert "unknown category" in res_unknown.json()["detail"].lower()
+
+        unknown_health = _sample_health_features()
+        unknown_health["health_trend"] = "rapidly_improving"
+        res_unknown_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": unknown_health},
+            headers=auth_headers,
+        )
+        assert res_unknown_health.status_code == 422
+        assert "unknown category" in res_unknown_health.json()["detail"].lower()
+        assert len(forwarded_payloads) == 0
 
     def test_numeric_validation_nulls_types_and_documented_boundaries(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -477,6 +826,175 @@ class TestAIResearchPredictions:
         )
 
         assert db_session.query(AiPrediction).count() == 0
+
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
 
         # Case 2: Backend enabled, but ML server /safety says research_predictions_enabled=False -> 503
         monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
@@ -499,6 +1017,175 @@ class TestAIResearchPredictions:
         assert res2.status_code == 503
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -576,6 +1263,175 @@ class TestAIResearchPredictions:
         assert "current_bmi" in res_health.json()["detail"]
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
     ):
@@ -633,7 +1489,7 @@ class TestAIResearchPredictions:
         assert res_case_health.status_code == 422
         assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
 
-        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        # 4. Unknown category strictly rejected with 422 (aligned with prediction.py)
         unknown_food = _sample_food_features()
         unknown_food["cuisine_type"] = "mediterranean"
         res_unknown = client.post(
@@ -641,8 +1497,19 @@ class TestAIResearchPredictions:
             json={"override_features": unknown_food},
             headers=auth_headers,
         )
-        assert res_unknown.status_code == 200
-        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+        assert res_unknown.status_code == 422
+        assert "unknown category" in res_unknown.json()["detail"].lower()
+
+        unknown_health = _sample_health_features()
+        unknown_health["health_trend"] = "rapidly_improving"
+        res_unknown_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": unknown_health},
+            headers=auth_headers,
+        )
+        assert res_unknown_health.status_code == 422
+        assert "unknown category" in res_unknown_health.json()["detail"].lower()
+        assert len(forwarded_payloads) == 0
 
     def test_numeric_validation_nulls_types_and_documented_boundaries(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -741,6 +1608,175 @@ class TestAIResearchPredictions:
         )
 
         assert db_session.query(AiPrediction).count() == 0
+
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
 
     def test_successful_mocked_research_predictions_for_all_four_endpoints(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -871,6 +1907,175 @@ class TestAIResearchPredictions:
         assert res_non_synth.status_code == 422
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -948,6 +2153,175 @@ class TestAIResearchPredictions:
         assert "current_bmi" in res_health.json()["detail"]
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
     ):
@@ -1005,7 +2379,7 @@ class TestAIResearchPredictions:
         assert res_case_health.status_code == 422
         assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
 
-        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        # 4. Unknown category strictly rejected with 422 (aligned with prediction.py)
         unknown_food = _sample_food_features()
         unknown_food["cuisine_type"] = "mediterranean"
         res_unknown = client.post(
@@ -1013,8 +2387,19 @@ class TestAIResearchPredictions:
             json={"override_features": unknown_food},
             headers=auth_headers,
         )
-        assert res_unknown.status_code == 200
-        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+        assert res_unknown.status_code == 422
+        assert "unknown category" in res_unknown.json()["detail"].lower()
+
+        unknown_health = _sample_health_features()
+        unknown_health["health_trend"] = "rapidly_improving"
+        res_unknown_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": unknown_health},
+            headers=auth_headers,
+        )
+        assert res_unknown_health.status_code == 422
+        assert "unknown category" in res_unknown_health.json()["detail"].lower()
+        assert len(forwarded_payloads) == 0
 
     def test_numeric_validation_nulls_types_and_documented_boundaries(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -1113,6 +2498,175 @@ class TestAIResearchPredictions:
         )
 
         assert db_session.query(AiPrediction).count() == 0
+
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
 
     def test_patient_ownership_and_unauthenticated_401(
         self, client, auth_headers
@@ -1180,6 +2734,175 @@ class TestAIResearchPredictions:
 
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_valid_feature_construction_and_invalid_feature_types(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
     ):
@@ -1257,6 +2980,175 @@ class TestAIResearchPredictions:
         assert "current_bmi" in res_health.json()["detail"]
         assert db_session.query(AiPrediction).count() == 0
 
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2
+
     def test_categorical_metadata_validation_casing_unknowns_and_types(
         self, client, db_session, auth_headers, monkeypatch
     ):
@@ -1314,7 +3206,7 @@ class TestAIResearchPredictions:
         assert res_case_health.status_code == 422
         assert "case-sensitive mismatch" in res_case_health.json()["detail"].lower()
 
-        # 4. Unknown category allowed & preserved verbatim per handle_unknown='ignore'
+        # 4. Unknown category strictly rejected with 422 (aligned with prediction.py)
         unknown_food = _sample_food_features()
         unknown_food["cuisine_type"] = "mediterranean"
         res_unknown = client.post(
@@ -1322,8 +3214,19 @@ class TestAIResearchPredictions:
             json={"override_features": unknown_food},
             headers=auth_headers,
         )
-        assert res_unknown.status_code == 200
-        assert forwarded_payloads[-1]["features"]["cuisine_type"] == "mediterranean"
+        assert res_unknown.status_code == 422
+        assert "unknown category" in res_unknown.json()["detail"].lower()
+
+        unknown_health = _sample_health_features()
+        unknown_health["health_trend"] = "rapidly_improving"
+        res_unknown_health = client.post(
+            "/api/ai/research/predict/health",
+            json={"override_features": unknown_health},
+            headers=auth_headers,
+        )
+        assert res_unknown_health.status_code == 422
+        assert "unknown category" in res_unknown_health.json()["detail"].lower()
+        assert len(forwarded_payloads) == 0
 
     def test_numeric_validation_nulls_types_and_documented_boundaries(
         self, client, db_session, sample_patient, auth_headers, monkeypatch
@@ -1422,3 +3325,172 @@ class TestAIResearchPredictions:
         )
 
         assert db_session.query(AiPrediction).count() == 0
+
+    def test_nullable_numeric_features_and_missing_condition_history(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        # 1. Unknown diagnosed_conditions -> recorded_condition_count is None, unknown flag is 1
+        unknown_flags = extract_condition_flags(None)
+        assert unknown_flags["recorded_condition_count"] is None
+        assert unknown_flags["condition_status_unknown"] == 1
+        assert unknown_flags["has_hypertension"] == 0
+
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        forwarded: list[tuple[str, dict]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            forwarded.append((request.url.path, json.loads(request.content.decode("utf-8"))))
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        # 2. All 12 NULLABLE_NUMERIC_FEATURES accepted as None and preserved in JSON payload
+        food_null = {
+            **_sample_food_features(),
+            "recorded_condition_count": None,
+            "condition_status_unknown": 1,
+        }
+        comp_null = {
+            **_sample_compliance_features(),
+            "previous_week_compliance": None,
+            "weekly_compliance_change": None,
+            "compliance_rolling_3weeks": None,
+            "compliance_rolling_4weeks": None,
+            "compliance_std_4weeks": None,
+        }
+        health_null = {
+            **_sample_health_features(),
+            "previous_quarter_bmi": None,
+            "previous_quarter_compliance": None,
+            "quarterly_bmi_difference": None,
+            "quarterly_compliance_difference": None,
+            "bmi_rolling_2quarters": None,
+            "compliance_rolling_2quarters": None,
+        }
+
+        res_all = client.post(
+            "/api/ai/research/predict/all",
+            json={"override_features": {"food": food_null, "compliance": comp_null, "health": health_null}},
+            headers=auth_headers,
+        )
+        assert res_all.status_code == 200
+        path, body = forwarded[-1]
+        assert path == "/predict/all"
+        assert body["food"]["recorded_condition_count"] is None
+        for k in (
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+        ):
+            assert body["compliance"][k] is None
+        for k in (
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+        ):
+            assert body["health"][k] is None
+
+    def test_numeric_ranges_integer_and_positive_constraints(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            return httpx.Response(200, json={"status": "SUCCESS", "model_version": "1.0"})
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        invalid_cases = [
+            # NUMERIC_RANGES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 12}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_sin": 1.2}),
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "hour_cos": -1.1}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "health_compliance_rate": 1.05}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "weekly_compliance_change": -1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 13}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "compliance_rate": -0.01}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 5}),
+            # INTEGER_FEATURES violations
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "recorded_condition_count": 1.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "month": 6.5}),
+            ("/api/ai/research/predict/compliance", {**_sample_compliance_features(), "week_of_year": 10.2}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "quarter": 2.5}),
+            # POSITIVE_FEATURES violations
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "previous_quarter_bmi": 0}),
+            ("/api/ai/research/predict/health", {**_sample_health_features(), "bmi_rolling_2quarters": -19.5}),
+            # has_* binary indicator violation
+            ("/api/ai/research/predict/food", {**_sample_food_features(), "has_hypertension": 2}),
+        ]
+
+        for endpoint, bad_features in invalid_cases:
+            res = client.post(
+                endpoint,
+                json={"override_features": bad_features},
+                headers=auth_headers,
+            )
+            assert res.status_code == 422, f"Expected 422 for {endpoint}"
+
+        assert db_session.query(AiPrediction).count() == 0
+
+    def test_food_prediction_parsed_ordering_labels_mocked(
+        self, client, db_session, auth_headers, monkeypatch
+    ):
+        monkeypatch.setattr(config, "ML_RESEARCH_INFERENCE_ENABLED", True)
+        mock_preds = iter([1, 0])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/safety":
+                return httpx.Response(200, json={"research_predictions_enabled": True})
+            pred = next(mock_preds)
+            prob_1 = 0.82 if pred == 1 else 0.14
+            return httpx.Response(
+                200,
+                json={
+                    "status": "SUCCESS",
+                    "model": "food_recommendation",
+                    "prediction": pred,
+                    "input_feature_count": 28,
+                    "mode": "RESEARCH_ONLY",
+                    "clinical_use_allowed": False,
+                    "patient_consumption_allowed": False,
+                    "class_probabilities": {"0": round(1.0 - prob_1, 4), "1": prob_1},
+                    "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                },
+            )
+
+        _patch_ml_transport(monkeypatch, handler)
+
+        res1 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res1.status_code == 200
+        body1 = res1.json()
+        assert body1["parsed_food_result"]["prediction"] == 1
+        assert body1["parsed_food_result"]["predicted_label"] == "ordered"
+        assert body1["parsed_food_result"]["order_probability"] == pytest.approx(0.82)
+        assert body1["parsed_food_result"]["clinical_use_allowed"] is False
+        assert "not nutritional suitability" in body1["parsed_food_result"]["interpretation"].lower()
+
+        res0 = client.post(
+            "/api/ai/research/predict/food",
+            json={"override_features": _sample_food_features()},
+            headers=auth_headers,
+        )
+        assert res0.status_code == 200
+        body0 = res0.json()
+        assert body0["parsed_food_result"]["prediction"] == 0
+        assert body0["parsed_food_result"]["predicted_label"] == "not_ordered"
+        assert body0["parsed_food_result"]["order_probability"] == pytest.approx(0.14)
+        assert db_session.query(AiPrediction).count() == 2

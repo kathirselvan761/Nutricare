@@ -1,0 +1,41 @@
+{
+    "project": "NutriCare AI",
+    "generated_at": "2026-12-15T16:17:46.500522+00:00",
+    "environment": "LOCAL_ONLY",
+    "research_predictions_enabled": false,
+    "clinical_use_allowed": false,
+    "key_validity_independently_verified": false,
+    "total_checks": 4,
+    "passed": 4,
+    "failed": 0,
+    "results": [
+        {
+            "model": "food",
+            "expected": 403,
+            "actual": 403,
+            "expected_detail_verified": true,
+            "result": "PASS"
+        },
+        {
+            "model": "compliance",
+            "expected": 403,
+            "actual": 403,
+            "expected_detail_verified": true,
+            "result": "PASS"
+        },
+        {
+            "model": "health",
+            "expected": 403,
+            "actual": 403,
+            "expected_detail_verified": true,
+            "result": "PASS"
+        },
+        {
+            "model": "all",
+            "expected": 403,
+            "actual": 403,
+            "expected_detail_verified": true,
+            "result": "PASS"
+        }
+    ]
+}

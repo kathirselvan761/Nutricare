@@ -18,12 +18,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.model.AiPredictionDomain
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 
 @Composable
 fun FoodRecommendationScreen(
@@ -74,15 +72,16 @@ private fun AiPredictionTemplateScreen(
 
     val state = viewModel.uiState
     val scrollState = rememberScrollState()
+    val semantic = LocalNutriCareSemanticColors.current
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = domain.title,
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -91,7 +90,7 @@ private fun AiPredictionTemplateScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -103,7 +102,7 @@ private fun AiPredictionTemplateScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh Status",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -122,7 +121,7 @@ private fun AiPredictionTemplateScreen(
             // Research-only & disabled warning banner
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFFFFF4E5),
+                color = semantic.warningContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -133,25 +132,25 @@ private fun AiPredictionTemplateScreen(
                     Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = null,
-                        tint = Color(0xFFB45309)
+                        tint = semantic.onWarningContainer
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "RESEARCH ONLY • NOT CLINICAL ADVICE",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF92400E)
+                            color = semantic.onWarningContainer
                         )
                         Text(
                             text = "LIVE INFERENCE CURRENTLY DISABLED",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFFB45309)
+                            color = semantic.onWarningContainer
                         )
                         Text(
                             text = "Predictions are not clinically approved and cannot be used to prescribe diets or medical treatment.",
                             fontSize = 12.sp,
-                            color = Color(0xFF78350F)
+                            color = semantic.onWarningContainer
                         )
                     }
                 }
@@ -160,18 +159,18 @@ private fun AiPredictionTemplateScreen(
             if (state.isLoading) {
                 FormCard {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
-                            color = DarkGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             strokeWidth = 2.dp
                         )
                         Text(
                             text = "Checking AI server safety status...",
-                            color = DarkGreen,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 14.sp
                         )
                     }
@@ -181,7 +180,7 @@ private fun AiPredictionTemplateScreen(
             if (state.errorMessage != null) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color(0xFFFEE2E2),
+                    color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -191,16 +190,16 @@ private fun AiPredictionTemplateScreen(
                         Text(
                             text = "Unable to reach AI status service",
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF991B1B),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                             fontSize = 14.sp
                         )
                         Text(
                             text = state.errorMessage,
-                            color = Color(0xFF7F1D1D),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                             fontSize = 13.sp
                         )
                         OutlinedButton(onClick = { viewModel.loadSafetyStatus(domain) }) {
-                            Text("Retry", color = Color(0xFF991B1B))
+                            Text("Retry", color = MaterialTheme.colorScheme.onErrorContainer)
                         }
                     }
                 }
@@ -208,27 +207,30 @@ private fun AiPredictionTemplateScreen(
 
             FormSectionHeader(title = "Model Contract Summary")
             FormCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(
                         text = domain.description,
                         fontSize = 14.sp,
-                        color = DarkGreen
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    HorizontalDivider(color = BadgeBg)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         text = "Model Identifier: ${domain.modelName}",
                         fontSize = 13.sp,
-                        color = DarkGreen
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "Input Features: ${domain.featureCount}",
                         fontSize = 13.sp,
-                        color = DarkGreen
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "Server Mode: ${state.safetyStatus?.safety?.mode ?: "RESEARCH_ONLY"}",
                         fontSize = 13.sp,
-                        color = DarkGreen
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -237,35 +239,68 @@ private fun AiPredictionTemplateScreen(
             FormCard {
                 if (state.predictionResponse == null) {
                     Row(
+                        modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
                                 text = "No predictions available",
                                 fontWeight = FontWeight.SemiBold,
-                                color = DarkGreen,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 14.sp
                             )
                             Text(
                                 text = state.infoMessage
                                     ?: "Live inference is disabled and output schemas are pending ML team verification.",
                                 fontSize = 13.sp,
-                                color = Color.DarkGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 } else {
-                    Text(
-                        text = "Status: ${state.predictionResponse.predictionStatus}",
-                        color = DarkGreen,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    val response = state.predictionResponse
+                    val foodParsed = response.parsedFoodResult
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Status: ${response.predictionStatus}",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        if (domain == AiPredictionDomain.FOOD_RECOMMENDATION && foodParsed != null) {
+                            val classText = when (foodParsed.prediction) {
+                                1 -> "Class 1: Ordered"
+                                0 -> "Class 0: Not ordered"
+                                else -> "Unknown class"
+                            }
+                            Text(
+                                text = "Predicted Behaviour: $classText",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            foodParsed.orderProbability?.let { prob ->
+                                Text(
+                                    text = "Uncalibrated Order Score: ${"%.2f".format(prob * 100)}%",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp
+                                )
+                            }
+                            Text(
+                                text = foodParsed.interpretation,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
                 }
             }
 
@@ -273,8 +308,10 @@ private fun AiPredictionTemplateScreen(
                 onClick = { viewModel.attemptPreviewInference(domain) },
                 enabled = false,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = DarkGreen,
-                    disabledContainerColor = Color.LightGray
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier

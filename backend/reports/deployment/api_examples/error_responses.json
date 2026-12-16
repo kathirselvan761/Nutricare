@@ -1,0 +1,38 @@
+{
+    "food_research_disabled": {
+        "captured_at": "2026-12-15T16:49:42.270161+00:00",
+        "endpoint": "/predict/food",
+        "method": "POST",
+        "http_status": 403,
+        "response": {
+            "detail": "Research predictions are disabled"
+        }
+    },
+    "compliance_research_disabled": {
+        "captured_at": "2026-12-15T16:49:43.143440+00:00",
+        "endpoint": "/predict/compliance",
+        "method": "POST",
+        "http_status": 403,
+        "response": {
+            "detail": "Research predictions are disabled"
+        }
+    },
+    "health_research_disabled": {
+        "captured_at": "2026-12-15T16:49:43.465543+00:00",
+        "endpoint": "/predict/health",
+        "method": "POST",
+        "http_status": 403,
+        "response": {
+            "detail": "Research predictions are disabled"
+        }
+    },
+    "all_research_disabled": {
+        "captured_at": "2026-12-15T16:49:43.789663+00:00",
+        "endpoint": "/predict/all",
+        "method": "POST",
+        "http_status": 403,
+        "response": {
+            "detail": "Research predictions are disabled"
+        }
+    }
+}

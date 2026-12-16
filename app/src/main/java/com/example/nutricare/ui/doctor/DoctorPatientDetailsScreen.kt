@@ -16,9 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.dashboard.DashboardActionCard
 import com.example.nutricare.ui.healthsurvey.FormCard
 
@@ -41,16 +38,16 @@ fun DoctorPatientDetailsScreen(
     val patient = detail?.patient
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Patient Details", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("Patient Details", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -66,7 +63,7 @@ fun DoctorPatientDetailsScreen(
                 .padding(horizontal = 20.dp)
         ) {
             if (viewModel.isLoading) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -87,10 +84,10 @@ fun DoctorPatientDetailsScreen(
             }
 
             if (patient != null) {
-                Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                     Text(
                         text = "ASSIGNED PATIENT (${patient.assignmentStatus.uppercase()})",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -103,13 +100,13 @@ fun DoctorPatientDetailsScreen(
                     text = patient.fullName?.ifBlank { "Patient" } ?: "Patient",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = patient.email ?: patient.phoneNumber ?: patient.patientId,
                     fontSize = 14.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -143,7 +140,7 @@ fun DoctorPatientDetailsScreen(
                     else
                         "No health survey submitted yet.",
                     icon = Icons.Default.Favorite,
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     onClick = onViewHealthSurvey
                 )
 
@@ -156,7 +153,7 @@ fun DoctorPatientDetailsScreen(
                     else
                         "No dietary survey submitted yet.",
                     icon = Icons.Default.List,
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     onClick = onViewDietSurvey
                 )
             }
@@ -169,8 +166,8 @@ fun DoctorPatientDetailsScreen(
 @Composable
 private fun PatientInfoRow(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 12.sp, color = Color.Gray)
+        Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DarkGreen)
+        Text(text = value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
     }
 }

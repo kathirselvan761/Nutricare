@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -21,9 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,7 +40,7 @@ fun AdminDashboardScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -51,14 +49,14 @@ fun AdminDashboardScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                     IconButton(onClick = { authViewModel.logout(onLogout) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                             contentDescription = "Logout",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -75,10 +73,10 @@ fun AdminDashboardScreen(
         ) {
             item {
                 Spacer(modifier = Modifier.height(4.dp))
-                Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                     Text(
                         text = "ADMIN DASHBOARD",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -89,13 +87,13 @@ fun AdminDashboardScreen(
                     text = "Pending Doctor Approvals",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Review and approve registered doctors before they can access the Doctor Portal.",
                     fontSize = 14.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -107,13 +105,13 @@ fun AdminDashboardScreen(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = DarkGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "View Approved Doctors List",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -128,13 +126,13 @@ fun AdminDashboardScreen(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = null,
-                        tint = DarkGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "AI Model Status",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -142,7 +140,7 @@ fun AdminDashboardScreen(
 
             if (doctorViewModel.isLoading) {
                 item {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -168,7 +166,7 @@ fun AdminDashboardScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(
                             modifier = Modifier
@@ -180,13 +178,13 @@ fun AdminDashboardScreen(
                                 text = "No Pending Doctor Registrations",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
-                                color = DarkGreen
+                                color = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = "All submitted doctor registrations have been reviewed.",
                                 fontSize = 13.sp,
-                                color = Color.Gray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -195,8 +193,8 @@ fun AdminDashboardScreen(
                 items(doctorViewModel.pendingDoctors, key = { it.doctorId }) { doctor ->
                     DoctorSummaryCard(
                         doctor = doctor,
-                        statusColor = Color(0xFFE65100),
-                        statusBg = Color(0xFFFFF3E0),
+                        statusColor = LocalNutriCareSemanticColors.current.onWarningContainer,
+                        statusBg = LocalNutriCareSemanticColors.current.warningContainer,
                         onClick = { onDoctorClick(doctor) }
                     )
                 }
@@ -219,7 +217,7 @@ fun DoctorSummaryCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
@@ -234,7 +232,7 @@ fun DoctorSummaryCard(
                         text = doctor.fullName ?: "Doctor",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = DarkGreen
+                        color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(color = statusBg, shape = RoundedCornerShape(10.dp)) {
@@ -251,19 +249,19 @@ fun DoctorSummaryCard(
                 Text(
                     text = "${doctor.qualification ?: ""} • ${doctor.specialization ?: ""}",
                     fontSize = 13.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "License: ${doctor.licenseNumber ?: "N/A"}",
                     fontSize = 12.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = "View details",
-                tint = Color.Gray
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

@@ -21,6 +21,7 @@ from app.schemas.admin import (
     AdminProfileResponse
 )
 from app.schemas.ai_prediction import (
+    FoodPredictionResult,
     ResearchPredictionRequest,
     ResearchPredictionResponse
 )

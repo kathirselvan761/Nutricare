@@ -12,7 +12,7 @@ enum class AiPredictionDomain(
         title = "Food Recommendation",
         modelName = "food_recommendation",
         featureCount = 28,
-        description = "Research-only meal suitability preview (LightGBM, 28 features). Pending output schema & class-label verification."
+        description = "Research-only synthetic food ordering prediction (LightGBM, 28 features). Class 0 = Not ordered, Class 1 = Ordered. Predicts ordering behaviour, NOT nutritional suitability."
     ),
     DIETARY_COMPLIANCE(
         title = "Dietary Compliance",
@@ -40,10 +40,25 @@ data class ResearchPredictionRequest(
     val overrideFeatures: Map<String, Any?>? = null
 )
 
+data class FoodPredictionResult(
+    @SerializedName("prediction")
+    val prediction: Int? = null,
+    @SerializedName("predicted_label")
+    val predictedLabel: String? = null,
+    @SerializedName("order_probability")
+    val orderProbability: Double? = null,
+    @SerializedName("class_probabilities")
+    val classProbabilities: Map<String, Double>? = null,
+    @SerializedName("interpretation")
+    val interpretation: String = "Synthetic food ordering prediction. Not nutritional suitability.",
+    @SerializedName("clinical_use_allowed")
+    val clinicalUseAllowed: Boolean = false,
+    @SerializedName("patient_consumption_allowed")
+    val patientConsumptionAllowed: Boolean = false
+)
+
 /**
  * Matches FastAPI ResearchPredictionResponse envelope in app/schemas/ai_prediction.py.
- * Note: Inner keys of [predictionResult] are PENDING until the ML team supplies
- * verified 200 response contracts and class-label mappings.
  */
 data class ResearchPredictionResponse(
     @SerializedName("patient_id")
@@ -58,6 +73,8 @@ data class ResearchPredictionResponse(
     val executionTime: Double = 0.0,
     @SerializedName("prediction_result")
     val predictionResult: Map<String, Any?> = emptyMap(),
+    @SerializedName("parsed_food_result")
+    val parsedFoodResult: FoodPredictionResult? = null,
     @SerializedName("safety_notice")
     val safetyNotice: String = "RESEARCH_ONLY: Not approved for clinical use."
 )

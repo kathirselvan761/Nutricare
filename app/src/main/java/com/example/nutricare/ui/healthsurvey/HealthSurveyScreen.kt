@@ -22,8 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,18 +56,18 @@ fun HealthSurveyScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Health Survey Form", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("Health Survey Form", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkGreen)
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 actions = {
                     TextButton(onClick = onNavigateToHistory) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(imageVector = Icons.Default.List, contentDescription = null, tint = DarkGreen, modifier = Modifier.size(18.dp))
+                            Icon(imageVector = Icons.Default.List, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("History", color = DarkGreen, fontWeight = FontWeight.Bold)
+                            Text("History", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                     }
                 },
@@ -81,6 +80,7 @@ fun HealthSurveyScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
         ) {
@@ -89,18 +89,18 @@ fun HealthSurveyScreen(
             if (viewModel.isLoadingSurvey) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
             Surface(
-                color = BadgeBg,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = "NUTRITION & CLINICAL SUPPORT DATA",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -113,7 +113,7 @@ fun HealthSurveyScreen(
                 text = "Patient Health Survey",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -121,7 +121,7 @@ fun HealthSurveyScreen(
             Text(
                 text = "Please fill in your current metrics and diagnosed conditions accurately.",
                 fontSize = 14.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -263,10 +263,13 @@ fun HealthSurveyScreen(
                             Checkbox(
                                 checked = isSelected,
                                 onCheckedChange = { viewModel.toggleDisease(disease) },
-                                colors = CheckboxDefaults.colors(checkedColor = DarkGreen)
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = MaterialTheme.colorScheme.primary,
+                                    checkmarkColor = MaterialTheme.colorScheme.onPrimary
+                                )
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = disease, fontSize = 15.sp, color = DarkGreen, fontWeight = FontWeight.Medium)
+                            Text(text = disease, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
                         }
                     }
 
@@ -413,10 +416,11 @@ fun HealthSurveyScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Disclaimer Notice
+            val semantic = LocalNutriCareSemanticColors.current
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                colors = CardDefaults.cardColors(containerColor = semantic.warningContainer)
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -425,14 +429,14 @@ fun HealthSurveyScreen(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = "Notice",
-                        tint = Color(0xFFF57F17),
+                        tint = semantic.onWarningContainer,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "NutriCare AI is a nutrition decision support system. It does not provide medical diagnoses or replace physician consultations.",
                         fontSize = 12.sp,
-                        color = Color(0xFF5D4037),
+                        color = semantic.onWarningContainer,
                         lineHeight = 16.sp
                     )
                 }
@@ -446,15 +450,18 @@ fun HealthSurveyScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(28.dp),
                 enabled = !viewModel.isSubmitting
             ) {
                 if (viewModel.isSubmitting) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = Color.White)
+                        Icon(imageVector = Icons.Default.Check, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             if (viewModel.hasExistingSurvey) "Update Health Survey" else "Submit Health Survey",
@@ -476,7 +483,7 @@ fun FormSectionHeader(title: String) {
         text = title,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
-        color = DarkGreen,
+        color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(bottom = 8.dp)
     )
 }
@@ -486,7 +493,10 @@ fun FormCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         content()
@@ -499,7 +509,7 @@ fun FormLabel(text: String) {
         text = text,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
-        color = DarkGreen,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(bottom = 4.dp)
     )
 }

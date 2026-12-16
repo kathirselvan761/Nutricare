@@ -10,6 +10,16 @@ class ResearchPredictionRequest(BaseModel):
     override_features: Optional[dict[str, Any]] = None
 
 
+class FoodPredictionResult(BaseModel):
+    prediction: Optional[int] = None
+    predicted_label: Optional[str] = None
+    order_probability: Optional[float] = None
+    class_probabilities: Optional[dict[str, float]] = None
+    interpretation: str = "Synthetic food ordering prediction. Not nutritional suitability."
+    clinical_use_allowed: bool = False
+    patient_consumption_allowed: bool = False
+
+
 class ResearchPredictionResponse(BaseModel):
     patient_id: UUID
     model_name: str
@@ -17,4 +27,5 @@ class ResearchPredictionResponse(BaseModel):
     prediction_status: str
     execution_time: float
     prediction_result: dict[str, Any]
+    parsed_food_result: Optional[FoodPredictionResult] = None
     safety_notice: str

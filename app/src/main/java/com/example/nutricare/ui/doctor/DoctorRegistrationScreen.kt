@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,9 +20,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormLabel
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -42,7 +40,7 @@ fun DoctorRegistrationScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -51,7 +49,7 @@ fun DoctorRegistrationScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -69,10 +67,10 @@ fun DoctorRegistrationScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                 Text(
                     text = "DOCTOR REGISTRATION",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -85,13 +83,13 @@ fun DoctorRegistrationScreen(
                 text = "Register as a Doctor",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Submit your credentials for administrator verification before accessing Doctor Portal features.",
                 fontSize = 14.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -100,25 +98,25 @@ fun DoctorRegistrationScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
+                    colors = CardDefaults.cardColors(containerColor = LocalNutriCareSemanticColors.current.successContainer)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Application Submitted (${doc.verificationStatus.uppercase()})",
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF2E7D32),
+                            color = LocalNutriCareSemanticColors.current.onSuccessContainer,
                             fontSize = 15.sp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Dr. ${doc.fullName ?: ""} • License: ${doc.licenseNumber ?: ""}",
-                            color = DarkGreen,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 13.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "An administrator will review and approve your registration.",
-                            color = Color.DarkGray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 13.sp
                         )
                     }
@@ -262,15 +260,15 @@ fun DoctorRegistrationScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = !viewModel.isLoading
             ) {
                 if (viewModel.isLoading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = Color.White)
+                        Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Submit Doctor Registration", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }

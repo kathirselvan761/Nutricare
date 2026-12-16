@@ -11,9 +11,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +23,7 @@ fun AdminVerifiedScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -40,10 +37,10 @@ fun AdminVerifiedScreen(
                 .padding(paddingValues)
                 .padding(24.dp)
         ) {
-            Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                 Text(
                     text = "ADMIN SESSION VERIFIED",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -56,19 +53,19 @@ fun AdminVerifiedScreen(
                 text = viewModel.adminProfile?.fullName?.ifBlank { "Administrator" } ?: "Administrator",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = viewModel.adminProfile?.email ?: "",
                 fontSize = 14.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
             if (viewModel.isLoading) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -76,23 +73,23 @@ fun AdminVerifiedScreen(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = "Protected Admin Overview",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = DarkGreen
+                            color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Role: ${stats.role.uppercase()}", fontSize = 14.sp, color = Color.DarkGray)
+                        Text("Role: ${stats.role.uppercase()}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Total Patients: ${stats.totalPatients}", fontSize = 14.sp, color = Color.DarkGray)
+                        Text("Total Patients: ${stats.totalPatients}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Health Surveys: ${stats.totalHealthSurveys}", fontSize = 14.sp, color = Color.DarkGray)
+                        Text("Health Surveys: ${stats.totalHealthSurveys}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Dietary Surveys: ${stats.totalDietSurveys}", fontSize = 14.sp, color = Color.DarkGray)
+                        Text("Dietary Surveys: ${stats.totalDietSurveys}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -107,7 +104,7 @@ fun AdminVerifiedScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 shape = RoundedCornerShape(27.dp)
             ) {
-                Text("Logout Admin", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Logout Admin", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.nutriCareOutlinedTextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,9 +14,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +23,7 @@ fun AdminLoginScreen(
     onNavigateBack: () -> Unit
 ) {
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -34,7 +32,7 @@ fun AdminLoginScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -51,12 +49,12 @@ fun AdminLoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                color = BadgeBg,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = "ADMIN PORTAL",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -69,7 +67,7 @@ fun AdminLoginScreen(
                 text = "Administrator Sign In",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen,
+                color = MaterialTheme.colorScheme.primary,
                 lineHeight = 36.sp
             )
 
@@ -78,7 +76,7 @@ fun AdminLoginScreen(
             Text(
                 text = "Restricted access for authorized NutriCare administrators.",
                 fontSize = 15.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -103,21 +101,16 @@ fun AdminLoginScreen(
                 text = "Admin Email",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.emailInput,
                 onValueChange = { viewModel.emailInput = it },
-                placeholder = { Text("Enter admin email", color = Color.Gray) },
+                placeholder = { Text("Enter admin email", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGreen,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = nutriCareOutlinedTextFieldColors(),
                 singleLine = true
             )
 
@@ -127,22 +120,17 @@ fun AdminLoginScreen(
                 text = "Password",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.passwordInput,
                 onValueChange = { viewModel.passwordInput = it },
-                placeholder = { Text("Enter admin password", color = Color.Gray) },
+                placeholder = { Text("Enter admin password", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = PasswordVisualTransformation(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGreen,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = nutriCareOutlinedTextFieldColors(),
                 singleLine = true
             )
 
@@ -153,13 +141,13 @@ fun AdminLoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = !viewModel.isLoading
             ) {
                 if (viewModel.isLoading) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
@@ -167,7 +155,7 @@ fun AdminLoginScreen(
                         text = "Login as Admin",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }

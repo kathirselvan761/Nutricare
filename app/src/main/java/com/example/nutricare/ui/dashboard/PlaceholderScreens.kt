@@ -15,8 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,10 +28,10 @@ fun GenericPlaceholderScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text(title, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkGreen)
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -49,12 +47,12 @@ fun GenericPlaceholderScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Surface(
-                color = BadgeBg,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = badgeText,
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -66,7 +64,7 @@ fun GenericPlaceholderScreen(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = DarkGreen,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(72.dp)
             )
 
@@ -76,7 +74,7 @@ fun GenericPlaceholderScreen(
                 text = title,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -84,7 +82,7 @@ fun GenericPlaceholderScreen(
             Text(
                 text = description,
                 fontSize = 15.sp,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp
             )
@@ -93,7 +91,10 @@ fun GenericPlaceholderScreen(
 
             Button(
                 onClick = onNavigateBack,
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(24.dp)
             ) {
                 Text("Return to Dashboard", fontWeight = FontWeight.Bold)

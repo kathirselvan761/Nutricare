@@ -1,0 +1,36 @@
+{
+    "captured_at": "2026-12-15T16:49:41.360736+00:00",
+    "endpoint": "/models",
+    "method": "GET",
+    "http_status": 200,
+    "response": {
+        "project": "NutriCare AI",
+        "total_models": 3,
+        "loaded_models": 3,
+        "total_input_features": 50,
+        "models": {
+            "food_recommendation": {
+                "status": "LOADED",
+                "algorithm": "LightGBM",
+                "task": "classification",
+                "feature_count": 28,
+                "clinical_use_allowed": false
+            },
+            "dietary_compliance": {
+                "status": "LOADED",
+                "algorithm": "LightGBM",
+                "task": "regression",
+                "feature_count": 8,
+                "clinical_use_allowed": false
+            },
+            "health_trend": {
+                "status": "LOADED",
+                "algorithm": "XGBoost",
+                "task": "classification",
+                "feature_count": 14,
+                "clinical_use_allowed": false
+            }
+        },
+        "clinical_use_allowed": false
+    }
+}

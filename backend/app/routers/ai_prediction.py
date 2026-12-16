@@ -16,7 +16,11 @@ from app.models import (
     HealthSurvey,
     User,
 )
-from app.schemas import ResearchPredictionRequest, ResearchPredictionResponse
+from app.schemas import (
+    FoodPredictionResult,
+    ResearchPredictionRequest,
+    ResearchPredictionResponse,
+)
 from app.services.ai_service import fetch_ai_safety
 from app.services.feature_engineering import (
     FeatureValidationError,
@@ -112,6 +116,39 @@ async def _enforce_research_safety() -> dict[str, Any]:
     return safety
 
 
+_FOOD_LABEL_MAP: dict[int, str] = {
+    0: "not_ordered",
+    1: "ordered",
+}
+
+
+def _parse_food_prediction_result(prediction_result: dict[str, Any]) -> FoodPredictionResult | None:
+    pred = prediction_result.get("prediction")
+    if isinstance(pred, bool) or pred not in (0, 1):
+        return None
+    raw_probs = prediction_result.get("class_probabilities")
+    probs: dict[str, float] | None = None
+    order_prob: float | None = None
+    if isinstance(raw_probs, dict):
+        probs = {str(k): float(v) for k, v in raw_probs.items() if isinstance(v, (int, float))}
+        if "1" in probs:
+            order_prob = probs["1"]
+    return FoodPredictionResult(
+        prediction=int(pred),
+        predicted_label=_FOOD_LABEL_MAP[int(pred)],
+        order_probability=order_prob,
+        class_probabilities=probs,
+        interpretation=str(
+            prediction_result.get(
+                "interpretation",
+                "Synthetic food ordering prediction. Not nutritional suitability.",
+            )
+        ),
+        clinical_use_allowed=False,
+        patient_consumption_allowed=False,
+    )
+
+
 async def _run_research_prediction(
     model_name: str,
     feature_builder: Callable[[HealthSurvey | None, DietSurvey | None], dict[str, Any]],
@@ -190,6 +227,12 @@ async def _run_research_prediction(
     db.add(record)
     db.commit()
 
+    parsed_food = (
+        _parse_food_prediction_result(prediction_result)
+        if model_name == "food_recommendation"
+        else None
+    )
+
     return ResearchPredictionResponse(
         patient_id=target_patient_id,
         model_name=model_name,
@@ -197,6 +240,7 @@ async def _run_research_prediction(
         prediction_status="success",
         execution_time=elapsed,
         prediction_result=prediction_result,
+        parsed_food_result=parsed_food,
         safety_notice=str(
             safety.get(
                 "message",

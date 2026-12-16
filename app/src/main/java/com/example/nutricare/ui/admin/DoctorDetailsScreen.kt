@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,9 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.healthsurvey.FormCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +50,7 @@ fun DoctorDetailsScreen(
                 Text(
                     text = "Confirm Doctor Approval",
                     fontWeight = FontWeight.Bold,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
             },
             text = {
@@ -66,30 +64,30 @@ fun DoctorDetailsScreen(
                         showConfirmDialog = false
                         viewModel.approveDoctor(doctor.doctorId)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = DarkGreen)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                 ) {
-                    Text("Confirm Approval", color = Color.White)
+                    Text("Confirm Approval", color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showConfirmDialog = false }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Doctor Details", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("Doctor Details", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -106,7 +104,7 @@ fun DoctorDetailsScreen(
                 .padding(horizontal = 20.dp)
         ) {
             if (viewModel.isLoading) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -129,12 +127,12 @@ fun DoctorDetailsScreen(
             if (doctor != null) {
                 val isApproved = doctor.verificationStatus.equals("approved", ignoreCase = true)
                 Surface(
-                    color = if (isApproved) Color(0xFFE8F5E9) else BadgeBg,
+                    color = if (isApproved) LocalNutriCareSemanticColors.current.successContainer else MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = "STATUS: ${doctor.verificationStatus.uppercase()}",
-                        color = if (isApproved) Color(0xFF2E7D32) else DarkGreen,
+                        color = if (isApproved) LocalNutriCareSemanticColors.current.onSuccessContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -147,13 +145,13 @@ fun DoctorDetailsScreen(
                     text = doctor.fullName ?: "Doctor",
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = doctor.email ?: "",
                     fontSize = 14.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -180,13 +178,13 @@ fun DoctorDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = RoundedCornerShape(28.dp),
                         enabled = !viewModel.isApproving
                     ) {
                         if (viewModel.isApproving) {
                             CircularProgressIndicator(
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(24.dp)
                             )
                         } else {
@@ -194,14 +192,14 @@ fun DoctorDetailsScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = Color.White
+                                    tint = MaterialTheme.colorScheme.onPrimary
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Approve Doctor",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.onPrimary
                                 )
                             }
                         }
@@ -210,11 +208,11 @@ fun DoctorDetailsScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9))
+                        colors = CardDefaults.cardColors(containerColor = LocalNutriCareSemanticColors.current.successContainer)
                     ) {
                         Text(
                             text = "This doctor is approved and can access protected Doctor Portal endpoints.",
-                            color = Color(0xFF2E7D32),
+                            color = LocalNutriCareSemanticColors.current.onSuccessContainer,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(16.dp)
@@ -231,8 +229,8 @@ fun DoctorDetailsScreen(
 @Composable
 private fun DetailRow(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 12.sp, color = Color.Gray)
+        Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DarkGreen)
+        Text(text = value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
     }
 }

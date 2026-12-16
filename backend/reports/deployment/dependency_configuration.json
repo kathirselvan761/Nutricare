@@ -1,0 +1,30 @@
+{
+    "project": "NutriCare AI",
+    "deployment_step": 4,
+    "generated_at": "2026-12-12T10:27:51.940988+00:00",
+    "python_version": "3.15.0",
+    "total_dependencies": 11,
+    "dependencies": {
+        "scikit-learn": "1.10.0",
+        "numpy": "2.5.5",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "lightgbm": "4.7.0",
+        "xgboost": "3.4.1",
+        "joblib": "1.6.0",
+        "threadpoolctl": "3.8.0",
+        "fastapi": "0.168.0",
+        "uvicorn": "0.56.0",
+        "pydantic": "2.14.4"
+    },
+    "backend_imports": "PASS",
+    "model_dependency_versions": "PASS",
+    "local_dependency_conflicts": 0,
+    "requirements_file_created": true,
+    "python_version_file_created": true,
+    "model_retraining": false,
+    "cloud_compatibility_verified": false,
+    "cloud_deployed": false,
+    "clinical_deployment": "NOT APPROVED",
+    "configuration_status": "SUCCESS"
+}

@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.nutriCareOutlinedTextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -13,9 +14,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +24,7 @@ fun DoctorLoginScreen(
     onNavigateBack: () -> Unit
 ) {
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -35,7 +33,7 @@ fun DoctorLoginScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -51,10 +49,10 @@ fun DoctorLoginScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                 Text(
                     text = "DOCTOR PORTAL",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -67,13 +65,13 @@ fun DoctorLoginScreen(
                 text = "Doctor Sign In",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Only admin-approved doctors can access assigned patient records.",
                 fontSize = 14.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -94,40 +92,30 @@ fun DoctorLoginScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            Text(text = "Doctor Email", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DarkGreen)
+            Text(text = "Doctor Email", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.emailInput,
                 onValueChange = { viewModel.emailInput = it },
-                placeholder = { Text("Enter doctor email", color = Color.Gray) },
+                placeholder = { Text("Enter doctor email", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGreen,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = nutriCareOutlinedTextFieldColors(),
                 singleLine = true
             )
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            Text(text = "Password", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DarkGreen)
+            Text(text = "Password", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.passwordInput,
                 onValueChange = { viewModel.passwordInput = it },
-                placeholder = { Text("Enter password", color = Color.Gray) },
+                placeholder = { Text("Enter password", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = PasswordVisualTransformation(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = DarkGreen,
-                    unfocusedBorderColor = Color.LightGray,
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = nutriCareOutlinedTextFieldColors(),
                 singleLine = true
             )
 
@@ -138,14 +126,14 @@ fun DoctorLoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(28.dp),
                 enabled = !viewModel.isLoading
             ) {
                 if (viewModel.isLoading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
                 } else {
-                    Text("Login as Doctor", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Login as Doctor", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
 
@@ -157,7 +145,7 @@ fun DoctorLoginScreen(
             ) {
                 Text(
                     text = "New doctor? Register here",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )

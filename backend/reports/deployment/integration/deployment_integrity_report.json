@@ -1,0 +1,80 @@
+{
+    "before": [
+        {
+            "file": "model1_food/food_recommendation_model.joblib",
+            "optimized_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+            "deployment_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+            "status": "PASS"
+        },
+        {
+            "file": "model1_food/model_metadata.json",
+            "optimized_sha256": "135f7adf2f54aa9beb7865823149050c3fd141eea575031d8f2eb7acc913f77c",
+            "deployment_sha256": "135f7adf2f54aa9beb7865823149050c3fd141eea575031d8f2eb7acc913f77c",
+            "status": "PASS"
+        },
+        {
+            "file": "model2_compliance/dietary_compliance_model.joblib",
+            "optimized_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+            "deployment_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+            "status": "PASS"
+        },
+        {
+            "file": "model2_compliance/model_metadata.json",
+            "optimized_sha256": "e2a2380d1472756c92c72732b51177d0fbfbc2eec28946238c3ef4644b53049c",
+            "deployment_sha256": "e2a2380d1472756c92c72732b51177d0fbfbc2eec28946238c3ef4644b53049c",
+            "status": "PASS"
+        },
+        {
+            "file": "model3_health/health_trend_model.joblib",
+            "optimized_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+            "deployment_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+            "status": "PASS"
+        },
+        {
+            "file": "model3_health/model_metadata.json",
+            "optimized_sha256": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5",
+            "deployment_sha256": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5",
+            "status": "PASS"
+        }
+    ],
+    "after": [
+        {
+            "file": "model1_food/food_recommendation_model.joblib",
+            "optimized_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+            "deployment_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+            "status": "PASS"
+        },
+        {
+            "file": "model1_food/model_metadata.json",
+            "optimized_sha256": "135f7adf2f54aa9beb7865823149050c3fd141eea575031d8f2eb7acc913f77c",
+            "deployment_sha256": "135f7adf2f54aa9beb7865823149050c3fd141eea575031d8f2eb7acc913f77c",
+            "status": "PASS"
+        },
+        {
+            "file": "model2_compliance/dietary_compliance_model.joblib",
+            "optimized_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+            "deployment_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+            "status": "PASS"
+        },
+        {
+            "file": "model2_compliance/model_metadata.json",
+            "optimized_sha256": "e2a2380d1472756c92c72732b51177d0fbfbc2eec28946238c3ef4644b53049c",
+            "deployment_sha256": "e2a2380d1472756c92c72732b51177d0fbfbc2eec28946238c3ef4644b53049c",
+            "status": "PASS"
+        },
+        {
+            "file": "model3_health/health_trend_model.joblib",
+            "optimized_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+            "deployment_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+            "status": "PASS"
+        },
+        {
+            "file": "model3_health/model_metadata.json",
+            "optimized_sha256": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5",
+            "deployment_sha256": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5",
+            "status": "PASS"
+        }
+    ],
+    "unchanged": true,
+    "remote_artifacts_verified": false
+}

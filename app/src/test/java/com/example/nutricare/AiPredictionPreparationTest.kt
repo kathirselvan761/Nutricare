@@ -153,4 +153,73 @@ class AiPredictionPreparationTest {
         assertNull(viewModel.uiState.predictionResponse)
         assertEquals(1, server.requestCount)
     }
+
+    @Test
+    fun repository_parsesMockedFoodOrderingResponse_whenSafetyMockEnabled() = runTest(testDispatcher) {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """
+                    {
+                      "overall_status": "available",
+                      "safety": {
+                        "mode": "RESEARCH_ONLY",
+                        "clinical_deployment": "NOT APPROVED",
+                        "clinical_use_allowed": false,
+                        "patient_predictions_enabled": false,
+                        "research_predictions_enabled": true
+                      }
+                    }
+                    """.trimIndent()
+                )
+        )
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """
+                    {
+                      "patient_id": "patient-uuid-123",
+                      "model_name": "food_recommendation",
+                      "research_only": true,
+                      "prediction_status": "success",
+                      "execution_time": 0.12,
+                      "prediction_result": {
+                        "status": "SUCCESS",
+                        "model": "food_recommendation",
+                        "prediction": 1,
+                        "class_probabilities": {"0": 0.19, "1": 0.81},
+                        "interpretation": "Synthetic food ordering prediction. Not nutritional suitability."
+                      },
+                      "parsed_food_result": {
+                        "prediction": 1,
+                        "predicted_label": "ordered",
+                        "order_probability": 0.81,
+                        "class_probabilities": {"0": 0.19, "1": 0.81},
+                        "interpretation": "Synthetic food ordering prediction. Not nutritional suitability.",
+                        "clinical_use_allowed": false,
+                        "patient_consumption_allowed": false
+                      },
+                      "safety_notice": "RESEARCH_ONLY: Not approved for clinical use."
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val result = repository.requestResearchPrediction(
+            domain = AiPredictionDomain.FOOD_RECOMMENDATION,
+            request = ResearchPredictionRequest(syntheticData = true)
+        )
+
+        assertTrue(result.isSuccess)
+        val body = result.getOrNull()
+        assertNotNull(body)
+        assertEquals("food_recommendation", body?.modelName)
+        assertEquals(1, body?.parsedFoodResult?.prediction)
+        assertEquals("ordered", body?.parsedFoodResult?.predictedLabel)
+        assertEquals(0.81, body?.parsedFoodResult?.orderProbability ?: 0.0, 0.0001)
+        assertFalse(body?.parsedFoodResult?.clinicalUseAllowed ?: true)
+        assertEquals(2, server.requestCount)
+    }
 }

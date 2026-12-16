@@ -10,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -18,8 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.data.remote.AssignedPatientResponse
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,22 +33,22 @@ fun MyPatientsScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("My Patients", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("My Patients", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.loadAssignedPatients() }) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = DarkGreen)
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -65,7 +64,7 @@ fun MyPatientsScreen(
         ) {
             if (viewModel.isLoading) {
                 item {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -91,7 +90,7 @@ fun MyPatientsScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Box(
                             modifier = Modifier
@@ -101,7 +100,7 @@ fun MyPatientsScreen(
                         ) {
                             Text(
                                 text = "No patients are currently assigned to you.",
-                                color = Color.DarkGray,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 14.sp
                             )
                         }
@@ -114,7 +113,7 @@ fun MyPatientsScreen(
                             .fillMaxWidth()
                             .clickable { onPatientClick(patient) },
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Row(
@@ -128,13 +127,13 @@ fun MyPatientsScreen(
                                     text = patient.fullName?.ifBlank { "Patient" } ?: "Patient",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 16.sp,
-                                    color = DarkGreen
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = patient.email ?: patient.phoneNumber ?: patient.patientId,
                                     fontSize = 13.sp,
-                                    color = Color.DarkGray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -145,7 +144,7 @@ fun MyPatientsScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = "View patient",
-                                tint = Color.Gray
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -160,12 +159,12 @@ fun MyPatientsScreen(
 @Composable
 private fun SurveyBadge(label: String, completed: Boolean) {
     Surface(
-        color = if (completed) Color(0xFFE8F5E9) else Color(0xFFFFF3E0),
+        color = if (completed) LocalNutriCareSemanticColors.current.successContainer else LocalNutriCareSemanticColors.current.warningContainer,
         shape = RoundedCornerShape(10.dp)
     ) {
         Text(
             text = "$label: ${if (completed) "Done" else "Pending"}",
-            color = if (completed) Color(0xFF2E7D32) else Color(0xFFE65100),
+            color = if (completed) LocalNutriCareSemanticColors.current.onSuccessContainer else LocalNutriCareSemanticColors.current.onWarningContainer,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)

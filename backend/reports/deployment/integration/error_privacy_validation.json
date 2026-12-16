@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-12-16T03:17:37.914104+00:00",
+  "scope": "FastAPI RequestValidationError privacy",
+  "synthetic_data_only": true,
+  "clinical_use_allowed": false,
+  "total_checks": 16,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "test": "/predict/food: HTTP 422",
+      "passed": true
+    },
+    {
+      "test": "/predict/food: submitted marker not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/food: sanitized error response",
+      "passed": true
+    },
+    {
+      "test": "/predict/food: API key not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/compliance: HTTP 422",
+      "passed": true
+    },
+    {
+      "test": "/predict/compliance: submitted marker not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/compliance: sanitized error response",
+      "passed": true
+    },
+    {
+      "test": "/predict/compliance: API key not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/health: HTTP 422",
+      "passed": true
+    },
+    {
+      "test": "/predict/health: submitted marker not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/health: sanitized error response",
+      "passed": true
+    },
+    {
+      "test": "/predict/health: API key not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/all: HTTP 422",
+      "passed": true
+    },
+    {
+      "test": "/predict/all: submitted marker not exposed",
+      "passed": true
+    },
+    {
+      "test": "/predict/all: sanitized error response",
+      "passed": true
+    },
+    {
+      "test": "/predict/all: API key not exposed",
+      "passed": true
+    }
+  ]
+}

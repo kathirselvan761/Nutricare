@@ -1,0 +1,965 @@
+{
+    "project": "NutriCare AI",
+    "step": 50,
+    "generated_at": "2026-12-15T07:23:28.268189+00:00",
+    "status": "PASS_DATASET_TEMPORAL_CHECKS_UPSTREAM_REVIEW_REQUIRED",
+    "model": "health_trend",
+    "target": "next_quarter_health_trend",
+    "current_trend_feature": "health_trend",
+    "total_checks": 103,
+    "checks_passed": 103,
+    "checks_failed": 0,
+    "checks": [
+        {
+            "check": "Expected feature count",
+            "status": "PASS",
+            "details": 14
+        },
+        {
+            "check": "Exact expected feature order",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Fitted model feature alignment",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Target metadata alignment",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Direct future target exclusion",
+            "status": "PASS",
+            "details": []
+        },
+        {
+            "check": "Current health trend input present",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Synthetic model provenance",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Resolved user IDs available",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Resolved user-quarter uniqueness",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "Resolved health labels valid",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Calendar quarter values valid",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Quarter index formula",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Quarter start date alignment",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Reconstructed consecutive target rows",
+            "status": "PASS",
+            "details": 15052
+        },
+        {
+            "check": "Reconstructed target quarter gap",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "Training row count matches metadata",
+            "status": "PASS",
+            "details": 10543
+        },
+        {
+            "check": "Validation row count matches metadata",
+            "status": "PASS",
+            "details": 2262
+        },
+        {
+            "check": "full_feature_dataset: unique user-quarter keys",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: valid user IDs",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: target exactly one quarter ahead",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: valid current labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: valid target labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: future target dates",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "full_feature_dataset: source quarter matching",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: complete reconstructed coverage",
+            "status": "PASS",
+            "details": {
+                "actual_rows": 15052,
+                "expected_rows": 15052
+            }
+        },
+        {
+            "check": "full_feature_dataset: current_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: bmi_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: condition_severity_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: nutritional_gap_score alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: compliance_rate alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: compliance_improvement alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: previous_quarter_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: previous_quarter_compliance alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: quarterly_bmi_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: quarterly_compliance_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: bmi_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: compliance_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: quarter alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: year alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: target_quarter_index alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: target_quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "full_feature_dataset: next_quarter_health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: unique user-quarter keys",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: valid user IDs",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: target exactly one quarter ahead",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: valid current labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: valid target labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: future target dates",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "training: source quarter matching",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: current_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: bmi_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: condition_severity_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: nutritional_gap_score alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: compliance_rate alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: compliance_improvement alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: previous_quarter_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: previous_quarter_compliance alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: quarterly_bmi_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: quarterly_compliance_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: bmi_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: compliance_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: quarter alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: year alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: target_quarter_index alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: target_quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "training: next_quarter_health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: unique user-quarter keys",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: valid user IDs",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: target exactly one quarter ahead",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: valid current labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: valid target labels",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: future target dates",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "validation: source quarter matching",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: current_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: bmi_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: condition_severity_change alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: nutritional_gap_score alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: compliance_rate alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: compliance_improvement alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: previous_quarter_bmi alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: previous_quarter_compliance alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: quarterly_bmi_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: quarterly_compliance_difference alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: bmi_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: compliance_rolling_2quarters alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: quarter alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: year alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: target_quarter_index alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: target_quarter_start alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "validation: next_quarter_health_trend alignment",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "User overlap: train_validation",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "User overlap: train_test",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "User overlap: validation_test",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "No duplicate keys across splits",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "check": "All feature rows represented in splits",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "No unexpected split rows",
+            "status": "PASS",
+            "details": 0
+        },
+        {
+            "check": "Protected files unchanged",
+            "status": "PASS",
+            "details": null
+        }
+    ],
+    "resolved_rows": 20052,
+    "reconstructed_rows": 15052,
+    "full_feature_dataset_audit": {
+        "dataset": "full_feature_dataset",
+        "rows": 15052,
+        "unique_users": 4712,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "training_dataset_audit": {
+        "dataset": "training",
+        "rows": 10543,
+        "unique_users": 3300,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "validation_dataset_audit": {
+        "dataset": "validation",
+        "rows": 2262,
+        "unique_users": 707,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "split_isolation": {
+        "training_users": 3300,
+        "validation_users": 707,
+        "test_users": 705,
+        "user_overlaps": {
+            "train_validation": 0,
+            "train_test": 0,
+            "validation_test": 0
+        },
+        "test_target_labels_read": false,
+        "test_predictions_performed": false,
+        "test_performance_evaluated": false
+    },
+    "split_coverage": {
+        "combined_split_rows": 15052,
+        "full_feature_rows": 15052,
+        "missing_keys": 0,
+        "unexpected_keys": 0
+    },
+    "training_distribution": {
+        "target_distribution": {
+            "declining": {
+                "count": 1734,
+                "percentage": 16.446931613392774
+            },
+            "improving": {
+                "count": 42,
+                "percentage": 0.3983685857915204
+            },
+            "stable": {
+                "count": 8767,
+                "percentage": 83.1546998008157
+            }
+        },
+        "current_next_label_agreement": 0.8996490562458503,
+        "transition_counts": {
+            "declining": {
+                "declining": 1211,
+                "improving": 17,
+                "stable": 493
+            },
+            "improving": {
+                "declining": 27,
+                "improving": 14,
+                "stable": 14
+            },
+            "stable": {
+                "declining": 496,
+                "improving": 11,
+                "stable": 8260
+            }
+        },
+        "severe_class_imbalance_warning": true,
+        "agreement_alone_proves_leakage": false
+    },
+    "feature_availability": {
+        "prediction_cutoff": "After current-quarter data has been completed and made available.",
+        "future_prediction_period": "Immediately following calendar quarter.",
+        "current_health_trend": {
+            "required": true,
+            "temporal_alignment": "Current-quarter label",
+            "real_patient_availability_verified": false,
+            "upstream_generation_formula_verified": false
+        },
+        "current_quarter_features": [
+            "current_bmi",
+            "bmi_change",
+            "condition_severity_change",
+            "nutritional_gap_score",
+            "compliance_rate",
+            "compliance_improvement",
+            "health_trend",
+            "quarter"
+        ],
+        "historical_features": [
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters"
+        ],
+        "historical_missing_policy": "Use missing values when the immediately previous quarter is unavailable. Do not substitute zero or future values.",
+        "required_backend_controls": [
+            "Use only completed-quarter observations.",
+            "Check feature observation timestamps.",
+            "Check feature availability timestamps.",
+            "Reject future-quarter information.",
+            "Do not fabricate current health trend.",
+            "Do not use model predictions as observed health labels without separate validation.",
+            "Keep clinical predictions disabled."
+        ],
+        "upstream_feature_generation_verified": false,
+        "production_inference_availability_verified": false,
+        "full_leakage_clearance": false
+    },
+    "leakage_result": "NO_DIRECT_OR_TESTED_TEMPORAL_LEAKAGE_DETECTED",
+    "full_leakage_clearance": false,
+    "upstream_source_review_required": true,
+    "file_integrity": {
+        "unchanged": true,
+        "sha256": {
+            "data\\features\\health_outcomes_resolved.csv": "739cd841095257f5570e39448500889b7d51a9c80954cfe585577516a0817341",
+            "data\\features\\model3_health_features.csv": "ed01c9729c48b3a5eff4b0d3115057cd5868b237e27605cf0600b5d71b22fb93",
+            "data\\splits\\model3_health\\train.csv": "ce9ab5619aecc9866194db7321bea4809431c3bc74f32ed0c9e47f1d587684a8",
+            "data\\splits\\model3_health\\validation.csv": "98942e77cfbaead97b38b7a93a05bb333825b0fb246f5d21ae2f5430f552f287",
+            "data\\splits\\model3_health\\test.csv": "6e65ac59c0153df1b12754557a0f4e1a82fefdd1f0604364435b11937168f15b",
+            "models\\optimized\\model3_health\\health_trend_model.joblib": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+            "models\\optimized\\model3_health\\model_metadata.json": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5"
+        }
+    },
+    "validation_dataset_used_for_audit": true,
+    "test_dataset_keys_read": true,
+    "test_file_hashed": true,
+    "test_target_labels_read": false,
+    "test_performance_evaluated": false,
+    "fresh_independent_holdout_completed": false,
+    "exact_training_provenance_verified": false,
+    "model_retraining": false,
+    "model_predictions_performed": false,
+    "model_files_modified": false,
+    "clinical_use_allowed": false
+}

@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.nutricare.model.HealthSurvey
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -36,10 +36,10 @@ fun HealthSurveyHistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Survey History", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("Survey History", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = DarkGreen)
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -54,7 +54,7 @@ fun HealthSurveyHistoryScreen(
             when {
                 viewModel.isLoadingHistory -> {
                     CircularProgressIndicator(
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 }
@@ -76,10 +76,10 @@ fun HealthSurveyHistoryScreen(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+                        Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                             Text(
                                 text = "NO SURVEY RECORDS YET",
-                                color = DarkGreen,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -89,7 +89,7 @@ fun HealthSurveyHistoryScreen(
                         Text(
                             text = "You have not submitted any health surveys yet.",
                             fontSize = 15.sp,
-                            color = Color.DarkGray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -127,7 +127,10 @@ fun SurveyHistoryItemCard(survey: HealthSurvey) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -137,13 +140,13 @@ fun SurveyHistoryItemCard(survey: HealthSurvey) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(imageVector = Icons.Default.Favorite, contentDescription = null, tint = DarkGreen, modifier = Modifier.size(20.dp))
+                    Icon(imageVector = Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Health Survey", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = DarkGreen)
+                    Text("Health Survey", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
                 }
 
-                Surface(color = BadgeBg, shape = RoundedCornerShape(10.dp)) {
-                    Text(text = dateStr, fontSize = 11.sp, color = DarkGreen, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(10.dp)) {
+                    Text(text = dateStr, fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                 }
             }
 
@@ -162,25 +165,25 @@ fun SurveyHistoryItemCard(survey: HealthSurvey) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text("Diagnosed Diseases:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+            Text("Diagnosed Diseases:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = if (survey.diagnosedDiseases.isEmpty()) "None" else survey.diagnosedDiseases.joinToString(", "),
                 fontSize = 13.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (survey.currentMedications.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Current Medications:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+                Text("Current Medications:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(text = survey.currentMedications, fontSize = 13.sp, color = Color.DarkGray)
+                Text(text = survey.currentMedications, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Activity: ${survey.physicalActivityLevel}", fontSize = 12.sp, color = Color.Gray)
-                Text("Smoking: ${survey.smokingStatus}", fontSize = 12.sp, color = Color.Gray)
+                Text("Activity: ${survey.physicalActivityLevel}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Smoking: ${survey.smokingStatus}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -189,8 +192,8 @@ fun SurveyHistoryItemCard(survey: HealthSurvey) {
 @Composable
 fun HistoryMetricChip(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = label, fontSize = 11.sp, color = Color.Gray)
+        Text(text = label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+        Text(text = value, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     }
 }

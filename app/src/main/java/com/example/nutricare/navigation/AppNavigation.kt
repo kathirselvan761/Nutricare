@@ -1,6 +1,7 @@
 package com.example.nutricare.navigation
 
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutricare.OnboardingScreen
@@ -52,11 +53,11 @@ fun AppNavigation() {
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
 
-    var selectedDoctorId by remember { mutableStateOf<String?>(null) }
-    var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
-    var selectedAssignedPatientId by remember { mutableStateOf<String?>(null) }
+    var selectedDoctorId by rememberSaveable { mutableStateOf<String?>(null) }
+    var doctorDetailsReturnScreen by rememberSaveable { mutableStateOf("ADMIN_VERIFIED") }
+    var selectedAssignedPatientId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    var currentScreen by remember {
+    var currentScreen by rememberSaveable {
         mutableStateOf(
             when {
                 adminAuthViewModel.hasAdminSession() -> "ADMIN_VERIFIED"
@@ -66,7 +67,7 @@ fun AppNavigation() {
             }
         )
     }
-    var showForgotPassword by remember { mutableStateOf(false) }
+    var showForgotPassword by rememberSaveable { mutableStateOf(false) }
 
     val handleLogout = {
         authViewModel.logout {

@@ -1,0 +1,15 @@
+{
+    "captured_at": "2026-12-15T16:49:40.527513+00:00",
+    "endpoint": "/health",
+    "method": "GET",
+    "http_status": 200,
+    "response": {
+        "status": "healthy",
+        "project": "NutriCare AI",
+        "total_models": 3,
+        "loaded_models": 3,
+        "failed_models": 0,
+        "clinical_use_allowed": false,
+        "timestamp": "2026-12-15T16:49:40.595820+00:00"
+    }
+}

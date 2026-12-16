@@ -1,0 +1,20 @@
+{
+    "model_name": "health_trend",
+    "categorical_feature_count": 1,
+    "categorical_features": {
+        "health_trend": {
+            "feature_name": "health_trend",
+            "encoder_type": "OneHotEncoder",
+            "dtype": "object",
+            "category_count": 3,
+            "expected_category_count": 3,
+            "verification_status": "PASS",
+            "handle_unknown": "ignore",
+            "accepted_fitted_values": [
+                "declining",
+                "improving",
+                "stable"
+            ]
+        }
+    }
+}

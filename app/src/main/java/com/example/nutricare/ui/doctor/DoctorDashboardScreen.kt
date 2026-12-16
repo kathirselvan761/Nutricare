@@ -14,9 +14,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.dashboard.DashboardActionCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,7 +30,7 @@ fun DoctorDashboardScreen(
     val doctor = viewModel.doctorProfile
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -42,7 +39,7 @@ fun DoctorDashboardScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                             contentDescription = "Logout",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -58,10 +55,10 @@ fun DoctorDashboardScreen(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                 Text(
                     text = "DOCTOR DASHBOARD",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -74,7 +71,7 @@ fun DoctorDashboardScreen(
                 text = "Welcome,\n${doctor?.fullName ?: "Doctor"}",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen,
+                color = MaterialTheme.colorScheme.primary,
                 lineHeight = 34.sp
             )
 
@@ -83,13 +80,13 @@ fun DoctorDashboardScreen(
             Text(
                 text = "${doctor?.specialization ?: ""} • License: ${doctor?.licenseNumber ?: ""}",
                 fontSize = 13.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             if (viewModel.isLoading) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -112,20 +109,20 @@ fun DoctorDashboardScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkGreen)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = "Assigned Patients",
                         fontSize = 14.sp,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "${viewModel.assignedPatients.size}",
                         fontSize = 34.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
             }
@@ -136,7 +133,7 @@ fun DoctorDashboardScreen(
                 title = "My Patients",
                 description = "View assigned patients, health surveys, and dietary survey records.",
                 icon = Icons.Default.Person,
-                containerColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 onClick = onNavigateToPatients
             )
         }

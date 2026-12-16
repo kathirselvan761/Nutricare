@@ -10,6 +10,7 @@ missing features.
 """
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
@@ -179,9 +180,10 @@ def _validate_categorical_value(
 ) -> str:
     """Validate a categorical value against fitted OneHotEncoder metadata.
 
+    Aligned with ML reference prediction.py prepare_input():
     - Rejects non-string or blank values.
     - Rejects case-sensitive mismatches against fitted categories (without silently rewriting).
-    - Preserves genuine unknown strings when encoder handle_unknown == 'ignore'.
+    - Rejects unknown categories not present in fitted encoder.categories_.
     """
     if not isinstance(val, str) or not val.strip():
         raise FeatureValidationError(
@@ -203,18 +205,67 @@ def _validate_categorical_value(
             ),
         )
 
-    if spec.get("handle_unknown") == "ignore":
-        return val
-
     raise FeatureValidationError(
         missing_fields=[field],
         detail=f"Unknown category '{val}' is not accepted for '{field}'",
     )
 
 
-_FOOD_BINARY_FIELDS: frozenset[str] = frozenset({
+NUMERIC_RANGES: dict[str, tuple[float, float]] = {
+    # Food model
+    "recorded_condition_count": (0, 11),
+    "condition_status_unknown": (0, 1),
+    "hour_sin": (-1, 1),
+    "hour_cos": (-1, 1),
+    # Compliance model
+    "health_compliance_rate": (0, 1),
+    "previous_week_compliance": (0, 1),
+    "weekly_compliance_change": (-1, 1),
+    "compliance_rolling_3weeks": (0, 1),
+    "compliance_rolling_4weeks": (0, 1),
+    "compliance_std_4weeks": (0, 1),
+    "month": (1, 12),
+    "week_of_year": (1, 53),
+    # Health model
+    "compliance_rate": (0, 1),
+    "previous_quarter_compliance": (0, 1),
+    "quarterly_compliance_difference": (-1, 1),
+    "compliance_rolling_2quarters": (0, 1),
+    "quarter": (1, 4),
+}
+
+INTEGER_FEATURES: frozenset[str] = frozenset({
+    "recorded_condition_count",
     "condition_status_unknown",
-    *_CONDITION_ALIASES.keys(),
+    "month",
+    "week_of_year",
+    "quarter",
+})
+
+POSITIVE_FEATURES: frozenset[str] = frozenset({
+    "age",
+    "calculated_bmi",
+    "current_bmi",
+    "previous_quarter_bmi",
+    "bmi_rolling_2quarters",
+})
+
+NULLABLE_NUMERIC_FEATURES: frozenset[str] = frozenset({
+    # Unknown recorded condition history
+    "recorded_condition_count",
+    # Missing weekly history
+    "previous_week_compliance",
+    "weekly_compliance_change",
+    "compliance_rolling_3weeks",
+    "compliance_rolling_4weeks",
+    "compliance_std_4weeks",
+    # Missing quarterly history
+    "previous_quarter_bmi",
+    "previous_quarter_compliance",
+    "quarterly_bmi_difference",
+    "quarterly_compliance_difference",
+    "bmi_rolling_2quarters",
+    "compliance_rolling_2quarters",
 })
 
 
@@ -238,12 +289,16 @@ def calculate_bmi(height_cm: float, weight_kg: float) -> float:
     return round(float(weight_kg) / (height_m * height_m), 2)
 
 
-def extract_condition_flags(diagnosed_conditions: Optional[list[str]]) -> dict[str, int]:
-    """Derive condition count, unknown flag, and 11 condition flags without fabricating data."""
+def extract_condition_flags(diagnosed_conditions: Optional[list[str]]) -> dict[str, Optional[int]]:
+    """Derive condition count, unknown flag, and 11 condition flags without fabricating data.
+
+    When diagnosed_conditions is None, recorded_condition_count is preserved as None
+    so the ML pipeline's median SimpleImputer (add_indicator=True) handles missingness.
+    """
     if diagnosed_conditions is None:
         flags = {key: 0 for key in _CONDITION_ALIASES}
         return {
-            "recorded_condition_count": 0,
+            "recorded_condition_count": None,
             "condition_status_unknown": 1,
             **flags,
         }
@@ -310,12 +365,20 @@ def _require_diet_survey(diet_survey: Optional[DietSurvey]) -> DietSurvey:
     return diet_survey
 
 
+def _is_nullable_numeric(field: str) -> bool:
+    return field in NULLABLE_NUMERIC_FEATURES or field.startswith("has_")
+
+
 def _ensure_complete_features(
     assembled: dict[str, Any],
     expected: tuple[str, ...],
     model_label: str,
 ) -> dict[str, Any]:
-    missing = [name for name in expected if name not in assembled or assembled[name] is None]
+    missing = [
+        name
+        for name in expected
+        if name not in assembled or (assembled[name] is None and not _is_nullable_numeric(name))
+    ]
     if missing:
         raise FeatureValidationError(
             missing_fields=missing,
@@ -417,6 +480,68 @@ def build_all_features(
     }
 
 
+def _validate_numeric_value(field: str, value: Any) -> Optional[float | int]:
+    """Validate a single numeric feature against ML reference prediction.py rules."""
+    if value is None:
+        if _is_nullable_numeric(field):
+            return None
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"'{field}' cannot be null",
+        )
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid numeric type for '{field}': '{field}' must be numeric",
+        )
+
+    try:
+        number = float(value)
+    except (ValueError, OverflowError):
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid numeric value for '{field}'",
+        )
+
+    if not math.isfinite(number):
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"'{field}' must be finite",
+        )
+
+    if field.startswith("has_") and number not in (0, 1):
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid binary indicator for '{field}': expected 0 or 1",
+        )
+
+    if field in POSITIVE_FEATURES and number <= 0:
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid value for '{field}': '{field}' must be positive",
+        )
+
+    if field in INTEGER_FEATURES and not number.is_integer():
+        raise FeatureValidationError(
+            missing_fields=[field],
+            detail=f"Invalid value for '{field}': '{field}' must be an integer",
+        )
+
+    if field in NUMERIC_RANGES:
+        minimum, maximum = NUMERIC_RANGES[field]
+        if not minimum <= number <= maximum:
+            raise FeatureValidationError(
+                missing_fields=[field],
+                detail=(
+                    f"Numeric value out of range for '{field}': "
+                    f"expected between {minimum} and {maximum}, got {value}"
+                ),
+            )
+
+    return value
+
+
 def _validate_single_model_features(
     model_name: str,
     features: Any,
@@ -428,7 +553,7 @@ def _validate_single_model_features(
         )
 
     expected = MODEL_FEATURE_MAP[model_name]
-    missing = [name for name in expected if name not in features or features[name] is None]
+    missing = [name for name in expected if name not in features]
     if missing:
         raise FeatureValidationError(
             missing_fields=missing,
@@ -439,52 +564,10 @@ def _validate_single_model_features(
     for field, spec in cat_specs.items():
         _validate_categorical_value(field, features[field], spec)
 
-    if model_name == "food_recommendation":
-        for field in _FOOD_BINARY_FIELDS:
-            val = features[field]
-            if isinstance(val, bool) or val not in (0, 1):
-                raise FeatureValidationError(
-                    missing_fields=[field],
-                    detail=f"Invalid binary indicator for '{field}': expected 0 or 1",
-                )
-        if (
-            isinstance(features["age"], bool)
-            or not isinstance(features["age"], (int, float))
-            or features["age"] <= 0
-        ):
-            raise FeatureValidationError(
-                missing_fields=["age"],
-                detail="Invalid value for 'age': must be a positive number",
-            )
-        if (
-            isinstance(features["calculated_bmi"], bool)
-            or not isinstance(features["calculated_bmi"], (int, float))
-            or features["calculated_bmi"] <= 0
-        ):
-            raise FeatureValidationError(
-                missing_fields=["calculated_bmi"],
-                detail="Invalid value for 'calculated_bmi': must be a positive number",
-            )
-
-    if model_name == "dietary_compliance":
-        for field in COMPLIANCE_FEATURE_NAMES:
-            val = features[field]
-            if isinstance(val, bool) or not isinstance(val, (int, float)):
-                raise FeatureValidationError(
-                    missing_fields=[field],
-                    detail=f"Invalid numeric type for '{field}': expected number",
-                )
-
-    if model_name == "health_trend":
-        for field in HEALTH_FEATURE_NAMES:
-            if field == "health_trend":
-                continue
-            val = features[field]
-            if isinstance(val, bool) or not isinstance(val, (int, float)):
-                raise FeatureValidationError(
-                    missing_fields=[field],
-                    detail=f"Invalid numeric type for '{field}': expected number",
-                )
+    for field in expected:
+        if field in cat_specs:
+            continue
+        _validate_numeric_value(field, features[field])
 
     return {name: features[name] for name in expected}
 

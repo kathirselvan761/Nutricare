@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -18,9 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.model.AiModelInfo
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -59,16 +57,16 @@ fun AiStatusScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("AI Model Status", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("AI Model Status", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -80,7 +78,7 @@ fun AiStatusScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh Status",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -97,10 +95,10 @@ fun AiStatusScreen(
         ) {
             Spacer(modifier = Modifier.height(6.dp))
 
-            Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(16.dp)) {
                 Text(
                     text = "ML SYSTEM MONITORING",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -113,19 +111,19 @@ fun AiStatusScreen(
                 text = "NutriCare AI Model Status",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Last Checked: ${viewModel.lastCheckedAt ?: "Not checked yet"}",
                 fontSize = 12.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             if (viewModel.isLoading) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
@@ -133,7 +131,7 @@ fun AiStatusScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                colors = CardDefaults.cardColors(containerColor = LocalNutriCareSemanticColors.current.warningContainer)
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -142,7 +140,7 @@ fun AiStatusScreen(
                     Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = "Safety Notice",
-                        tint = Color(0xFFF57F17),
+                        tint = LocalNutriCareSemanticColors.current.onWarningContainer,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -151,28 +149,28 @@ fun AiStatusScreen(
                             text = safetyModeText,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 13.sp,
-                            color = Color(0xFFE65100)
+                            color = LocalNutriCareSemanticColors.current.onWarningContainer
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = deploymentText,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
-                            color = Color(0xFF5D4037)
+                            color = LocalNutriCareSemanticColors.current.onWarningContainer
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = predictionsText,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
-                            color = Color(0xFF5D4037)
+                            color = LocalNutriCareSemanticColors.current.onWarningContainer
                         )
                         safety?.message?.let { msg ->
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = msg,
                                 fontSize = 12.sp,
-                                color = Color(0xFF5D4037),
+                                color = LocalNutriCareSemanticColors.current.onWarningContainer,
                                 lineHeight = 16.sp
                             )
                         }
@@ -211,7 +209,7 @@ fun AiStatusScreen(
                             text = "ML Server",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = DarkGreen
+                            color = MaterialTheme.colorScheme.primary
                         )
                         StatusPill(
                             text = if (serverAvailable) "ONLINE" else "OFFLINE / UNAVAILABLE",
@@ -222,7 +220,7 @@ fun AiStatusScreen(
                     Text(
                         text = "Overall Status: $overall",
                         fontSize = 13.sp,
-                        color = Color.DarkGray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     statusData?.aiServer?.let { server ->
                         if (server.loadedModels != null && server.totalModels != null) {
@@ -230,7 +228,7 @@ fun AiStatusScreen(
                             Text(
                                 text = "Loaded Models: ${server.loadedModels} / ${server.totalModels}",
                                 fontSize = 13.sp,
-                                color = Color.DarkGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -272,14 +270,14 @@ fun AiStatusScreen(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = null,
-                            tint = Color.Gray,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Clinical Use Allowed: ${if (safety?.clinicalUseAllowed == true) "Yes" else "No"}",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -292,21 +290,21 @@ fun AiStatusScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(27.dp),
                 enabled = !viewModel.isLoading
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = null,
-                    tint = Color.White
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (viewModel.isLoading) "Refreshing..." else "Refresh Status",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
 
@@ -331,7 +329,7 @@ private fun ModelStatusCard(title: String, info: AiModelInfo?) {
                     text = title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 StatusPill(text = rawStatus.uppercase(), isPositive = isLoaded)
             }
@@ -340,7 +338,7 @@ private fun ModelStatusCard(title: String, info: AiModelInfo?) {
                 Text(
                     text = "Algorithm: ${info.algorithm ?: "N/A"} • Task: ${info.task ?: "N/A"} • Features: ${info.featureCount ?: 0}",
                     fontSize = 12.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -350,12 +348,12 @@ private fun ModelStatusCard(title: String, info: AiModelInfo?) {
 @Composable
 private fun StatusPill(text: String, isPositive: Boolean) {
     Surface(
-        color = if (isPositive) Color(0xFFE8F5E9) else Color(0xFFFFEBEE),
+        color = if (isPositive) LocalNutriCareSemanticColors.current.successContainer else MaterialTheme.colorScheme.errorContainer,
         shape = RoundedCornerShape(10.dp)
     ) {
         Text(
             text = text,
-            color = if (isPositive) Color(0xFF2E7D32) else Color(0xFFC62828),
+            color = if (isPositive) LocalNutriCareSemanticColors.current.onSuccessContainer else MaterialTheme.colorScheme.onErrorContainer,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -366,8 +364,8 @@ private fun StatusPill(text: String, isPositive: Boolean) {
 @Composable
 private fun SafetyDetailRow(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 12.sp, color = Color.Gray)
+        Text(text = label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(2.dp))
-        Text(text = value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DarkGreen)
+        Text(text = value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     }
 }

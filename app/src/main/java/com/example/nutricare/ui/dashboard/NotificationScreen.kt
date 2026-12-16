@@ -19,9 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.notifications.NotificationViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +36,7 @@ fun NotificationScreen(
     val unreadCount = viewModel?.unreadCount ?: 0
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
@@ -47,15 +44,15 @@ fun NotificationScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Notifications", color = DarkGreen, fontWeight = FontWeight.Bold)
+                        Text("Notifications", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         if (unreadCount > 0) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = DarkGreen
+                                color = MaterialTheme.colorScheme.primary
                             ) {
                                 Text(
                                     text = "$unreadCount",
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
@@ -68,7 +65,7 @@ fun NotificationScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -77,7 +74,7 @@ fun NotificationScreen(
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Notification Settings",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -100,7 +97,7 @@ fun NotificationScreen(
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = DarkGreen)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
             } else if (viewModel?.errorMessage != null) {
@@ -108,11 +105,11 @@ fun NotificationScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFEE2E2))
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
                     ) {
                         Text(
                             text = viewModel.errorMessage ?: "Unable to load notifications.",
-                            color = Color(0xFF991B1B),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(16.dp)
                         )
                     }
@@ -122,20 +119,20 @@ fun NotificationScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(modifier = Modifier.padding(20.dp)) {
                             Text(
                                 text = "No notifications yet",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = DarkGreen
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Meal, water, survey, and role updates will appear here.",
                                 fontSize = 13.sp,
-                                color = Color.DarkGray
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -146,7 +143,11 @@ fun NotificationScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (item.isRead) Color.White else BadgeBg
+                            containerColor = if (item.isRead) {
+                                MaterialTheme.colorScheme.surface
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            }
                         )
                     ) {
                         Row(
@@ -156,7 +157,7 @@ fun NotificationScreen(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = null,
-                                tint = DarkGreen,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
@@ -165,19 +166,19 @@ fun NotificationScreen(
                                     text = item.title,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = DarkGreen
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = item.message,
                                     fontSize = 13.sp,
-                                    color = Color.DarkGray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = "${item.eventType} • ${item.createdAt ?: ""}",
                                     fontSize = 11.sp,
-                                    color = Color.Gray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             if (!item.isRead) {
@@ -185,7 +186,7 @@ fun NotificationScreen(
                                     Icon(
                                         imageVector = Icons.Default.Done,
                                         contentDescription = "Mark as read",
-                                        tint = DarkGreen
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
@@ -193,7 +194,7 @@ fun NotificationScreen(
                                 Icon(
                                     imageVector = Icons.Default.Delete,
                                     contentDescription = "Delete",
-                                    tint = Color.Gray
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

@@ -1,0 +1,152 @@
+{
+  "timestamp": "2026-12-16T02:53:18.697813+00:00",
+  "scope": "Isolated ASGI middleware tests",
+  "uses_real_patient_data": false,
+  "uses_trained_model_predictions": false,
+  "total_checks": 35,
+  "passed": 35,
+  "failed": 0,
+  "clinical_use_allowed": false,
+  "results": [
+    {
+      "test": "Missing API key rejected",
+      "passed": true
+    },
+    {
+      "test": "Invalid API key rejected",
+      "passed": true
+    },
+    {
+      "test": "35 unauthorized requests rejected",
+      "passed": true
+    },
+    {
+      "test": "Unauthorized requests consume no quota",
+      "passed": true
+    },
+    {
+      "test": "Authorized request after unauthorized requests",
+      "passed": true
+    },
+    {
+      "test": "Declared oversized body rejected",
+      "passed": true
+    },
+    {
+      "test": "Streamed oversized body rejected",
+      "passed": true
+    },
+    {
+      "test": "Exact body size boundary accepted",
+      "passed": true
+    },
+    {
+      "test": "Invalid Content-Length rejected",
+      "passed": true
+    },
+    {
+      "test": "Duplicate Content-Length rejected",
+      "passed": true
+    },
+    {
+      "test": "Size rejection releases active slot",
+      "passed": true
+    },
+    {
+      "test": "Slow request body rejected",
+      "passed": true
+    },
+    {
+      "test": "Timeout releases active slot",
+      "passed": true
+    },
+    {
+      "test": "Total streamed body deadline enforced",
+      "passed": true
+    },
+    {
+      "test": "Request accepted after timeout",
+      "passed": true
+    },
+    {
+      "test": "Four concurrent requests admitted",
+      "passed": true
+    },
+    {
+      "test": "Fifth concurrent request rejected",
+      "passed": true
+    },
+    {
+      "test": "Concurrency Retry-After present",
+      "passed": true
+    },
+    {
+      "test": "Health path bypasses prediction concurrency limit",
+      "passed": true
+    },
+    {
+      "test": "Four concurrent requests completed",
+      "passed": true
+    },
+    {
+      "test": "Concurrency slots released",
+      "passed": true
+    },
+    {
+      "test": "Request accepted after slot release",
+      "passed": true
+    },
+    {
+      "test": "First 30 authorized requests accepted",
+      "passed": true
+    },
+    {
+      "test": "31st request rate limited",
+      "passed": true
+    },
+    {
+      "test": "Rate limit Retry-After correct",
+      "passed": true
+    },
+    {
+      "test": "Health path bypasses prediction rate limit",
+      "passed": true
+    },
+    {
+      "test": "Short-window rate limit enforced",
+      "passed": true
+    },
+    {
+      "test": "Rate limit expires correctly",
+      "passed": true
+    },
+    {
+      "test": "Disabled mode rejects missing key",
+      "passed": true
+    },
+    {
+      "test": "Disabled mode rejects valid key",
+      "passed": true
+    },
+    {
+      "test": "Header x-content-type-options correct and unique",
+      "passed": true
+    },
+    {
+      "test": "Header x-frame-options correct and unique",
+      "passed": true
+    },
+    {
+      "test": "Header referrer-policy correct and unique",
+      "passed": true
+    },
+    {
+      "test": "Header cache-control correct and unique",
+      "passed": true
+    },
+    {
+      "test": "Rejected response contains security headers",
+      "passed": true
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -16,8 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,16 +31,16 @@ fun ApprovedDoctorsScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Approved Doctors", color = DarkGreen, fontWeight = FontWeight.Bold) },
+                title = { Text("Approved Doctors", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -50,7 +49,7 @@ fun ApprovedDoctorsScreen(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -67,7 +66,7 @@ fun ApprovedDoctorsScreen(
         ) {
             if (viewModel.isLoading) {
                 item {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = DarkGreen)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                 }
             }
 
@@ -93,7 +92,7 @@ fun ApprovedDoctorsScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White)
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Box(
                             modifier = Modifier
@@ -103,7 +102,7 @@ fun ApprovedDoctorsScreen(
                         ) {
                             Text(
                                 text = "No approved doctors yet.",
-                                color = Color.DarkGray,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 14.sp
                             )
                         }
@@ -113,8 +112,8 @@ fun ApprovedDoctorsScreen(
                 items(viewModel.approvedDoctors, key = { it.doctorId }) { doctor ->
                     DoctorSummaryCard(
                         doctor = doctor,
-                        statusColor = Color(0xFF2E7D32),
-                        statusBg = Color(0xFFE8F5E9),
+                        statusColor = LocalNutriCareSemanticColors.current.onSuccessContainer,
+                        statusBg = LocalNutriCareSemanticColors.current.successContainer,
                         onClick = { onDoctorClick(doctor) }
                     )
                 }

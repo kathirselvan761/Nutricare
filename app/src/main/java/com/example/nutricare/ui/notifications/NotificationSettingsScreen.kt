@@ -15,12 +15,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
 import com.example.nutricare.notifications.NotificationPermissionHandler
 import com.example.nutricare.notifications.RequestNotificationPermissionEffect
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
+import com.example.nutricare.ui.theme.nutriCareOutlinedTextFieldColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,14 +50,16 @@ fun NotificationSettingsScreen(
         mutableStateOf(viewModel.localReminders.healthSurveyIntervalDays.toString())
     }
 
+    val semantic = LocalNutriCareSemanticColors.current
+
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         "Notification Settings",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -66,7 +68,7 @@ fun NotificationSettingsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -78,6 +80,7 @@ fun NotificationSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -85,21 +88,24 @@ fun NotificationSettingsScreen(
             if (!hasPermission) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFFFFF4E5),
+                    color = semantic.warningContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         text = "Android notification permission is not granted. Enable notifications in system settings to receive push & local reminders.",
                         modifier = Modifier.padding(14.dp),
                         fontSize = 13.sp,
-                        color = Color(0xFF92400E)
+                        color = semantic.onWarningContainer
                     )
                 }
             }
 
             FormSectionHeader(title = "Push Notification Categories")
             FormCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     ToggleRow("Push Notifications", prefs.pushEnabled) {
                         prefs = prefs.copy(pushEnabled = it)
                     }
@@ -123,7 +129,10 @@ fun NotificationSettingsScreen(
 
             FormSectionHeader(title = "Local Reminders (WorkManager)")
             FormCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     ToggleRow("Breakfast Reminder", reminders.breakfastEnabled) {
                         reminders = reminders.copy(breakfastEnabled = it)
                     }
@@ -132,6 +141,7 @@ fun NotificationSettingsScreen(
                             value = reminders.breakfastTime,
                             onValueChange = { reminders = reminders.copy(breakfastTime = it) },
                             label = { Text("Breakfast Time (HH:MM, 24h)") },
+                            colors = nutriCareOutlinedTextFieldColors(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -145,6 +155,7 @@ fun NotificationSettingsScreen(
                             value = reminders.lunchTime,
                             onValueChange = { reminders = reminders.copy(lunchTime = it) },
                             label = { Text("Lunch Time (HH:MM, 24h)") },
+                            colors = nutriCareOutlinedTextFieldColors(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -158,6 +169,7 @@ fun NotificationSettingsScreen(
                             value = reminders.dinnerTime,
                             onValueChange = { reminders = reminders.copy(dinnerTime = it) },
                             label = { Text("Dinner Time (HH:MM, 24h)") },
+                            colors = nutriCareOutlinedTextFieldColors(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -177,6 +189,7 @@ fun NotificationSettingsScreen(
                                 }
                             },
                             label = { Text("Water Interval (minutes, min 15)") },
+                            colors = nutriCareOutlinedTextFieldColors(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -196,6 +209,7 @@ fun NotificationSettingsScreen(
                                 }
                             },
                             label = { Text("Survey Interval (days)") },
+                            colors = nutriCareOutlinedTextFieldColors(),
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -206,7 +220,7 @@ fun NotificationSettingsScreen(
             if (viewModel.errorMessage != null) {
                 Text(
                     text = viewModel.errorMessage ?: "",
-                    color = Color(0xFF991B1B),
+                    color = MaterialTheme.colorScheme.error,
                     fontSize = 13.sp
                 )
             }
@@ -214,7 +228,7 @@ fun NotificationSettingsScreen(
             if (viewModel.statusMessage != null) {
                 Text(
                     text = viewModel.statusMessage ?: "",
-                    color = DarkGreen,
+                    color = semantic.onSuccessContainer,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -223,7 +237,10 @@ fun NotificationSettingsScreen(
             Button(
                 onClick = { viewModel.saveSettings(context, prefs, reminders) },
                 enabled = !viewModel.isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -248,7 +265,7 @@ private fun ToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, fontSize = 14.sp, color = DarkGreen)
+        Text(text = label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
