@@ -36,6 +36,8 @@ class FoodPredictionHistoryItem(BaseModel):
     prediction_id: UUID
     model_name: str
     prediction_status: str
+    dish_name: Optional[str] = None
+    cuisine_type: Optional[str] = None
     predicted_class: Optional[int] = None
     predicted_label: Optional[str] = None
     prediction_probability: Optional[float] = None

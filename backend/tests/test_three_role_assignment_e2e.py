@@ -23,9 +23,9 @@ class TestThreeRoleAuthAndPatientAssignment:
         p_reg = client.post(
             "/api/auth/register",
             json={
-                "full_name": "V6 Patient",
+                "full_name": "Patient Six",
                 "email": "v6_patient@example.com",
-                "password": "PatientPass123!",
+                "password": "PatPass12!",
                 "phone_number": "+919876500001",
             },
         )

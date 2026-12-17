@@ -151,6 +151,39 @@ def _parse_food_prediction_result(prediction_result: dict[str, Any]) -> FoodPred
     )
 
 
+def _extract_snapshot_text(snapshot: Any, key: str) -> str | None:
+    if not isinstance(snapshot, dict):
+        return None
+    value = snapshot.get(key)
+    if isinstance(value, str):
+        cleaned = value.strip()
+        return cleaned if cleaned else None
+    return None
+
+
+def build_food_prediction_history_item(row: AiPrediction) -> FoodPredictionHistoryItem:
+    raw_result = row.prediction_result if isinstance(row.prediction_result, dict) else {}
+    parsed = _parse_food_prediction_result(raw_result)
+    return FoodPredictionHistoryItem(
+        prediction_id=row.id,
+        model_name=row.model_name,
+        prediction_status=row.prediction_status,
+        dish_name=_extract_snapshot_text(row.input_snapshot, "dish_name"),
+        cuisine_type=_extract_snapshot_text(row.input_snapshot, "cuisine_type"),
+        predicted_class=parsed.prediction if parsed else None,
+        predicted_label=parsed.predicted_label if parsed else None,
+        prediction_probability=parsed.order_probability if parsed else None,
+        interpretation=(
+            parsed.interpretation
+            if parsed
+            else "Synthetic food ordering prediction. Not nutritional suitability."
+        ),
+        research_only=True,
+        clinical_use_allowed=False,
+        created_at=row.created_at,
+    )
+
+
 async def _run_research_prediction(
     model_name: str,
     feature_builder: Callable[[HealthSurvey | None, DietSurvey | None], dict[str, Any]],
@@ -277,28 +310,7 @@ def get_food_prediction_history(
         .all()
     )
 
-    items: list[FoodPredictionHistoryItem] = []
-    for row in rows:
-        raw_result = row.prediction_result if isinstance(row.prediction_result, dict) else {}
-        parsed = _parse_food_prediction_result(raw_result)
-        items.append(
-            FoodPredictionHistoryItem(
-                prediction_id=row.id,
-                model_name=row.model_name,
-                prediction_status=row.prediction_status,
-                predicted_class=parsed.prediction if parsed else None,
-                predicted_label=parsed.predicted_label if parsed else None,
-                prediction_probability=parsed.order_probability if parsed else None,
-                interpretation=(
-                    parsed.interpretation
-                    if parsed
-                    else "Synthetic food ordering prediction. Not nutritional suitability."
-                ),
-                research_only=True,
-                clinical_use_allowed=False,
-                created_at=row.created_at,
-            )
-        )
+    items = [build_food_prediction_history_item(row) for row in rows]
 
     return FoodPredictionHistoryResponse(
         items=items,

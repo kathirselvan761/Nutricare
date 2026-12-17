@@ -31,6 +31,10 @@ from app.models import (  # noqa: E402
     HealthSurvey,
     Notification,
     NotificationPreference,
+    NutritionalAnalysisHistory,
+    NutritionalFood,
+    NutritionalSuggestion,
+    NutritionalSuggestionItem,
     PatientFoodLog,
     PatientPreference,
     PatientQuarterlyHealthSnapshot,
@@ -233,6 +237,40 @@ def _on_doc_rec_meal_before_insert(mapper, connection, target):
         target.id = uuid.uuid4()
     if target.sort_order is None:
         target.sort_order = 0
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NutritionalFood, "before_insert")
+def _on_nutritional_food_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.verification_status is None:
+        target.verification_status = "verified"
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NutritionalAnalysisHistory, "before_insert")
+def _on_nutritional_analysis_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NutritionalSuggestion, "before_insert")
+def _on_nutritional_suggestion_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NutritionalSuggestionItem, "before_insert")
+def _on_nutritional_suggestion_item_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
     if target.created_at is None:
         target.created_at = datetime.now(timezone.utc)
     if target.created_at is None:

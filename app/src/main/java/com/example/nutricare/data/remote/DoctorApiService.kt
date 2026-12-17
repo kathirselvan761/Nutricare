@@ -37,6 +37,7 @@ data class DoctorSummaryResponse(
     @SerializedName("specialization") val specialization: String? = null,
     @SerializedName("license_number") val licenseNumber: String? = null,
     @SerializedName("verification_status") val verificationStatus: String = "pending",
+    @SerializedName("rejection_reason") val rejectionReason: String? = null,
     @SerializedName("created_at") val createdAt: String? = null
 )
 
@@ -163,6 +164,7 @@ data class DoctorRecommendationCreateRequest(
     @SerializedName("start_date") val startDate: String? = null,
     @SerializedName("end_date") val endDate: String? = null,
     @SerializedName("doctor_comments") val doctorComments: String? = null,
+    @SerializedName("source_analysis_id") val sourceAnalysisId: String? = null,
     @SerializedName("meals") val meals: List<DoctorRecommendationMealRequest> = emptyList()
 )
 
@@ -187,10 +189,59 @@ data class DoctorRecommendationResponse(
     @SerializedName("end_date") val endDate: String? = null,
     @SerializedName("status") val status: String,
     @SerializedName("doctor_comments") val doctorComments: String? = null,
+    @SerializedName("source_analysis_id") val sourceAnalysisId: String? = null,
     @SerializedName("created_at") val createdAt: String? = null,
     @SerializedName("updated_at") val updatedAt: String? = null,
     @SerializedName("submitted_at") val submittedAt: String? = null,
     @SerializedName("meals") val meals: List<DoctorRecommendationMealResponse> = emptyList()
+)
+
+data class NutritionalSuggestionItemResponse(
+    @SerializedName("id") val id: String,
+    @SerializedName("food_id") val foodId: String,
+    @SerializedName("food_code") val foodCode: String,
+    @SerializedName("food_name") val foodName: String,
+    @SerializedName("cuisine") val cuisine: String,
+    @SerializedName("serving_size") val servingSize: String,
+    @SerializedName("meal_category") val mealCategory: String,
+    @SerializedName("calories") val calories: Double,
+    @SerializedName("protein_g") val proteinG: Double,
+    @SerializedName("carbs_g") val carbsG: Double,
+    @SerializedName("fat_g") val fatG: Double,
+    @SerializedName("fibre_g") val fibreG: Double,
+    @SerializedName("sugar_g") val sugarG: Double? = null,
+    @SerializedName("sodium_mg") val sodiumMg: Double? = null,
+    @SerializedName("dietary_category") val dietaryCategory: String,
+    @SerializedName("allergens") val allergens: List<String> = emptyList(),
+    @SerializedName("ingredients") val ingredients: List<String> = emptyList(),
+    @SerializedName("score") val score: Double,
+    @SerializedName("review_status") val reviewStatus: String,
+    @SerializedName("explanation") val explanation: String,
+    @SerializedName("limitations") val limitations: String? = null,
+    @SerializedName("data_source") val dataSource: String,
+    @SerializedName("source_reference") val sourceReference: String
+)
+
+data class NutritionalMealGroupResponse(
+    @SerializedName("meal_category") val mealCategory: String,
+    @SerializedName("items") val items: List<NutritionalSuggestionItemResponse> = emptyList(),
+    @SerializedName("empty_message") val emptyMessage: String? = null
+)
+
+data class NutritionalAnalysisResponse(
+    @SerializedName("analysis_id") val analysisId: String,
+    @SerializedName("suggestion_id") val suggestionId: String,
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("engine_version") val engineVersion: String,
+    @SerializedName("data_completeness") val dataCompleteness: String,
+    @SerializedName("missing_fields") val missingFields: List<String> = emptyList(),
+    @SerializedName("bmi") val bmi: Double? = null,
+    @SerializedName("excluded_categories") val excludedCategories: List<String> = emptyList(),
+    @SerializedName("overall_review_status") val overallReviewStatus: String,
+    @SerializedName("patient_summary") val patientSummary: Map<String, Any?> = emptyMap(),
+    @SerializedName("meal_groups") val mealGroups: List<NutritionalMealGroupResponse> = emptyList(),
+    @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("clinical_disclaimer") val clinicalDisclaimer: String = ""
 )
 
 interface DoctorApiService {
@@ -284,4 +335,14 @@ interface DoctorApiService {
         @Path("patient_id") patientId: String,
         @Path("recommendation_id") recommendationId: String
     ): Response<DoctorRecommendationResponse>
+
+    @POST("api/doctors/patients/{patient_id}/nutritional-analysis")
+    suspend fun runPatientNutritionalAnalysis(
+        @Path("patient_id") patientId: String
+    ): Response<NutritionalAnalysisResponse>
+
+    @GET("api/doctors/patients/{patient_id}/nutritional-analysis")
+    suspend fun getPatientNutritionalAnalysis(
+        @Path("patient_id") patientId: String
+    ): Response<NutritionalAnalysisResponse>
 }

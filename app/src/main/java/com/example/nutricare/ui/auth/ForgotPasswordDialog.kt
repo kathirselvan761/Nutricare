@@ -54,8 +54,12 @@ fun ForgotPasswordDialog(
 
                 OutlinedTextField(
                     value = viewModel.forgotEmail,
-                    onValueChange = { viewModel.forgotEmail = it },
+                    onValueChange = {
+                        viewModel.forgotEmail = it
+                        viewModel.forgotError = null
+                    },
                     placeholder = { Text("Email address") },
+                    isError = viewModel.forgotError != null,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     colors = nutriCareOutlinedTextFieldColors(),

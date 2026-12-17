@@ -186,7 +186,7 @@ class TestDoctorPortalPatientManagement:
 
         reg_res = client.post(
             "/api/auth/register",
-            json={"full_name": "P", "email": "p-role@example.com", "password": "Password123!"},
+            json={"full_name": "Patient Role", "email": "p-role@example.com", "password": "PatPass12!"},
         )
         pat_headers = {"Authorization": f"Bearer {reg_res.json()['access_token']}"}
         assert client.get("/api/doctors/patients", headers=pat_headers).status_code == 403

@@ -18,11 +18,15 @@ from app.schemas.admin import (
     AdminAssignDoctorRequest,
     AdminAssignDoctorResponse,
     AdminAuthResponse,
+    AdminEngineStatusResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
     AdminPatientDetailResponse,
     AdminPatientSummaryResponse,
-    AdminProfileResponse
+    AdminProfileResponse,
+    AdminRecommendationActivityItem,
+    AdminRecommendationActivityResponse,
+    AdminRejectDoctorRequest,
 )
 from app.schemas.ai_prediction import (
     FoodPredictionHistoryItem,

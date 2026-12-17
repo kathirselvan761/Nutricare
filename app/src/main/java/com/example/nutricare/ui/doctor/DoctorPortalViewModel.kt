@@ -14,6 +14,8 @@ import com.example.nutricare.data.remote.DoctorRecommendationMealRequest
 import com.example.nutricare.data.remote.DoctorRecommendationResponse
 import com.example.nutricare.data.remote.DoctorRecommendationUpdateRequest
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.data.remote.NutritionalAnalysisResponse
+import com.example.nutricare.data.remote.NutritionalSuggestionItemResponse
 import com.example.nutricare.data.remote.PatientFoodLogResponse
 import com.example.nutricare.data.remote.PatientPreferenceResponse
 import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
@@ -21,6 +23,8 @@ import com.example.nutricare.data.remote.PatientWeeklyComplianceResponse
 import com.example.nutricare.model.DietSurveyResponse
 import com.example.nutricare.model.FoodPredictionHistoryItem
 import com.example.nutricare.model.HealthSurveyResponse
+import com.example.nutricare.validation.EmailValidator
+import com.example.nutricare.validation.PasswordValidator
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -55,6 +59,8 @@ class DoctorPortalViewModel(
 
     var emailInput by mutableStateOf("")
     var passwordInput by mutableStateOf("")
+    var emailError by mutableStateOf<String?>(null)
+    var passwordError by mutableStateOf<String?>(null)
     var isLoading by mutableStateOf(false)
         private set
     var errorMessage by mutableStateOf<String?>(null)
@@ -113,6 +119,16 @@ class DoctorPortalViewModel(
     var recommendationsError by mutableStateOf<String?>(null)
         private set
 
+    var selectedPatientNutritionalAnalysis by mutableStateOf<NutritionalAnalysisResponse?>(null)
+        private set
+    var isNutritionalAnalysisLoading by mutableStateOf(false)
+        private set
+    var nutritionalAnalysisError by mutableStateOf<String?>(null)
+        private set
+
+    var editingSourceAnalysisId by mutableStateOf<String?>(null)
+        private set
+
     // Recommendation Editor State (strictly independent of AI predictions)
     var editingRecommendationId by mutableStateOf<String?>(null)
         private set
@@ -138,9 +154,14 @@ class DoctorPortalViewModel(
     fun hasDoctorSession(): Boolean = doctorRepository?.hasDoctorSession() == true
 
     fun login(onSuccess: () -> Unit) {
-        val trimmedEmail = emailInput.trim()
-        if (trimmedEmail.isBlank() || passwordInput.isBlank()) {
-            errorMessage = "Please enter both doctor email and password."
+        if (isLoading) return
+        val emailRes = EmailValidator.validate(emailInput)
+        val pwdErr = PasswordValidator.validateLoginPassword(passwordInput)
+        emailError = emailRes.errorMessage
+        passwordError = pwdErr
+
+        if (!emailRes.isValid || pwdErr != null) {
+            errorMessage = emailRes.errorMessage ?: pwdErr
             return
         }
         val repo = doctorRepository
@@ -149,11 +170,13 @@ class DoctorPortalViewModel(
             return
         }
 
+        val normalizedEmail = emailRes.normalizedEmail
+        emailInput = normalizedEmail
         isLoading = true
         errorMessage = null
 
         viewModelScope.launch {
-            val result = repo.loginDoctor(trimmedEmail, passwordInput)
+            val result = repo.loginDoctor(normalizedEmail, passwordInput)
             isLoading = false
             if (result.isSuccess) {
                 doctorProfile = result.getOrNull()?.doctor
@@ -237,6 +260,7 @@ class DoctorPortalViewModel(
         loadPatientCompliance(patientId)
         loadPatientHealthSnapshots(patientId)
         loadPatientAiPredictions(patientId)
+        loadPatientNutritionalAnalysis(patientId)
         loadPatientRecommendations(patientId)
     }
 
@@ -335,10 +359,68 @@ class DoctorPortalViewModel(
         }
     }
 
+    fun loadPatientNutritionalAnalysis(patientId: String) {
+        val repo = doctorRepository ?: return
+        isNutritionalAnalysisLoading = true
+        nutritionalAnalysisError = null
+        viewModelScope.launch {
+            val result = repo.getPatientNutritionalAnalysis(patientId)
+            isNutritionalAnalysisLoading = false
+            if (result.isSuccess) {
+                selectedPatientNutritionalAnalysis = result.getOrNull()
+            } else {
+                val ex = result.exceptionOrNull()
+                if (ex is ApiException && ex.statusCode == 404) {
+                    selectedPatientNutritionalAnalysis = null
+                } else {
+                    nutritionalAnalysisError = ex?.message ?: "Failed to load nutritional analysis."
+                }
+            }
+        }
+    }
+
+    fun refreshPatientNutritionalAnalysis(patientId: String) {
+        val repo = doctorRepository ?: return
+        isNutritionalAnalysisLoading = true
+        nutritionalAnalysisError = null
+        viewModelScope.launch {
+            val result = repo.runPatientNutritionalAnalysis(patientId)
+            isNutritionalAnalysisLoading = false
+            if (result.isSuccess) {
+                selectedPatientNutritionalAnalysis = result.getOrNull()
+            } else {
+                nutritionalAnalysisError = result.exceptionOrNull()?.message ?: "Failed to run nutritional analysis."
+            }
+        }
+    }
+
+    fun startRecommendationFromSuggestion(
+        item: NutritionalSuggestionItemResponse,
+        analysisId: String
+    ) {
+        startNewRecommendation()
+        editingSourceAnalysisId = analysisId
+        val mappedMealType = when (item.mealCategory) {
+            "Morning Snack" -> "Mid-Morning"
+            in DOCTOR_MEAL_TYPES -> item.mealCategory
+            else -> "Lunch"
+        }
+        addMealToDraft(
+            DoctorEditableMeal(
+                mealType = mappedMealType,
+                foodName = item.foodName,
+                quantityText = "1",
+                unit = item.servingSize,
+                additionalNotes = "Reference: ${item.dataSource} (${item.calories.toInt()} kcal, ${item.proteinG}g protein)"
+            )
+        )
+    }
+
     fun startNewRecommendation() {
         editingRecommendationId = null
         editingRecommendationStatus = "DRAFT"
         editingSubmittedAt = null
+        editingSourceAnalysisId = null
         recTitle = ""
         recDietaryObjective = ""
         recSummary = ""
@@ -544,6 +626,7 @@ class DoctorPortalViewModel(
                     startDate = recStartDate.trim().ifEmpty { null },
                     endDate = recEndDate.trim().ifEmpty { null },
                     doctorComments = recDoctorComments.trim().ifEmpty { null },
+                    sourceAnalysisId = editingSourceAnalysisId,
                     meals = mealRequests
                 )
             )
@@ -614,6 +697,8 @@ class DoctorPortalViewModel(
         aiPredictionsError = null
         selectedPatientRecommendations = emptyList()
         recommendationsError = null
+        selectedPatientNutritionalAnalysis = null
+        nutritionalAnalysisError = null
         startNewRecommendation()
     }
 

@@ -9,6 +9,7 @@ import com.example.nutricare.data.remote.AdminLoginRequest
 import com.example.nutricare.data.remote.AdminOverviewResponse
 import com.example.nutricare.data.remote.AdminPatientResponse
 import com.example.nutricare.data.remote.AdminProfileResponse
+import com.example.nutricare.data.remote.AdminRejectDoctorRequest
 import com.example.nutricare.data.remote.DoctorApprovalResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 import com.example.nutricare.data.remote.SafeLogger
@@ -74,6 +75,10 @@ class AdminRepository(
 
     suspend fun approveDoctor(doctorId: String): Result<DoctorApprovalResponse> {
         return executeGet { apiService.approveDoctor(doctorId) }
+    }
+
+    suspend fun rejectDoctor(doctorId: String, reason: String): Result<DoctorApprovalResponse> {
+        return executeGet { apiService.rejectDoctor(doctorId, AdminRejectDoctorRequest(reason.trim())) }
     }
 
     suspend fun getRegisteredPatients(): Result<List<AdminPatientResponse>> {

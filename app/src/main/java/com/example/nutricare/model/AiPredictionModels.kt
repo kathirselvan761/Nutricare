@@ -86,6 +86,10 @@ data class FoodPredictionHistoryItem(
     val modelName: String = "food_recommendation",
     @SerializedName("prediction_status")
     val predictionStatus: String = "",
+    @SerializedName("dish_name")
+    val dishName: String? = null,
+    @SerializedName("cuisine_type")
+    val cuisineType: String? = null,
     @SerializedName("predicted_class")
     val predictedClass: Int? = null,
     @SerializedName("predicted_label")

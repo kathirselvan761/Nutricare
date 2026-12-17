@@ -43,6 +43,7 @@ class DoctorSummaryResponse(BaseModel):
     specialization: Optional[str] = None
     license_number: Optional[str] = None
     verification_status: str
+    rejection_reason: Optional[str] = None
     created_at: Optional[datetime] = None
 
 

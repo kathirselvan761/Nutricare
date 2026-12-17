@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field, validator
@@ -73,3 +73,37 @@ class AdminAssignDoctorRequest(BaseModel):
 class AdminAssignDoctorResponse(BaseModel):
     message: str
     patient: AdminPatientDetailResponse
+
+
+class AdminRejectDoctorRequest(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=500)
+
+    @validator("reason")
+    def _clean_reason(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 3:
+            raise ValueError("Rejection reason must be at least 3 characters")
+        return cleaned
+
+
+class AdminRecommendationActivityItem(BaseModel):
+    recommendation_id: UUID
+    patient_id: UUID
+    doctor_id: UUID
+    title: str
+    status: str
+    created_at: Optional[datetime] = None
+    submitted_at: Optional[datetime] = None
+
+
+class AdminRecommendationActivityResponse(BaseModel):
+    total_recommendations: int
+    draft_count: int
+    submitted_count: int
+    total_nutritional_analyses: int
+    recent_items: list[AdminRecommendationActivityItem] = Field(default_factory=list)
+
+
+class AdminEngineStatusResponse(BaseModel):
+    ml_research_server: dict[str, Any]
+    nutritional_engine: dict[str, Any]

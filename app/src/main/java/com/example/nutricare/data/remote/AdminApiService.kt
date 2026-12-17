@@ -57,6 +57,10 @@ data class AdminAssignDoctorRequest(
     @SerializedName("doctor_id") val doctorId: String
 )
 
+data class AdminRejectDoctorRequest(
+    @SerializedName("reason") val reason: String
+)
+
 data class AdminAssignDoctorResponse(
     @SerializedName("message") val message: String,
     @SerializedName("patient") val patient: AdminPatientResponse
@@ -91,6 +95,12 @@ interface AdminApiService {
     @POST("api/admin/doctors/{doctor_id}/approve")
     suspend fun approveDoctor(
         @Path("doctor_id") doctorId: String
+    ): Response<DoctorApprovalResponse>
+
+    @POST("api/admin/doctors/{doctor_id}/reject")
+    suspend fun rejectDoctor(
+        @Path("doctor_id") doctorId: String,
+        @Body request: AdminRejectDoctorRequest
     ): Response<DoctorApprovalResponse>
 
     @GET("api/admin/patients")

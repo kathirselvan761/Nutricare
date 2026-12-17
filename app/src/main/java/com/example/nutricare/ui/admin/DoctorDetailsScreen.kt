@@ -27,6 +27,8 @@ fun DoctorDetailsScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showConfirmDialog by remember { mutableStateOf(false) }
+    var showRejectDialog by remember { mutableStateOf(false) }
+    var rejectReasonInput by remember { mutableStateOf("") }
 
     LaunchedEffect(doctorId) {
         if (!doctorId.isNullOrBlank()) {
@@ -167,6 +169,10 @@ fun DoctorDetailsScreen(
                         DetailRow("Phone Number", doctor.phoneNumber ?: "N/A")
                         Spacer(modifier = Modifier.height(12.dp))
                         DetailRow("Verification Status", doctor.verificationStatus.uppercase())
+                        doctor.rejectionReason?.takeIf { it.isNotBlank() }?.let { reason ->
+                            Spacer(modifier = Modifier.height(12.dp))
+                            DetailRow("Rejection Reason", reason)
+                        }
                     }
                 }
 
@@ -204,6 +210,25 @@ fun DoctorDetailsScreen(
                             }
                         }
                     }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedButton(
+                        onClick = {
+                            rejectReasonInput = ""
+                            showRejectDialog = true
+                        },
+                        enabled = !viewModel.isApproving,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) {
+                        Text(
+                            text = "Reject Doctor",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 } else {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -223,6 +248,51 @@ fun DoctorDetailsScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+
+    if (showRejectDialog && doctor != null) {
+        AlertDialog(
+            onDismissRequest = { showRejectDialog = false },
+            title = { Text("Reject Doctor Registration?", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Enter a reason for rejecting ${doctor.fullName ?: "this doctor"}:",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                    OutlinedTextField(
+                        value = rejectReasonInput,
+                        onValueChange = { rejectReasonInput = it },
+                        placeholder = { Text("e.g., License verification mismatch") },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRejectDialog = false
+                        viewModel.rejectDoctor(doctor.doctorId, rejectReasonInput)
+                    },
+                    enabled = rejectReasonInput.trim().length >= 3,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Confirm Rejection")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRejectDialog = false }) {
+                    Text("Cancel", color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            shape = RoundedCornerShape(16.dp)
+        )
     }
 }
 

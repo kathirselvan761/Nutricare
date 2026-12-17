@@ -1,6 +1,7 @@
 import uuid
 
 from app.models import PatientSession, User
+from app.routers import auth as auth_router
 
 
 class TestEmailPasswordAuthentication:
@@ -10,7 +11,7 @@ class TestEmailPasswordAuthentication:
         payload = {
             "full_name": "Meera Krishnan",
             "email": "Meera.Krishnan@Example.com",
-            "password": "StrongPassword123",
+            "password": "Strong12!",
             "phone_number": "+919876543210",
         }
         res = client.post("/api/auth/register", json=payload)
@@ -30,7 +31,7 @@ class TestEmailPasswordAuthentication:
         # Verify bcrypt hash in DB (never plaintext)
         user = db_session.query(User).filter(User.id == patient_id).first()
         assert user is not None
-        assert user.password_hash != "StrongPassword123"
+        assert user.password_hash != "Strong12!"
         assert user.password_hash.startswith("$2")
 
         # Verify session token hash stored
@@ -46,7 +47,7 @@ class TestEmailPasswordAuthentication:
         payload = {
             "full_name": "Patient One",
             "email": "duplicate@example.com",
-            "password": "StrongPassword123",
+            "password": "Strong12!",
         }
         assert client.post("/api/auth/register", json=payload).status_code == 200
 
@@ -62,7 +63,7 @@ class TestEmailPasswordAuthentication:
             json={
                 "full_name": "Arjun Verma",
                 "email": "arjun@example.com",
-                "password": "Password1234",
+                "password": "Pass1234!",
             },
         )
         assert reg_res.status_code == 200
@@ -97,7 +98,7 @@ class TestEmailPasswordAuthentication:
         # 4. Log back in -> must return the SAME patient_id and a new working token
         login_res = client.post(
             "/api/auth/login",
-            json={"email": "ARJUN@example.com", "password": "Password1234"},
+            json={"email": "ARJUN@example.com", "password": "Pass1234!"},
         )
         assert login_res.status_code == 200
         login_body = login_res.json()
@@ -131,7 +132,7 @@ class TestEmailPasswordAuthentication:
             json={
                 "full_name": "Kavya Nair",
                 "email": "kavya@example.com",
-                "password": "CorrectPassword123",
+                "password": "Correct12!",
             },
         )
         res = client.post(
@@ -165,10 +166,56 @@ class TestEmailPasswordAuthentication:
             json={
                 "full_name": "Linked Patient",
                 "email": "linked@example.com",
-                "password": "LinkedPassword123",
+                "password": "Linked12!",
             },
             headers=anon_headers,
         )
         assert link_res.status_code == 200
         assert link_res.json()["patient_id"] == anon_id
         assert link_res.json()["profile"]["diet_survey_completed"] is True
+
+    def test_registration_validation_rejects_invalid_and_creates_no_user(self, client, db_session):
+        invalid_cases = [
+            {"full_name": "Valid User", "email": "valid@gmail.com", "password": "abc"},
+            {"full_name": "Valid User", "email": "valid@gmail.com", "password": "Abc123!"},
+            {"full_name": "Valid User", "email": "12345@gmail.com", "password": "Abcdef12!"},
+            {"full_name": "Valid User", "email": "invalid-email", "password": "Abcdef12!"},
+            {"full_name": "Valid User", "email": "valid@gmail.com", "password": "NoSpecial12"},
+        ]
+        for payload in invalid_cases:
+            res = client.post("/api/auth/register", json=payload)
+            assert res.status_code == 422
+
+        assert db_session.query(User).filter(User.email.isnot(None)).count() == 0
+
+        # Valid uppercase email normalizes to lowercase and persists
+        ok = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Mahi User",
+                "email": "MAHI@GMAIL.COM",
+                "password": "Abcdef12!",
+            },
+        )
+        assert ok.status_code == 200
+        assert ok.json()["profile"]["email"] == "mahi@gmail.com"
+        assert db_session.query(User).filter(User.email == "mahi@gmail.com").count() == 1
+
+    def test_registration_rolls_back_user_if_session_creation_fails(
+        self, client, db_session, monkeypatch
+    ):
+        def _boom(user, db):
+            raise RuntimeError("Simulated session error")
+
+        monkeypatch.setattr(auth_router, "_issue_session_for_user", _boom)
+
+        res = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Rollback Test",
+                "email": "rollback@gmail.com",
+                "password": "Abcdef12!",
+            },
+        )
+        assert res.status_code == 500
+        assert db_session.query(User).filter(User.email == "rollback@gmail.com").count() == 0

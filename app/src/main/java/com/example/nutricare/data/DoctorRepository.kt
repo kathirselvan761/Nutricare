@@ -12,6 +12,7 @@ import com.example.nutricare.data.remote.DoctorRecommendationUpdateRequest
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorRegisterResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.data.remote.NutritionalAnalysisResponse
 import com.example.nutricare.data.remote.PatientFoodLogResponse
 import com.example.nutricare.data.remote.PatientPreferenceResponse
 import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
@@ -158,6 +159,22 @@ class DoctorRepository(
     ): Result<DoctorRecommendationResponse> {
         return executeCall("Submit recommendation") {
             apiService.submitPatientRecommendation(patientId, recommendationId)
+        }
+    }
+
+    suspend fun runPatientNutritionalAnalysis(
+        patientId: String
+    ): Result<NutritionalAnalysisResponse> {
+        return executeCall("Run nutritional analysis") {
+            apiService.runPatientNutritionalAnalysis(patientId)
+        }
+    }
+
+    suspend fun getPatientNutritionalAnalysis(
+        patientId: String
+    ): Result<NutritionalAnalysisResponse> {
+        return executeCall("Nutritional analysis") {
+            apiService.getPatientNutritionalAnalysis(patientId)
         }
     }
 

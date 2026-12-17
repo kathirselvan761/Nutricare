@@ -348,6 +348,10 @@ fun AppNavigation() {
                     doctorPortalViewModel.openRecommendation(rec)
                     currentScreen = "DOCTOR_RECOMMENDATION_EDITOR"
                 },
+                onAddSuggestionToPlan = { item, analysisId ->
+                    doctorPortalViewModel.startRecommendationFromSuggestion(item, analysisId)
+                    currentScreen = "DOCTOR_RECOMMENDATION_EDITOR"
+                },
                 onNavigateBack = { currentScreen = "DOCTOR_PATIENTS" }
             )
         }

@@ -9,6 +9,8 @@ import com.example.nutricare.data.AdminRepository
 import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.remote.AdminOverviewResponse
 import com.example.nutricare.data.remote.AdminProfileResponse
+import com.example.nutricare.validation.EmailValidator
+import com.example.nutricare.validation.PasswordValidator
 import kotlinx.coroutines.launch
 
 class AdminAuthViewModel(
@@ -23,6 +25,8 @@ class AdminAuthViewModel(
 
     var emailInput by mutableStateOf("")
     var passwordInput by mutableStateOf("")
+    var emailError by mutableStateOf<String?>(null)
+    var passwordError by mutableStateOf<String?>(null)
     var isLoading by mutableStateOf(false)
         private set
     var errorMessage by mutableStateOf<String?>(null)
@@ -35,9 +39,14 @@ class AdminAuthViewModel(
     fun hasAdminSession(): Boolean = adminRepository?.hasAdminSession() == true
 
     fun login(onSuccess: () -> Unit) {
-        val trimmedEmail = emailInput.trim()
-        if (trimmedEmail.isBlank() || passwordInput.isBlank()) {
-            errorMessage = "Please enter both admin email and password."
+        if (isLoading) return
+        val emailRes = EmailValidator.validate(emailInput)
+        val pwdErr = PasswordValidator.validateLoginPassword(passwordInput)
+        emailError = emailRes.errorMessage
+        passwordError = pwdErr
+
+        if (!emailRes.isValid || pwdErr != null) {
+            errorMessage = emailRes.errorMessage ?: pwdErr
             return
         }
         val repo = adminRepository
@@ -46,11 +55,13 @@ class AdminAuthViewModel(
             return
         }
 
+        val normalizedEmail = emailRes.normalizedEmail
+        emailInput = normalizedEmail
         isLoading = true
         errorMessage = null
 
         viewModelScope.launch {
-            val loginResult = repo.login(trimmedEmail, passwordInput)
+            val loginResult = repo.login(normalizedEmail, passwordInput)
             if (loginResult.isFailure) {
                 isLoading = false
                 errorMessage = loginResult.exceptionOrNull()?.message ?: "Admin login failed."

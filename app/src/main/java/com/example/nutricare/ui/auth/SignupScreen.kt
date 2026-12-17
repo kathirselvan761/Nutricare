@@ -94,8 +94,16 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = viewModel.signupFullName,
-            onValueChange = { viewModel.signupFullName = it },
+            onValueChange = {
+                viewModel.signupFullName = it
+                viewModel.signupNameError = null
+                viewModel.signupError = null
+            },
             placeholder = { Text("Enter your full name") },
+            isError = viewModel.signupNameError != null,
+            supportingText = viewModel.signupNameError?.let { err ->
+                { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = nutriCareOutlinedTextFieldColors(),
@@ -113,8 +121,16 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = viewModel.signupEmail,
-            onValueChange = { viewModel.signupEmail = it },
+            onValueChange = {
+                viewModel.signupEmail = it
+                viewModel.signupEmailError = null
+                viewModel.signupError = null
+            },
             placeholder = { Text("Enter email address") },
+            isError = viewModel.signupEmailError != null,
+            supportingText = viewModel.signupEmailError?.let { err ->
+                { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -125,7 +141,7 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Password (min 8 chars)",
+            text = "Password (8–12 chars, A-Z, a-z, 0-9, symbol)",
             fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground
@@ -133,8 +149,22 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = viewModel.signupPassword,
-            onValueChange = { viewModel.signupPassword = it },
+            onValueChange = {
+                viewModel.signupPassword = it
+                viewModel.signupPasswordErrors = emptyList()
+                viewModel.signupError = null
+            },
             placeholder = { Text("Enter password") },
+            isError = viewModel.signupPasswordErrors.isNotEmpty(),
+            supportingText = viewModel.signupPasswordErrors.takeIf { it.isNotEmpty() }?.let { errs ->
+                {
+                    Column {
+                        errs.forEach { err ->
+                            Text("• $err", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                        }
+                    }
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -162,8 +192,16 @@ fun SignupScreen(
         Spacer(modifier = Modifier.height(6.dp))
         OutlinedTextField(
             value = viewModel.signupConfirmPassword,
-            onValueChange = { viewModel.signupConfirmPassword = it },
+            onValueChange = {
+                viewModel.signupConfirmPassword = it
+                viewModel.signupConfirmPasswordError = null
+                viewModel.signupError = null
+            },
             placeholder = { Text("Confirm your password") },
+            isError = viewModel.signupConfirmPasswordError != null,
+            supportingText = viewModel.signupConfirmPasswordError?.let { err ->
+                { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             visualTransformation = if (confirmVisible) VisualTransformation.None else PasswordVisualTransformation(),

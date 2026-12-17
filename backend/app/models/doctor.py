@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, DateTime, ForeignKey, text
+from sqlalchemy import Column, String, DateTime, ForeignKey, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from app.database import Base
 
@@ -27,6 +27,7 @@ class Doctor(Base):
         String(20),
         server_default=text("'pending'")
     )
+    rejection_reason = Column(Text, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),

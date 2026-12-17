@@ -99,8 +99,16 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = viewModel.loginEmail,
-            onValueChange = { viewModel.loginEmail = it },
+            onValueChange = {
+                viewModel.loginEmail = it
+                viewModel.loginEmailError = null
+                viewModel.loginError = null
+            },
             placeholder = { Text("Enter email address") },
+            isError = viewModel.loginEmailError != null,
+            supportingText = viewModel.loginEmailError?.let { err ->
+                { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -119,8 +127,16 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = viewModel.loginPassword,
-            onValueChange = { viewModel.loginPassword = it },
+            onValueChange = {
+                viewModel.loginPassword = it
+                viewModel.loginPasswordError = null
+                viewModel.loginError = null
+            },
             placeholder = { Text("Enter your password") },
+            isError = viewModel.loginPasswordError != null,
+            supportingText = viewModel.loginPasswordError?.let { err ->
+                { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),

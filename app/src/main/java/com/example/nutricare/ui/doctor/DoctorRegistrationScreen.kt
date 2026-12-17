@@ -130,8 +130,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Full Name *")
                     OutlinedTextField(
                         value = viewModel.fullName,
-                        onValueChange = { viewModel.fullName = it },
+                        onValueChange = {
+                            viewModel.fullName = it
+                            viewModel.nameError = null
+                        },
                         placeholder = { Text("e.g. Dr. Asha Menon") },
+                        isError = viewModel.nameError != null,
+                        supportingText = viewModel.nameError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
@@ -142,8 +149,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Email Address *")
                     OutlinedTextField(
                         value = viewModel.email,
-                        onValueChange = { viewModel.email = it },
+                        onValueChange = {
+                            viewModel.email = it
+                            viewModel.emailError = null
+                        },
                         placeholder = { Text("e.g. doctor@clinic.com") },
+                        isError = viewModel.emailError != null,
+                        supportingText = viewModel.emailError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -152,11 +166,18 @@ fun DoctorRegistrationScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    FormLabel(text = "Phone Number (Optional)")
+                    FormLabel(text = "Mobile Number (Optional, 10 digits)")
                     OutlinedTextField(
                         value = viewModel.phoneNumber,
-                        onValueChange = { viewModel.phoneNumber = it },
-                        placeholder = { Text("e.g. +919876543210") },
+                        onValueChange = {
+                            viewModel.phoneNumber = it
+                            viewModel.phoneError = null
+                        },
+                        placeholder = { Text("e.g. 9876543210") },
+                        isError = viewModel.phoneError != null,
+                        supportingText = viewModel.phoneError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -173,8 +194,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Qualification *")
                     OutlinedTextField(
                         value = viewModel.qualification,
-                        onValueChange = { viewModel.qualification = it },
+                        onValueChange = {
+                            viewModel.qualification = it
+                            viewModel.qualificationError = null
+                        },
                         placeholder = { Text("e.g. MBBS, MD (Clinical Nutrition)") },
+                        isError = viewModel.qualificationError != null,
+                        supportingText = viewModel.qualificationError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
@@ -185,8 +213,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Specialization *")
                     OutlinedTextField(
                         value = viewModel.specialization,
-                        onValueChange = { viewModel.specialization = it },
+                        onValueChange = {
+                            viewModel.specialization = it
+                            viewModel.specializationError = null
+                        },
                         placeholder = { Text("e.g. Clinical Dietetics") },
+                        isError = viewModel.specializationError != null,
+                        supportingText = viewModel.specializationError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
@@ -197,8 +232,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Medical License Number *")
                     OutlinedTextField(
                         value = viewModel.licenseNumber,
-                        onValueChange = { viewModel.licenseNumber = it },
+                        onValueChange = {
+                            viewModel.licenseNumber = it
+                            viewModel.licenseError = null
+                        },
                         placeholder = { Text("e.g. MED-2026-001") },
+                        isError = viewModel.licenseError != null,
+                        supportingText = viewModel.licenseError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
@@ -211,11 +253,24 @@ fun DoctorRegistrationScreen(
             FormSectionHeader(title = "3. Account Password")
             FormCard {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    FormLabel(text = "Password (min 8 characters) *")
+                    FormLabel(text = "Password (8–12 chars, A-Z, a-z, 0-9, symbol) *")
                     OutlinedTextField(
                         value = viewModel.password,
-                        onValueChange = { viewModel.password = it },
+                        onValueChange = {
+                            viewModel.password = it
+                            viewModel.passwordErrors = emptyList()
+                        },
                         placeholder = { Text("Enter password") },
+                        isError = viewModel.passwordErrors.isNotEmpty(),
+                        supportingText = viewModel.passwordErrors.takeIf { it.isNotEmpty() }?.let { errs ->
+                            {
+                                Column {
+                                    errs.forEach { err ->
+                                        Text("• $err", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -227,8 +282,15 @@ fun DoctorRegistrationScreen(
                     FormLabel(text = "Confirm Password *")
                     OutlinedTextField(
                         value = viewModel.confirmPassword,
-                        onValueChange = { viewModel.confirmPassword = it },
+                        onValueChange = {
+                            viewModel.confirmPassword = it
+                            viewModel.confirmPasswordError = null
+                        },
                         placeholder = { Text("Re-enter password") },
+                        isError = viewModel.confirmPasswordError != null,
+                        supportingText = viewModel.confirmPasswordError?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),

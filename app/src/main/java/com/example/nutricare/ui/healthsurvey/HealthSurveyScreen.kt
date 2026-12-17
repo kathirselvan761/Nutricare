@@ -152,8 +152,15 @@ fun HealthSurveyScreen(
                     FormLabel(text = "Age (years) *")
                     OutlinedTextField(
                         value = viewModel.ageInput,
-                        onValueChange = { viewModel.ageInput = it },
+                        onValueChange = {
+                            viewModel.ageInput = it
+                            viewModel.clearFieldError("age")
+                        },
                         placeholder = { Text("e.g. 45") },
+                        isError = viewModel.fieldErrors.containsKey("age"),
+                        supportingText = viewModel.fieldErrors["age"]?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -201,8 +208,15 @@ fun HealthSurveyScreen(
                             FormLabel(text = "Height (cm) *")
                             OutlinedTextField(
                                 value = viewModel.heightInput,
-                                onValueChange = { viewModel.heightInput = it },
+                                onValueChange = {
+                                    viewModel.heightInput = it
+                                    viewModel.clearFieldError("height")
+                                },
                                 placeholder = { Text("e.g. 170") },
+                                isError = viewModel.fieldErrors.containsKey("height"),
+                                supportingText = viewModel.fieldErrors["height"]?.let { err ->
+                                    { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                                },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -214,8 +228,15 @@ fun HealthSurveyScreen(
                             FormLabel(text = "Weight (kg) *")
                             OutlinedTextField(
                                 value = viewModel.weightInput,
-                                onValueChange = { viewModel.weightInput = it },
+                                onValueChange = {
+                                    viewModel.weightInput = it
+                                    viewModel.clearFieldError("weight")
+                                },
                                 placeholder = { Text("e.g. 70") },
+                                isError = viewModel.fieldErrors.containsKey("weight"),
+                                supportingText = viewModel.fieldErrors["weight"]?.let { err ->
+                                    { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                                },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
@@ -230,8 +251,15 @@ fun HealthSurveyScreen(
                     FormLabel(text = "Waist Circumference (cm) (Optional)")
                     OutlinedTextField(
                         value = viewModel.waistInput,
-                        onValueChange = { viewModel.waistInput = it },
+                        onValueChange = {
+                            viewModel.waistInput = it
+                            viewModel.clearFieldError("waist")
+                        },
                         placeholder = { Text("e.g. 85") },
+                        isError = viewModel.fieldErrors.containsKey("waist"),
+                        supportingText = viewModel.fieldErrors["waist"]?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),

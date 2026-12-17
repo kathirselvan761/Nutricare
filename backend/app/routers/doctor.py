@@ -26,7 +26,7 @@ from app.models import (
     User,
 )
 from app.services.fcm_service import send_fcm_notification_to_user
-from app.routers.ai_prediction import _parse_food_prediction_result
+from app.routers.ai_prediction import build_food_prediction_history_item
 from app.routers.auth import _issue_session_for_user
 from app.schemas import (
     AssignedPatientDetailResponse,
@@ -64,6 +64,7 @@ def build_doctor_summary(doctor: Doctor, user: User) -> DoctorSummaryResponse:
         specialization=doctor.specialization,
         license_number=doctor.license_number,
         verification_status=doctor.verification_status or "pending",
+        rejection_reason=doctor.rejection_reason,
         created_at=doctor.created_at,
     )
 
@@ -223,7 +224,18 @@ def login_doctor(
         )
 
     doctor = db.query(Doctor).filter(Doctor.user_id == user.id).first()
-    if not doctor or doctor.verification_status != "approved":
+    if not doctor:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor profile not found",
+        )
+    if doctor.verification_status == "rejected":
+        reason_suffix = f": {doctor.rejection_reason}" if doctor.rejection_reason else ""
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Doctor account registration was rejected{reason_suffix}",
+        )
+    if doctor.verification_status != "approved":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Doctor account is pending admin approval",
@@ -391,28 +403,7 @@ def get_assigned_patient_food_research_predictions(
         .all()
     )
 
-    items: list[FoodPredictionHistoryItem] = []
-    for row in rows:
-        raw_result = row.prediction_result if isinstance(row.prediction_result, dict) else {}
-        parsed = _parse_food_prediction_result(raw_result)
-        items.append(
-            FoodPredictionHistoryItem(
-                prediction_id=row.id,
-                model_name=row.model_name,
-                prediction_status=row.prediction_status,
-                predicted_class=parsed.prediction if parsed else None,
-                predicted_label=parsed.predicted_label if parsed else None,
-                prediction_probability=parsed.order_probability if parsed else None,
-                interpretation=(
-                    parsed.interpretation
-                    if parsed
-                    else "Synthetic food ordering prediction. Not nutritional suitability."
-                ),
-                research_only=True,
-                clinical_use_allowed=False,
-                created_at=row.created_at,
-            )
-        )
+    items = [build_food_prediction_history_item(row) for row in rows]
 
     return FoodPredictionHistoryResponse(
         items=items,
@@ -496,6 +487,7 @@ def create_doctor_recommendation(
         end_date=payload.end_date,
         status="DRAFT",
         doctor_comments=payload.doctor_comments,
+        source_analysis_id=payload.source_analysis_id,
         created_at=now,
         updated_at=now,
     )

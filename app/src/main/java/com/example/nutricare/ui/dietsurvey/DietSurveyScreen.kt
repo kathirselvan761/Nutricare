@@ -235,8 +235,15 @@ fun DietSurveyScreen(
                     FormLabel(text = "Meals per day (1 - 10)")
                     OutlinedTextField(
                         value = viewModel.mealsPerDayInput,
-                        onValueChange = { viewModel.mealsPerDayInput = it },
+                        onValueChange = {
+                            viewModel.mealsPerDayInput = it
+                            viewModel.clearFieldError("mealsPerDay")
+                        },
                         placeholder = { Text("e.g. 3") },
+                        isError = viewModel.fieldErrors.containsKey("mealsPerDay"),
+                        supportingText = viewModel.fieldErrors["mealsPerDay"]?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
@@ -248,8 +255,15 @@ fun DietSurveyScreen(
                     FormLabel(text = "Daily Water Intake (ml)")
                     OutlinedTextField(
                         value = viewModel.waterIntakeMlInput,
-                        onValueChange = { viewModel.waterIntakeMlInput = it },
+                        onValueChange = {
+                            viewModel.waterIntakeMlInput = it
+                            viewModel.clearFieldError("waterIntake")
+                        },
                         placeholder = { Text("e.g. 2500") },
+                        isError = viewModel.fieldErrors.containsKey("waterIntake"),
+                        supportingText = viewModel.fieldErrors["waterIntake"]?.let { err ->
+                            { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                        },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),

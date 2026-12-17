@@ -13,6 +13,10 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.data.remote.DoctorRecommendationResponse
+import com.example.nutricare.data.remote.NutritionalSuggestionItemResponse
 import com.example.nutricare.ui.dashboard.DashboardActionCard
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -35,8 +40,10 @@ fun DoctorPatientDetailsScreen(
     onViewDietSurvey: () -> Unit,
     onCreateRecommendation: () -> Unit,
     onOpenRecommendation: (DoctorRecommendationResponse) -> Unit,
+    onAddSuggestionToPlan: (NutritionalSuggestionItemResponse, String) -> Unit = { _, _ -> },
     onNavigateBack: () -> Unit
 ) {
+    var selectedFoodForDetails by remember { mutableStateOf<NutritionalSuggestionItemResponse?>(null) }
     LaunchedEffect(patientId) {
         if (!patientId.isNullOrBlank()) {
             viewModel.loadPatientDetails(patientId)
@@ -307,13 +314,19 @@ fun DoctorPatientDetailsScreen(
                     color = semantic.warningContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION. Food Recommendation outputs reflect synthetic ordering behaviour, not nutritional suitability.",
-                        color = semantic.onWarningContainer,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(12.dp)
-                    )
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION",
+                            color = semantic.onWarningContainer,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "These predictions describe synthetic ordering behaviour only. They do not establish nutritional suitability, medical safety, or dietary appropriateness.",
+                            color = semantic.onWarningContainer,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
                 when {
                     viewModel.isAiPredictionsLoading -> SectionLoadingCard("Loading AI research records...")
@@ -321,13 +334,52 @@ fun DoctorPatientDetailsScreen(
                         message = viewModel.aiPredictionsError ?: "Unable to load AI research results.",
                         onRetry = { if (!patientId.isNullOrBlank()) viewModel.loadPatientAiPredictions(patientId) }
                     )
-                    viewModel.selectedPatientAiPredictions.isEmpty() -> EmptySectionCard("No Food Recommendation research predictions recorded.")
+                    viewModel.selectedPatientAiPredictions.isEmpty() -> FormCard {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "No AI research predictions are currently available for this patient.",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Predictions are unavailable because research inference is currently disabled and the model requires an approved synthetic-data inference workflow.",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (!patientId.isNullOrBlank()) {
+                                OutlinedButton(
+                                    onClick = { viewModel.loadPatientAiPredictions(patientId) }
+                                ) {
+                                    Text("Refresh AI Results")
+                                }
+                            }
+                        }
+                    }
                     else -> viewModel.selectedPatientAiPredictions.forEach { pred ->
                         FormCard {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                pred.dishName?.takeIf { it.isNotBlank() }?.let { dish ->
+                                    Text(
+                                        text = "Candidate Dish: $dish",
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 15.sp
+                                    )
+                                }
+                                pred.cuisineType?.takeIf { it.isNotBlank() }?.let { cuisine ->
+                                    Text(
+                                        text = "Cuisine Type: $cuisine",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 13.sp
+                                    )
+                                }
                                 val classText = when (pred.predictedClass) {
-                                    1 -> "Class 1: Ordered"
-                                    0 -> "Class 0: Not ordered"
+                                    1 -> "Class 1: ORDERED – Predicted synthetic ordering behaviour."
+                                    0 -> "Class 0: NOT ORDERED – Predicted synthetic ordering behaviour."
                                     else -> "Status: ${pred.predictionStatus}"
                                 }
                                 Text(
@@ -336,9 +388,14 @@ fun DoctorPatientDetailsScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                     fontSize = 14.sp
                                 )
+                                Text(
+                                    text = pred.interpretation,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 12.sp
+                                )
                                 pred.predictionProbability?.let { prob ->
                                     Text(
-                                        text = "Uncalibrated Order Score: ${String.format(Locale.US, "%.2f%%", prob * 100.0)}",
+                                        text = "Uncalibrated probability: ${String.format(Locale.US, "%.2f%%", prob * 100.0)}",
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 13.sp
                                     )
@@ -351,11 +408,140 @@ fun DoctorPatientDetailsScreen(
                                     )
                                 }
                                 Text(
-                                    text = "RESEARCH ONLY • NOT CLINICAL ADVICE",
+                                    text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
+                            }
+                        }
+                    }
+                }
+
+                // 8B. Nutritional Recommendation Engine Suggestions (Independent of ML Models)
+                FormSectionHeader(title = "8B. Nutritional Recommendation Engine")
+                val analysis = viewModel.selectedPatientNutritionalAnalysis
+                if (!patientId.isNullOrBlank()) {
+                    FilledTonalButton(
+                        onClick = { viewModel.refreshPatientNutritionalAnalysis(patientId) },
+                        enabled = !viewModel.isNutritionalAnalysisLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            if (analysis == null) "Run Nutritional Analysis" else "Refresh Analysis",
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                when {
+                    viewModel.isNutritionalAnalysisLoading -> SectionLoadingCard("Analyzing patient nutritional profile...")
+                    viewModel.nutritionalAnalysisError != null -> SectionErrorCard(
+                        message = viewModel.nutritionalAnalysisError ?: "Unable to load nutritional analysis.",
+                        onRetry = { if (!patientId.isNullOrBlank()) viewModel.refreshPatientNutritionalAnalysis(patientId) }
+                    )
+                    analysis == null -> EmptySectionCard(
+                        "No nutritional engine analysis generated yet. Tap 'Run Nutritional Analysis' above."
+                    )
+                    else -> {
+                        FormCard {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                PatientInfoRow("Engine Version", analysis.engineVersion)
+                                PatientInfoRow("Data Completeness", analysis.dataCompleteness.uppercase())
+                                PatientInfoRow("Review Status", analysis.overallReviewStatus.replace("_", " ").uppercase())
+                                analysis.bmi?.let { b ->
+                                    PatientInfoRow("Analyzed BMI", String.format(Locale.US, "%.2f", b))
+                                }
+                                if (analysis.missingFields.isNotEmpty()) {
+                                    Text(
+                                        text = "Missing Fields: ${analysis.missingFields.joinToString(", ")}",
+                                        color = semantic.onWarningContainer,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                if (analysis.excludedCategories.isNotEmpty()) {
+                                    Text(
+                                        text = "Filtered Out: ${analysis.excludedCategories.joinToString(" • ")}",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                                analysis.createdAt?.let { ts ->
+                                    Text(
+                                        text = "Generated: $ts",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+                        }
+
+                        analysis.mealGroups.forEach { group ->
+                            Text(
+                                text = group.mealCategory,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            if (group.items.isEmpty()) {
+                                EmptySectionCard(group.emptyMessage ?: "No verified ${group.mealCategory} suggestions.")
+                            } else {
+                                group.items.forEach { item ->
+                                    FormCard {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Text(
+                                                text = item.foodName,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 15.sp,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = "${item.servingSize} • ${item.calories.toInt()} kcal • P:${item.proteinG}g C:${item.carbsG}g F:${item.fatG}g Fibre:${item.fibreG}g",
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                text = item.explanation,
+                                                fontSize = 12.sp,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            item.limitations?.let { lim ->
+                                                Text(
+                                                    text = "Limitation: $lim",
+                                                    fontSize = 11.sp,
+                                                    color = semantic.onWarningContainer
+                                                )
+                                            }
+                                            Text(
+                                                text = "Source: ${item.dataSource} • Status: ${item.reviewStatus.replace("_", " ")}",
+                                                fontSize = 11.sp,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                OutlinedButton(
+                                                    onClick = { selectedFoodForDetails = item },
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Text("View Food Details", fontSize = 12.sp)
+                                                }
+                                                Button(
+                                                    onClick = { onAddSuggestionToPlan(item, analysis.analysisId) },
+                                                    modifier = Modifier.weight(1f)
+                                                ) {
+                                                    Text("Add to Dietary Plan", fontSize = 12.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -420,6 +606,45 @@ fun DoctorPatientDetailsScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+
+    selectedFoodForDetails?.let { food ->
+        AlertDialog(
+            onDismissRequest = { selectedFoodForDetails = null },
+            title = { Text(food.foodName, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Code: ${food.foodCode} • Cuisine: ${food.cuisine}", fontSize = 12.sp)
+                    Text("Serving: ${food.servingSize}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Calories: ${food.calories.toInt()} kcal | Protein: ${food.proteinG} g | Carbs: ${food.carbsG} g | Fat: ${food.fatG} g | Fibre: ${food.fibreG} g",
+                        fontSize = 12.sp
+                    )
+                    food.sugarMgOrNullDisplay(food.sugarG, food.sodiumMg)?.let {
+                        Text(it, fontSize = 12.sp)
+                    }
+                    Text("Dietary Category: ${food.dietaryCategory}", fontSize = 12.sp)
+                    Text("Ingredients: ${food.ingredients.joinToString(", ")}", fontSize = 12.sp)
+                    Text("Allergens: ${food.allergens.joinToString(", ")}", fontSize = 12.sp)
+                    Text("Source: ${food.dataSource} (${food.sourceReference})", fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedFoodForDetails = null }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+}
+
+private fun NutritionalSuggestionItemResponse.sugarMgOrNullDisplay(
+    sugar: Double?,
+    sodium: Double?
+): String? {
+    val parts = mutableListOf<String>()
+    sugar?.let { parts.add("Sugar: $it g") }
+    sodium?.let { parts.add("Sodium: $it mg") }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" | ")
 }
 
 @Composable
