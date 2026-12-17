@@ -3,7 +3,7 @@ package com.example.nutricare.ui.dashboard
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +28,7 @@ fun ChatbotFloatingActionButton(
         contentColor = MaterialTheme.colorScheme.onPrimary
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.Chat,
+            imageVector = Icons.Filled.Chat,
             contentDescription = "Open AI Nutrition Assistant"
         )
     }
