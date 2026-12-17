@@ -53,6 +53,10 @@ fun DashboardScreen(
     }
 
     Scaffold(
+        floatingActionButton = {
+            ChatbotFloatingActionButton(onClick = onNavigateToChatbot)
+        },
+        floatingActionButtonPosition = FabPosition.End,
         topBar = {
             TopAppBar(
                 title = { AppLogo() },
@@ -259,16 +263,8 @@ fun DashboardScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // AI Chatbot Access Button Card
-            DashboardActionCard(
-                title = "AI Nutrition Assistant",
-                description = "Ask questions about food options, diet plans, and health tips.",
-                icon = Icons.Default.Send,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                onClick = onNavigateToChatbot
-            )
-
+            // The AI Nutrition Assistant is accessed from the persistent
+            // circular floating button at the bottom right of this dashboard.
             Spacer(modifier = Modifier.height(24.dp))
 
             // Disclaimer Notice
