@@ -1,1 +1,1 @@
-from app.routers import auth, diet_survey, health_survey, patient
+from app.routers import admin, ai, ai_prediction, auth, diet_survey, doctor, health_survey, patient

@@ -11,9 +11,10 @@ val localProperties = Properties().apply {
         file.inputStream().use { load(it) }
     }
 }
-val configuredBaseUrl = (project.findProperty("NUTRICARE_BASE_URL") as? String)?.trim()
-    ?: localProperties.getProperty("nutricare.baseUrl")?.trim()
-    ?: "http://10.0.2.2:8000/"
+val configuredBaseUrl =
+    (project.findProperty("NUTRICARE_BASE_URL") as? String)?.trim()
+        ?: localProperties.getProperty("nutricare.baseUrl")?.trim()
+        ?: error("NutriCare base URL is missing. Configure nutricare.baseUrl in local.properties")
 
 android {
     namespace = "com.example.nutricare"
@@ -65,6 +66,8 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)

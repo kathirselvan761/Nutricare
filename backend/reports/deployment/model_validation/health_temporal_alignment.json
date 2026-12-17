@@ -1,0 +1,330 @@
+{
+    "full_dataset": {
+        "dataset": "full_feature_dataset",
+        "rows": 15052,
+        "unique_users": 4712,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 15052,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "training": {
+        "dataset": "training",
+        "rows": 10543,
+        "unique_users": 3300,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 10543,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "validation": {
+        "dataset": "validation",
+        "rows": 2262,
+        "unique_users": 707,
+        "unmatched_source_rows": 0,
+        "column_comparisons": {
+            "current_bmi": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_change": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "condition_severity_change": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "nutritional_gap_score": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rate": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_improvement": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_bmi": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "previous_quarter_compliance": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_bmi_difference": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarterly_compliance_difference": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "bmi_rolling_2quarters": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "compliance_rolling_2quarters": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "health_trend": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "year": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "quarter_start": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_index": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "target_quarter_start": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            },
+            "next_quarter_health_trend": {
+                "rows_compared": 2262,
+                "mismatches": 0,
+                "status": "PASS"
+            }
+        }
+    },
+    "split_isolation": {
+        "training_users": 3300,
+        "validation_users": 707,
+        "test_users": 705,
+        "user_overlaps": {
+            "train_validation": 0,
+            "train_test": 0,
+            "validation_test": 0
+        },
+        "test_target_labels_read": false,
+        "test_predictions_performed": false,
+        "test_performance_evaluated": false
+    },
+    "split_coverage": {
+        "combined_split_rows": 15052,
+        "full_feature_rows": 15052,
+        "missing_keys": 0,
+        "unexpected_keys": 0
+    }
+}

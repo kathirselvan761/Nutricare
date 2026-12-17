@@ -1,0 +1,111 @@
+{
+    "project": "NutriCare AI",
+    "step": 52,
+    "generated_at": "2026-12-15T16:49:43.789890+00:00",
+    "base_url": "https://nutricare-new-ml-model.onrender.com",
+    "status": "DISABLED_STATE_VERIFIED_AUTHORIZED_TESTS_PENDING",
+    "research_predictions_enabled": false,
+    "total_checks": 17,
+    "checks_passed": 17,
+    "checks_failed": 0,
+    "successful_prediction_endpoints": 0,
+    "expected_prediction_endpoints": 4,
+    "all_prediction_responses_verified": false,
+    "real_patient_data_used": false,
+    "model_retraining": false,
+    "clinical_use_allowed": false,
+    "execution_error_type": null,
+    "known_source_limitations": [
+        "Numeric null values rejected",
+        "Compliance output clipping not implemented",
+        "Feature-specific numeric ranges not enforced",
+        "Synthetic flag does not prove provenance"
+    ],
+    "test_results": [
+        {
+            "test": "Root HTTP status",
+            "status": "PASS",
+            "details": 200
+        },
+        {
+            "test": "Health HTTP status",
+            "status": "PASS",
+            "details": 200
+        },
+        {
+            "test": "Safety HTTP status",
+            "status": "PASS",
+            "details": 200
+        },
+        {
+            "test": "Models HTTP status",
+            "status": "PASS",
+            "details": 200
+        },
+        {
+            "test": "API running",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Research-only mode",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "All three models loaded",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health status",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Clinical use disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Patient predictions disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Patient consumption disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Research authentication required",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Research configuration consistent",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "food_research_disabled",
+            "status": "PASS",
+            "details": 403
+        },
+        {
+            "test": "compliance_research_disabled",
+            "status": "PASS",
+            "details": 403
+        },
+        {
+            "test": "health_research_disabled",
+            "status": "PASS",
+            "details": 403
+        },
+        {
+            "test": "all_research_disabled",
+            "status": "PASS",
+            "details": 403
+        }
+    ]
+}

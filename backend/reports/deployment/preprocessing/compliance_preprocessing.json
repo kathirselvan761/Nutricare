@@ -1,0 +1,454 @@
+{
+    "project": "NutriCare AI",
+    "step": 47,
+    "model_name": "dietary_compliance",
+    "generated_at": "2026-12-15T05:12:14.187917+00:00",
+    "status": "SUCCESS",
+    "model_file": "models\\optimized\\model2_compliance\\dietary_compliance_model.joblib",
+    "model_type": "Pipeline",
+    "expected_feature_count": 8,
+    "actual_feature_count": 8,
+    "input_features": [
+        "health_compliance_rate",
+        "previous_week_compliance",
+        "weekly_compliance_change",
+        "compliance_rolling_3weeks",
+        "compliance_rolling_4weeks",
+        "compliance_std_4weeks",
+        "month",
+        "week_of_year"
+    ],
+    "embedded_preprocessing_detected": true,
+    "pipeline_step_names": [
+        "preprocessor",
+        "regressor"
+    ],
+    "preprocessing_operations": {
+        "imputers": [
+            {
+                "path": "pipeline.preprocessor.numeric.imputer",
+                "features": [
+                    "health_compliance_rate",
+                    "previous_week_compliance",
+                    "weekly_compliance_change",
+                    "compliance_rolling_3weeks",
+                    "compliance_rolling_4weeks",
+                    "compliance_std_4weeks",
+                    "month",
+                    "week_of_year"
+                ],
+                "strategy": "median",
+                "missing_values": "nan",
+                "fill_value": null,
+                "add_indicator": true,
+                "keep_empty_features": false,
+                "statistics": [
+                    0.783,
+                    0.783,
+                    0.0,
+                    0.775,
+                    0.7765,
+                    0.08843959802663123,
+                    6.0,
+                    22.0
+                ],
+                "statistics_by_feature": {
+                    "health_compliance_rate": 0.783,
+                    "previous_week_compliance": 0.783,
+                    "weekly_compliance_change": 0.0,
+                    "compliance_rolling_3weeks": 0.775,
+                    "compliance_rolling_4weeks": 0.7765,
+                    "compliance_std_4weeks": 0.08843959802663123,
+                    "month": 6.0,
+                    "week_of_year": 22.0
+                }
+            }
+        ],
+        "scalers": [],
+        "encoders": [],
+        "other_transformers": []
+    },
+    "preprocessing_structure": [
+        {
+            "path": "pipeline.preprocessor",
+            "type": "ColumnTransformer",
+            "module": "sklearn.compose._column_transformer",
+            "input_features": [
+                "health_compliance_rate",
+                "previous_week_compliance",
+                "weekly_compliance_change",
+                "compliance_rolling_3weeks",
+                "compliance_rolling_4weeks",
+                "compliance_std_4weeks",
+                "month",
+                "week_of_year"
+            ],
+            "parameters": {
+                "n_jobs": null,
+                "remainder": "drop",
+                "sparse_threshold": 0.3,
+                "transformer_weights": null,
+                "transformers": [
+                    [
+                        "numeric",
+                        "Pipeline(steps=[('imputer',\n                 SimpleImputer(add_indicator=True, strategy='median'))])",
+                        [
+                            "health_compliance_rate",
+                            "previous_week_compliance",
+                            "weekly_compliance_change",
+                            "compliance_rolling_3weeks",
+                            "compliance_rolling_4weeks",
+                            "compliance_std_4weeks",
+                            "month",
+                            "week_of_year"
+                        ]
+                    ]
+                ],
+                "verbose": false,
+                "verbose_feature_names_out": true
+            },
+            "fitted_attributes": {},
+            "n_features_in": 8,
+            "fitted_feature_names": [
+                "health_compliance_rate",
+                "previous_week_compliance",
+                "weekly_compliance_change",
+                "compliance_rolling_3weeks",
+                "compliance_rolling_4weeks",
+                "compliance_std_4weeks",
+                "month",
+                "week_of_year"
+            ],
+            "remainder": "drop",
+            "sparse_output": false,
+            "transformers": [
+                {
+                    "transformer_name": "numeric",
+                    "selected_features": [
+                        "health_compliance_rate",
+                        "previous_week_compliance",
+                        "weekly_compliance_change",
+                        "compliance_rolling_3weeks",
+                        "compliance_rolling_4weeks",
+                        "compliance_std_4weeks",
+                        "month",
+                        "week_of_year"
+                    ],
+                    "details": {
+                        "path": "pipeline.preprocessor.numeric",
+                        "type": "Pipeline",
+                        "module": "sklearn.pipeline",
+                        "input_features": [
+                            "health_compliance_rate",
+                            "previous_week_compliance",
+                            "weekly_compliance_change",
+                            "compliance_rolling_3weeks",
+                            "compliance_rolling_4weeks",
+                            "compliance_std_4weeks",
+                            "month",
+                            "week_of_year"
+                        ],
+                        "parameters": {
+                            "memory": null,
+                            "steps": [
+                                [
+                                    "imputer",
+                                    "SimpleImputer(add_indicator=True, strategy='median')"
+                                ]
+                            ],
+                            "transform_input": [
+                                "X_val"
+                            ],
+                            "verbose": false
+                        },
+                        "fitted_attributes": {},
+                        "n_features_in": 8,
+                        "fitted_feature_names": [
+                            "health_compliance_rate",
+                            "previous_week_compliance",
+                            "weekly_compliance_change",
+                            "compliance_rolling_3weeks",
+                            "compliance_rolling_4weeks",
+                            "compliance_std_4weeks",
+                            "month",
+                            "week_of_year"
+                        ],
+                        "steps": [
+                            {
+                                "step_name": "imputer",
+                                "details": {
+                                    "path": "pipeline.preprocessor.numeric.imputer",
+                                    "type": "SimpleImputer",
+                                    "module": "sklearn.impute._base",
+                                    "input_features": [
+                                        "health_compliance_rate",
+                                        "previous_week_compliance",
+                                        "weekly_compliance_change",
+                                        "compliance_rolling_3weeks",
+                                        "compliance_rolling_4weeks",
+                                        "compliance_std_4weeks",
+                                        "month",
+                                        "week_of_year"
+                                    ],
+                                    "parameters": {
+                                        "add_indicator": true,
+                                        "copy": true,
+                                        "fill_value": null,
+                                        "keep_empty_features": false,
+                                        "missing_values": null,
+                                        "strategy": "median"
+                                    },
+                                    "fitted_attributes": {
+                                        "statistics_": [
+                                            0.783,
+                                            0.783,
+                                            0.0,
+                                            0.775,
+                                            0.7765,
+                                            0.08843959802663123,
+                                            6.0,
+                                            22.0
+                                        ],
+                                        "n_features_in_": 8,
+                                        "feature_names_in_": [
+                                            "health_compliance_rate",
+                                            "previous_week_compliance",
+                                            "weekly_compliance_change",
+                                            "compliance_rolling_3weeks",
+                                            "compliance_rolling_4weeks",
+                                            "compliance_std_4weeks",
+                                            "month",
+                                            "week_of_year"
+                                        ]
+                                    },
+                                    "n_features_in": 8,
+                                    "fitted_feature_names": [
+                                        "health_compliance_rate",
+                                        "previous_week_compliance",
+                                        "weekly_compliance_change",
+                                        "compliance_rolling_3weeks",
+                                        "compliance_rolling_4weeks",
+                                        "compliance_std_4weeks",
+                                        "month",
+                                        "week_of_year"
+                                    ],
+                                    "imputation": {
+                                        "strategy": "median",
+                                        "missing_values": "nan",
+                                        "fill_value": null,
+                                        "add_indicator": true,
+                                        "keep_empty_features": false,
+                                        "statistics": [
+                                            0.783,
+                                            0.783,
+                                            0.0,
+                                            0.775,
+                                            0.7765,
+                                            0.08843959802663123,
+                                            6.0,
+                                            22.0
+                                        ],
+                                        "statistics_by_feature": {
+                                            "health_compliance_rate": 0.783,
+                                            "previous_week_compliance": 0.783,
+                                            "weekly_compliance_change": 0.0,
+                                            "compliance_rolling_3weeks": 0.775,
+                                            "compliance_rolling_4weeks": 0.7765,
+                                            "compliance_std_4weeks": 0.08843959802663123,
+                                            "month": 6.0,
+                                            "week_of_year": 22.0
+                                        }
+                                    },
+                                    "output_features": [
+                                        "health_compliance_rate",
+                                        "previous_week_compliance",
+                                        "weekly_compliance_change",
+                                        "compliance_rolling_3weeks",
+                                        "compliance_rolling_4weeks",
+                                        "compliance_std_4weeks",
+                                        "month",
+                                        "week_of_year",
+                                        "missingindicator_previous_week_compliance",
+                                        "missingindicator_weekly_compliance_change",
+                                        "missingindicator_compliance_rolling_3weeks",
+                                        "missingindicator_compliance_rolling_4weeks",
+                                        "missingindicator_compliance_std_4weeks"
+                                    ]
+                                }
+                            }
+                        ],
+                        "output_features": [
+                            "health_compliance_rate",
+                            "previous_week_compliance",
+                            "weekly_compliance_change",
+                            "compliance_rolling_3weeks",
+                            "compliance_rolling_4weeks",
+                            "compliance_std_4weeks",
+                            "month",
+                            "week_of_year",
+                            "missingindicator_previous_week_compliance",
+                            "missingindicator_weekly_compliance_change",
+                            "missingindicator_compliance_rolling_3weeks",
+                            "missingindicator_compliance_rolling_4weeks",
+                            "missingindicator_compliance_std_4weeks"
+                        ]
+                    }
+                }
+            ],
+            "output_indices": {
+                "numeric": {
+                    "start": 0,
+                    "stop": 13,
+                    "step": null
+                },
+                "remainder": {
+                    "start": 0,
+                    "stop": 0,
+                    "step": null
+                }
+            },
+            "output_features": [
+                "numeric__health_compliance_rate",
+                "numeric__previous_week_compliance",
+                "numeric__weekly_compliance_change",
+                "numeric__compliance_rolling_3weeks",
+                "numeric__compliance_rolling_4weeks",
+                "numeric__compliance_std_4weeks",
+                "numeric__month",
+                "numeric__week_of_year",
+                "numeric__missingindicator_previous_week_compliance",
+                "numeric__missingindicator_weekly_compliance_change",
+                "numeric__missingindicator_compliance_rolling_3weeks",
+                "numeric__missingindicator_compliance_rolling_4weeks",
+                "numeric__missingindicator_compliance_std_4weeks"
+            ]
+        }
+    ],
+    "final_estimator": {
+        "estimator_type": "LGBMRegressor",
+        "estimator_module": "lightgbm.sklearn",
+        "supports_predict": true,
+        "supports_predict_proba": false,
+        "classes": null,
+        "parameters": {
+            "boosting_type": "gbdt",
+            "class_weight": null,
+            "colsample_bytree": 0.7013215684462578,
+            "importance_type": "split",
+            "learning_rate": 0.052423998320424124,
+            "max_depth": -1,
+            "min_child_samples": 57,
+            "min_child_weight": 0.001,
+            "min_split_gain": 0.0,
+            "n_estimators": 200,
+            "n_jobs": 2,
+            "num_leaves": 48,
+            "objective": "regression_l1",
+            "random_state": 42,
+            "reg_alpha": 0.0,
+            "reg_lambda": 0.49187422505823664,
+            "subsample": 1.0,
+            "subsample_for_bin": 200000,
+            "subsample_freq": 0,
+            "verbosity": -1
+        },
+        "class_label_meanings": "NOT_VERIFIED"
+    },
+    "training_metadata": {
+        "project": "NutriCare AI",
+        "model_name": "optimized_lightgbm",
+        "model_task": "Synthetic next-week dietary compliance prediction",
+        "target": "next_week_compliance",
+        "feature_columns": [
+            "health_compliance_rate",
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+            "month",
+            "week_of_year"
+        ],
+        "excluded_empty_features": [],
+        "selection_metric": "mae",
+        "validation_mae": 0.0846798168987324,
+        "dummy_baseline_mae": 0.13516983776297567,
+        "persistence_baseline_mae": 0.1151252720437908,
+        "outperformed_baselines": true,
+        "training_rows": 141780,
+        "validation_rows": 30326,
+        "random_state": 42,
+        "prediction_min": 0.0,
+        "prediction_max": 1.0,
+        "clip_predictions_at_inference": true,
+        "sklearn_version": "1.10.0",
+        "data_source": "NutriRecIndia19M",
+        "is_synthetic": true,
+        "clinical_validation": false,
+        "test_evaluation_completed": false,
+        "deployment_ready": false,
+        "numeric_features": [
+            "health_compliance_rate",
+            "previous_week_compliance",
+            "weekly_compliance_change",
+            "compliance_rolling_3weeks",
+            "compliance_rolling_4weeks",
+            "compliance_std_4weeks",
+            "month",
+            "week_of_year"
+        ],
+        "categorical_features": [],
+        "feature_count": 8,
+        "target_column": "next_week_compliance",
+        "original_validation_mae": 0.08797334687012208,
+        "absolute_improvement": 0.0032935299713896804,
+        "relative_improvement_percent": 3.7437815981379297,
+        "optimization_improved": true,
+        "baseline_passed": true,
+        "best_parameters": {
+            "n_estimators": 200,
+            "num_leaves": 48,
+            "learning_rate": 0.052423998320424124,
+            "min_child_samples": 57,
+            "colsample_bytree": 0.7013215684462578,
+            "reg_lambda": 0.49187422505823664
+        },
+        "optimization_method": "Optuna TPE",
+        "cross_validation": "GroupKFold",
+        "cross_validation_folds": 3,
+        "trials_per_algorithm": 20,
+        "prediction_clipping_required": true,
+        "feature_type_inference_used": true,
+        "test_data_used_for_tuning": false,
+        "fresh_holdout_required": true
+    },
+    "file_integrity": {
+        "sha256_before": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+        "sha256_after": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+        "unchanged": true
+    },
+    "integration_guidance": {
+        "use_saved_pipeline_for_prediction": true,
+        "repeat_embedded_preprocessing": false,
+        "preserve_original_feature_names": true,
+        "preserve_expected_feature_types": true,
+        "external_feature_engineering_verified": false,
+        "numeric_units_verified": false,
+        "acceptable_numeric_ranges_verified": false,
+        "historical_formulas_verified": false,
+        "target_leakage_verified": false,
+        "output_label_meanings_verified": false
+    },
+    "limitations": [
+        "Only saved fitted model artifacts were inspected.",
+        "External training transformations require source-code review.",
+        "Imputer statistics are not acceptable input ranges.",
+        "Encoder categories are not clinical eligibility rules.",
+        "Class identifiers do not establish class meanings.",
+        "Unknown transformers require manual review."
+    ],
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "patient_data_used": false,
+    "clinical_use_allowed": false
+}

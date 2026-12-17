@@ -2,9 +2,14 @@ package com.example.nutricare.data.remote
 
 import android.content.Context
 import com.example.nutricare.BuildConfig
+import com.example.nutricare.data.AdminRepository
+import com.example.nutricare.data.AiPredictionRepository
+import com.example.nutricare.data.AiRepository
 import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
+import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.HealthSurveyRepository
+import com.example.nutricare.data.NotificationRepository
 import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.local.SessionManager
@@ -36,6 +41,21 @@ object RetrofitClient {
 
     @Volatile
     private var authRepositoryInstance: AuthRepository? = null
+
+    @Volatile
+    private var adminRepositoryInstance: AdminRepository? = null
+
+    @Volatile
+    private var doctorRepositoryInstance: DoctorRepository? = null
+
+    @Volatile
+    private var aiRepositoryInstance: AiRepository? = null
+
+    @Volatile
+    private var aiPredictionRepositoryInstance: AiPredictionRepository? = null
+
+    @Volatile
+    private var notificationRepositoryInstance: NotificationRepository? = null
 
     fun createRetrofit(
         sessionManager: SessionManager,
@@ -73,6 +93,7 @@ object RetrofitClient {
 
         val okHttpClient = OkHttpClient.Builder()
             .retryOnConnectionFailure(false)
+            .connectionPool(okhttp3.ConnectionPool(5, 4, TimeUnit.SECONDS))
             .addInterceptor(AuthInterceptor(sessionManager))
             .addInterceptor(diagnosticInterceptor)
             .addInterceptor(loggingInterceptor)
@@ -153,6 +174,61 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(PatientApiService::class.java)
             ).also {
                 authRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAdminRepository(context: Context): AdminRepository {
+        return adminRepositoryInstance ?: synchronized(this) {
+            adminRepositoryInstance ?: AdminRepository(
+                sessionManager = getSessionManager(context),
+                apiService = getRetrofit(context).create(AdminApiService::class.java)
+            ).also {
+                adminRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getDoctorRepository(context: Context): DoctorRepository {
+        return doctorRepositoryInstance ?: synchronized(this) {
+            doctorRepositoryInstance ?: DoctorRepository(
+                sessionManager = getSessionManager(context),
+                apiService = getRetrofit(context).create(DoctorApiService::class.java)
+            ).also {
+                doctorRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAiRepository(context: Context): AiRepository {
+        return aiRepositoryInstance ?: synchronized(this) {
+            aiRepositoryInstance ?: AiRepository(
+                apiService = getRetrofit(context).create(AiApiService::class.java)
+            ).also {
+                aiRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAiPredictionRepository(context: Context): AiPredictionRepository {
+        return aiPredictionRepositoryInstance ?: synchronized(this) {
+            aiPredictionRepositoryInstance ?: AiPredictionRepository(
+                sessionManager = getSessionManager(context),
+                aiRepository = getAiRepository(context),
+                predictionApiService = getRetrofit(context).create(AiPredictionApiService::class.java)
+            ).also {
+                aiPredictionRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getNotificationRepository(context: Context): NotificationRepository {
+        return notificationRepositoryInstance ?: synchronized(this) {
+            notificationRepositoryInstance ?: NotificationRepository(
+                sessionManager = getSessionManager(context),
+                apiService = getRetrofit(context).create(NotificationApiService::class.java)
+            ).also {
+                notificationRepositoryInstance = it
             }
         }
     }

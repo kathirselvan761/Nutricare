@@ -18,9 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
-import com.example.nutricare.LightGreenBg
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormLabel
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -48,13 +46,13 @@ fun DietSurveyScreen(
     }
 
     Scaffold(
-        containerColor = LightGreenBg,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = "Dietary Survey",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -63,7 +61,7 @@ fun DietSurveyScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -76,6 +74,7 @@ fun DietSurveyScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
         ) {
@@ -84,18 +83,18 @@ fun DietSurveyScreen(
             if (viewModel.isLoadingSurvey) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
             Surface(
-                color = BadgeBg,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = "NUTRITION & DIETARY HABITS",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -108,7 +107,7 @@ fun DietSurveyScreen(
                 text = "Your Dietary Profile",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -116,7 +115,7 @@ fun DietSurveyScreen(
             Text(
                 text = "Share your food preferences, allergies, meal patterns, and daily habits for tailored nutrition guidance.",
                 fontSize = 14.sp,
-                color = Color.DarkGray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -147,9 +146,9 @@ fun DietSurveyScreen(
                                     }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BadgeBg,
-                                    selectedLabelColor = DarkGreen,
-                                    selectedLeadingIconColor = DarkGreen
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             )
                         }
@@ -185,9 +184,9 @@ fun DietSurveyScreen(
                                     }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BadgeBg,
-                                    selectedLabelColor = DarkGreen,
-                                    selectedLeadingIconColor = DarkGreen
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             )
                         }
@@ -217,9 +216,9 @@ fun DietSurveyScreen(
                                     }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = BadgeBg,
-                                    selectedLabelColor = DarkGreen,
-                                    selectedLeadingIconColor = DarkGreen
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             )
                         }
@@ -356,10 +355,11 @@ fun DietSurveyScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Disclaimer Notice
+            val semantic = LocalNutriCareSemanticColors.current
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                colors = CardDefaults.cardColors(containerColor = semantic.warningContainer)
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -368,14 +368,14 @@ fun DietSurveyScreen(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = "Notice",
-                        tint = Color(0xFFF57F17),
+                        tint = semantic.onWarningContainer,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Your dietary survey helps NutriCare AI personalize meal guidance. It does not replace clinical dietary advice.",
                         fontSize = 12.sp,
-                        color = Color(0xFF5D4037),
+                        color = semantic.onWarningContainer,
                         lineHeight = 16.sp
                     )
                 }
@@ -406,21 +406,23 @@ fun DietSurveyScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(28.dp),
                 enabled = !viewModel.isSubmitting
             ) {
                 if (viewModel.isSubmitting) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = Color.White
+                            contentDescription = null
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(

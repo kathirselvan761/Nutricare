@@ -1,0 +1,22 @@
+{
+    "captured_at": "2026-12-15T16:49:41.018014+00:00",
+    "endpoint": "/safety",
+    "method": "GET",
+    "http_status": 200,
+    "response": {
+        "project": "NutriCare AI",
+        "mode": "RESEARCH_ONLY",
+        "clinical_deployment": "NOT APPROVED",
+        "clinical_use_allowed": false,
+        "patient_predictions_enabled": false,
+        "patient_consumption_allowed": false,
+        "research_predictions_enabled": false,
+        "research_authentication_required": true,
+        "nutrition_verification": "PENDING",
+        "allergen_verification": "PENDING",
+        "doctor_approval": "PENDING",
+        "clinical_validation": "PENDING",
+        "fresh_independent_holdout": "PENDING",
+        "message": "This system is a research prototype. Do not use predictions to prescribe diets or medical treatment."
+    }
+}

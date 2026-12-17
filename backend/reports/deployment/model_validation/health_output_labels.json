@@ -1,0 +1,1989 @@
+{
+    "project": "NutriCare AI",
+    "step": 49,
+    "generated_at": "2026-12-15T07:11:24.433218+00:00",
+    "model_name": "health_trend",
+    "status": "SUCCESS",
+    "estimator": "XGBClassifier",
+    "model_file": "models\\optimized\\model3_health\\health_trend_model.joblib",
+    "model_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+    "model_file_unchanged": true,
+    "metadata_file": "models\\optimized\\model3_health\\model_metadata.json",
+    "metadata_sha256": "b21be7bf7769655719fad4af4e4cea498a9deca6cc81bc666567c06c7f805aa5",
+    "feature_count": 14,
+    "dataset_information": {
+        "training_file": "data\\splits\\model3_health\\train.csv",
+        "training_file_sha256": "ce9ab5619aecc9866194db7321bea4809431c3bc74f32ed0c9e47f1d587684a8",
+        "training_rows": 10543,
+        "target_dtype": "str",
+        "missing_target_values": 0,
+        "training_file_unchanged": true,
+        "row_count_matches_metadata": true,
+        "exact_fit_provenance_verified": false
+    },
+    "output_definition": {
+        "task_type": "multiclass_classification",
+        "target_column": "next_quarter_health_trend",
+        "model_task": "Synthetic next-quarter health trend classification",
+        "prediction_horizon": "next_quarter",
+        "output_type": "integer_class_identifier",
+        "output_classes": [
+            0,
+            1,
+            2
+        ],
+        "label_mapping": {
+            "declining": 0,
+            "improving": 1,
+            "stable": 2
+        },
+        "reverse_label_mapping": {
+            "0": "declining",
+            "1": "improving",
+            "2": "stable"
+        },
+        "class_mapping_verified": true,
+        "target_distribution": {
+            "0": {
+                "label": "declining",
+                "count": 1734,
+                "percentage": 16.446931613392774
+            },
+            "1": {
+                "label": "improving",
+                "count": 42,
+                "percentage": 0.3983685857915204
+            },
+            "2": {
+                "label": "stable",
+                "count": 8767,
+                "percentage": 83.1546998008157
+            }
+        },
+        "probability_supported": true,
+        "probability_class_order": [
+            0,
+            1,
+            2
+        ],
+        "probability_range": [
+            0.0,
+            1.0
+        ],
+        "probability_calibrated": false,
+        "health_trend_input_present": true,
+        "target_leakage_audit": "PENDING_STEP_50",
+        "clinical_diagnosis_supported": false,
+        "verification_status": "SUCCESS"
+    },
+    "source_code_evidence": [
+        {
+            "file": "src\\11_prepare_health_outcomes.py",
+            "status": "FOUND",
+            "sha256": "080d8a33cd1d12f5d8567057637cec08cfc4721ca48bc90baa9332f077e23b62",
+            "matched_lines": 2,
+            "evidence": [
+                {
+                    "line_number": 184,
+                    "matched_line": "\"target_column\": col,",
+                    "context": [
+                        {
+                            "line": 182,
+                            "code": ""
+                        },
+                        {
+                            "line": 183,
+                            "code": "            target_reports.append({"
+                        },
+                        {
+                            "line": 184,
+                            "code": "                \"target_column\": col,"
+                        },
+                        {
+                            "line": 185,
+                            "code": "                \"value\": str(value),"
+                        },
+                        {
+                            "line": 186,
+                            "code": "                \"count\": int(count)"
+                        },
+                        {
+                            "line": 187,
+                            "code": "            })"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 250,
+                    "matched_line": "\"target_column\",",
+                    "context": [
+                        {
+                            "line": 248,
+                            "code": "    target_reports,"
+                        },
+                        {
+                            "line": 249,
+                            "code": "    columns=["
+                        },
+                        {
+                            "line": 250,
+                            "code": "        \"target_column\","
+                        },
+                        {
+                            "line": 251,
+                            "code": "        \"value\","
+                        },
+                        {
+                            "line": 252,
+                            "code": "        \"count\""
+                        },
+                        {
+                            "line": 253,
+                            "code": "    ]"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\15_health_feature_engineering.py",
+            "status": "FOUND",
+            "sha256": "1d081215277432643bc2f505b152cd50d8864ee903791761550db2ecf252eb6d",
+            "matched_lines": 25,
+            "evidence": [
+                {
+                    "line_number": 24,
+                    "matched_line": "TARGET = \"health_trend\"",
+                    "context": [
+                        {
+                            "line": 22,
+                            "code": ")"
+                        },
+                        {
+                            "line": 23,
+                            "code": ""
+                        },
+                        {
+                            "line": 24,
+                            "code": "TARGET = \"health_trend\""
+                        },
+                        {
+                            "line": 25,
+                            "code": ""
+                        },
+                        {
+                            "line": 26,
+                            "code": "print(\"=\" * 65)"
+                        },
+                        {
+                            "line": 27,
+                            "code": "print(\"NUTRICARE AI - HEALTH FEATURE ENGINEERING\")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 110,
+                    "matched_line": "\"improving\",",
+                    "context": [
+                        {
+                            "line": 108,
+                            "code": ""
+                        },
+                        {
+                            "line": 109,
+                            "code": "valid_trends = ["
+                        },
+                        {
+                            "line": 110,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 111,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 112,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 113,
+                            "code": "]"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 111,
+                    "matched_line": "\"stable\",",
+                    "context": [
+                        {
+                            "line": 109,
+                            "code": "valid_trends = ["
+                        },
+                        {
+                            "line": 110,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 111,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 112,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 113,
+                            "code": "]"
+                        },
+                        {
+                            "line": 114,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 112,
+                    "matched_line": "\"declining\"",
+                    "context": [
+                        {
+                            "line": 110,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 111,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 112,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 113,
+                            "code": "]"
+                        },
+                        {
+                            "line": 114,
+                            "code": ""
+                        },
+                        {
+                            "line": 115,
+                            "code": "unexpected_trends = sorted("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 268,
+                    "matched_line": "df.groupby(key_columns)[comparison_columns]",
+                    "context": [
+                        {
+                            "line": 266,
+                            "code": ""
+                        },
+                        {
+                            "line": 267,
+                            "code": "variation = ("
+                        },
+                        {
+                            "line": 268,
+                            "code": "    df.groupby(key_columns)[comparison_columns]"
+                        },
+                        {
+                            "line": 269,
+                            "code": "    .nunique(dropna=False)"
+                        },
+                        {
+                            "line": 270,
+                            "code": ")"
+                        },
+                        {
+                            "line": 271,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 388,
+                    "matched_line": "df = df.sort_values(",
+                    "context": [
+                        {
+                            "line": 386,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 387,
+                            "code": ""
+                        },
+                        {
+                            "line": 388,
+                            "code": "df = df.sort_values("
+                        },
+                        {
+                            "line": 389,
+                            "code": "    [\"user_id\", \"quarter_index\"]"
+                        },
+                        {
+                            "line": 390,
+                            "code": ").reset_index(drop=True)"
+                        },
+                        {
+                            "line": 391,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 392,
+                    "matched_line": "grouped = df.groupby(",
+                    "context": [
+                        {
+                            "line": 390,
+                            "code": ").reset_index(drop=True)"
+                        },
+                        {
+                            "line": 391,
+                            "code": ""
+                        },
+                        {
+                            "line": 392,
+                            "code": "grouped = df.groupby("
+                        },
+                        {
+                            "line": 393,
+                            "code": "    \"user_id\","
+                        },
+                        {
+                            "line": 394,
+                            "code": "    sort=False"
+                        },
+                        {
+                            "line": 395,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 401,
+                    "matched_line": "df[\"next_quarter_health_trend\"] = (",
+                    "context": [
+                        {
+                            "line": 399,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 400,
+                            "code": ""
+                        },
+                        {
+                            "line": 401,
+                            "code": "df[\"next_quarter_health_trend\"] = ("
+                        },
+                        {
+                            "line": 402,
+                            "code": "    grouped[TARGET].shift(-1)"
+                        },
+                        {
+                            "line": 403,
+                            "code": ")"
+                        },
+                        {
+                            "line": 404,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 402,
+                    "matched_line": "grouped[TARGET].shift(-1)",
+                    "context": [
+                        {
+                            "line": 400,
+                            "code": ""
+                        },
+                        {
+                            "line": 401,
+                            "code": "df[\"next_quarter_health_trend\"] = ("
+                        },
+                        {
+                            "line": 402,
+                            "code": "    grouped[TARGET].shift(-1)"
+                        },
+                        {
+                            "line": 403,
+                            "code": ")"
+                        },
+                        {
+                            "line": 404,
+                            "code": ""
+                        },
+                        {
+                            "line": 405,
+                            "code": "df[\"target_quarter_index\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 406,
+                    "matched_line": "grouped[\"quarter_index\"].shift(-1)",
+                    "context": [
+                        {
+                            "line": 404,
+                            "code": ""
+                        },
+                        {
+                            "line": 405,
+                            "code": "df[\"target_quarter_index\"] = ("
+                        },
+                        {
+                            "line": 406,
+                            "code": "    grouped[\"quarter_index\"].shift(-1)"
+                        },
+                        {
+                            "line": 407,
+                            "code": ")"
+                        },
+                        {
+                            "line": 408,
+                            "code": ""
+                        },
+                        {
+                            "line": 409,
+                            "code": "df[\"target_quarter_start\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 410,
+                    "matched_line": "grouped[\"quarter_start\"].shift(-1)",
+                    "context": [
+                        {
+                            "line": 408,
+                            "code": ""
+                        },
+                        {
+                            "line": 409,
+                            "code": "df[\"target_quarter_start\"] = ("
+                        },
+                        {
+                            "line": 410,
+                            "code": "    grouped[\"quarter_start\"].shift(-1)"
+                        },
+                        {
+                            "line": 411,
+                            "code": ")"
+                        },
+                        {
+                            "line": 412,
+                            "code": ""
+                        },
+                        {
+                            "line": 413,
+                            "code": "df[\"target_quarter_gap\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 423,
+                    "matched_line": "grouped[\"current_bmi\"].shift(1)",
+                    "context": [
+                        {
+                            "line": 421,
+                            "code": ""
+                        },
+                        {
+                            "line": 422,
+                            "code": "df[\"previous_quarter_bmi\"] = ("
+                        },
+                        {
+                            "line": 423,
+                            "code": "    grouped[\"current_bmi\"].shift(1)"
+                        },
+                        {
+                            "line": 424,
+                            "code": ")"
+                        },
+                        {
+                            "line": 425,
+                            "code": ""
+                        },
+                        {
+                            "line": 426,
+                            "code": "df[\"previous_quarter_compliance\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 427,
+                    "matched_line": "grouped[\"compliance_rate\"].shift(1)",
+                    "context": [
+                        {
+                            "line": 425,
+                            "code": ""
+                        },
+                        {
+                            "line": 426,
+                            "code": "df[\"previous_quarter_compliance\"] = ("
+                        },
+                        {
+                            "line": 427,
+                            "code": "    grouped[\"compliance_rate\"].shift(1)"
+                        },
+                        {
+                            "line": 428,
+                            "code": ")"
+                        },
+                        {
+                            "line": 429,
+                            "code": ""
+                        },
+                        {
+                            "line": 430,
+                            "code": "previous_index = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 431,
+                    "matched_line": "grouped[\"quarter_index\"].shift(1)",
+                    "context": [
+                        {
+                            "line": 429,
+                            "code": ""
+                        },
+                        {
+                            "line": 430,
+                            "code": "previous_index = ("
+                        },
+                        {
+                            "line": 431,
+                            "code": "    grouped[\"quarter_index\"].shift(1)"
+                        },
+                        {
+                            "line": 432,
+                            "code": ")"
+                        },
+                        {
+                            "line": 433,
+                            "code": ""
+                        },
+                        {
+                            "line": 434,
+                            "code": "previous_gap = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 471,
+                    "matched_line": "new_segment.groupby(df[\"user_id\"])",
+                    "context": [
+                        {
+                            "line": 469,
+                            "code": ""
+                        },
+                        {
+                            "line": 470,
+                            "code": "df[\"history_segment\"] = ("
+                        },
+                        {
+                            "line": 471,
+                            "code": "    new_segment.groupby(df[\"user_id\"])"
+                        },
+                        {
+                            "line": 472,
+                            "code": "    .cumsum()"
+                        },
+                        {
+                            "line": 473,
+                            "code": ")"
+                        },
+                        {
+                            "line": 474,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 475,
+                    "matched_line": "history_groups = df.groupby(",
+                    "context": [
+                        {
+                            "line": 473,
+                            "code": ")"
+                        },
+                        {
+                            "line": 474,
+                            "code": ""
+                        },
+                        {
+                            "line": 475,
+                            "code": "history_groups = df.groupby("
+                        },
+                        {
+                            "line": 476,
+                            "code": "    [\"user_id\", \"history_segment\"]"
+                        },
+                        {
+                            "line": 477,
+                            "code": ")"
+                        },
+                        {
+                            "line": 478,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 514,
+                    "matched_line": "subset=[\"next_quarter_health_trend\"]",
+                    "context": [
+                        {
+                            "line": 512,
+                            "code": ""
+                        },
+                        {
+                            "line": 513,
+                            "code": "df = df.dropna("
+                        },
+                        {
+                            "line": 514,
+                            "code": "    subset=[\"next_quarter_health_trend\"]"
+                        },
+                        {
+                            "line": 515,
+                            "code": ")"
+                        },
+                        {
+                            "line": 516,
+                            "code": ""
+                        },
+                        {
+                            "line": 517,
+                            "code": "unavailable_future_targets = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 537,
+                    "matched_line": "\"health_trend\",",
+                    "context": [
+                        {
+                            "line": 535,
+                            "code": "    \"compliance_rate\","
+                        },
+                        {
+                            "line": 536,
+                            "code": "    \"compliance_improvement\","
+                        },
+                        {
+                            "line": 537,
+                            "code": "    \"health_trend\","
+                        },
+                        {
+                            "line": 538,
+                            "code": "    \"previous_quarter_bmi\","
+                        },
+                        {
+                            "line": 539,
+                            "code": "    \"previous_quarter_compliance\","
+                        },
+                        {
+                            "line": 540,
+                            "code": "    \"quarterly_bmi_difference\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 559,
+                    "matched_line": "+ [\"next_quarter_health_trend\"]",
+                    "context": [
+                        {
+                            "line": 557,
+                            "code": "    metadata_columns"
+                        },
+                        {
+                            "line": 558,
+                            "code": "    + model_features"
+                        },
+                        {
+                            "line": 559,
+                            "code": "    + [\"next_quarter_health_trend\"]"
+                        },
+                        {
+                            "line": 560,
+                            "code": ")"
+                        },
+                        {
+                            "line": 561,
+                            "code": ""
+                        },
+                        {
+                            "line": 562,
+                            "code": "df = df[final_columns].copy()"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 593,
+                    "matched_line": "\"next_quarter_health_trend\"",
+                    "context": [
+                        {
+                            "line": 591,
+                            "code": ""
+                        },
+                        {
+                            "line": 592,
+                            "code": "if not df["
+                        },
+                        {
+                            "line": 593,
+                            "code": "    \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 594,
+                            "code": "].isin(valid_trends).all():"
+                        },
+                        {
+                            "line": 595,
+                            "code": ""
+                        },
+                        {
+                            "line": 596,
+                            "code": "    raise ValueError("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 643,
+                    "matched_line": "df[\"next_quarter_health_trend\"]",
+                    "context": [
+                        {
+                            "line": 641,
+                            "code": ""
+                        },
+                        {
+                            "line": 642,
+                            "code": "target_distribution = ("
+                        },
+                        {
+                            "line": 643,
+                            "code": "    df[\"next_quarter_health_trend\"]"
+                        },
+                        {
+                            "line": 644,
+                            "code": "    .value_counts()"
+                        },
+                        {
+                            "line": 645,
+                            "code": "    .rename_axis(\"health_trend\")"
+                        },
+                        {
+                            "line": 646,
+                            "code": "    .reset_index(name=\"count\")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 645,
+                    "matched_line": ".rename_axis(\"health_trend\")",
+                    "context": [
+                        {
+                            "line": 643,
+                            "code": "    df[\"next_quarter_health_trend\"]"
+                        },
+                        {
+                            "line": 644,
+                            "code": "    .value_counts()"
+                        },
+                        {
+                            "line": 645,
+                            "code": "    .rename_axis(\"health_trend\")"
+                        },
+                        {
+                            "line": 646,
+                            "code": "    .reset_index(name=\"count\")"
+                        },
+                        {
+                            "line": 647,
+                            "code": ")"
+                        },
+                        {
+                            "line": 648,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 707,
+                    "matched_line": "df[\"next_quarter_health_trend\"].nunique()",
+                    "context": [
+                        {
+                            "line": 705,
+                            "code": ""
+                        },
+                        {
+                            "line": 706,
+                            "code": "    \"target_classes\":"
+                        },
+                        {
+                            "line": 707,
+                            "code": "        df[\"next_quarter_health_trend\"].nunique()"
+                        },
+                        {
+                            "line": 708,
+                            "code": ""
+                        },
+                        {
+                            "line": 709,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 710,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 756,
+                    "matched_line": "\"health_trend\",",
+                    "context": [
+                        {
+                            "line": 754,
+                            "code": "        \"quarter_start\","
+                        },
+                        {
+                            "line": 755,
+                            "code": "        \"current_bmi\","
+                        },
+                        {
+                            "line": 756,
+                            "code": "        \"health_trend\","
+                        },
+                        {
+                            "line": 757,
+                            "code": "        \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 758,
+                            "code": "    ]]"
+                        },
+                        {
+                            "line": 759,
+                            "code": "    .head(10)"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 757,
+                    "matched_line": "\"next_quarter_health_trend\"",
+                    "context": [
+                        {
+                            "line": 755,
+                            "code": "        \"current_bmi\","
+                        },
+                        {
+                            "line": 756,
+                            "code": "        \"health_trend\","
+                        },
+                        {
+                            "line": 757,
+                            "code": "        \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 758,
+                            "code": "    ]]"
+                        },
+                        {
+                            "line": 759,
+                            "code": "    .head(10)"
+                        },
+                        {
+                            "line": 760,
+                            "code": "    .to_string(index=False)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\19_train_health_model.py",
+            "status": "FOUND",
+            "sha256": "d4bfd28020de50f759350f451c7c7ec375b584b1462e06dbbe043119b247c986",
+            "matched_lines": 15,
+            "evidence": [
+                {
+                    "line_number": 56,
+                    "matched_line": "TARGET = \"next_quarter_health_trend\"",
+                    "context": [
+                        {
+                            "line": 54,
+                            "code": "RANDOM_STATE = 42"
+                        },
+                        {
+                            "line": 55,
+                            "code": ""
+                        },
+                        {
+                            "line": 56,
+                            "code": "TARGET = \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 57,
+                            "code": ""
+                        },
+                        {
+                            "line": 58,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 59,
+                            "code": "    \"improving\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 59,
+                    "matched_line": "\"improving\",",
+                    "context": [
+                        {
+                            "line": 57,
+                            "code": ""
+                        },
+                        {
+                            "line": 58,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 59,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 60,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 62,
+                            "code": "]"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 60,
+                    "matched_line": "\"stable\",",
+                    "context": [
+                        {
+                            "line": 58,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 59,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 60,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 62,
+                            "code": "]"
+                        },
+                        {
+                            "line": 63,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 61,
+                    "matched_line": "\"declining\"",
+                    "context": [
+                        {
+                            "line": 59,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 60,
+                            "code": "    \"stable\","
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\""
+                        },
+                        {
+                            "line": 62,
+                            "code": "]"
+                        },
+                        {
+                            "line": 63,
+                            "code": ""
+                        },
+                        {
+                            "line": 64,
+                            "code": "print(\"=\" * 65)"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 136,
+                    "matched_line": "\"health_trend\"",
+                    "context": [
+                        {
+                            "line": 134,
+                            "code": ""
+                        },
+                        {
+                            "line": 135,
+                            "code": "categorical_features = ["
+                        },
+                        {
+                            "line": 136,
+                            "code": "    \"health_trend\""
+                        },
+                        {
+                            "line": 137,
+                            "code": "]"
+                        },
+                        {
+                            "line": 138,
+                            "code": ""
+                        },
+                        {
+                            "line": 139,
+                            "code": "feature_columns = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 276,
+                    "matched_line": "if not frame[\"health_trend\"].isin(CLASSES).all():",
+                    "context": [
+                        {
+                            "line": 274,
+                            "code": "]:"
+                        },
+                        {
+                            "line": 275,
+                            "code": ""
+                        },
+                        {
+                            "line": 276,
+                            "code": "    if not frame[\"health_trend\"].isin(CLASSES).all():"
+                        },
+                        {
+                            "line": 277,
+                            "code": "        raise ValueError("
+                        },
+                        {
+                            "line": 278,
+                            "code": "            f\"{name}: Invalid current health trend\""
+                        },
+                        {
+                            "line": 279,
+                            "code": "        )"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 512,
+                    "matched_line": "X_validation[\"health_trend\"]",
+                    "context": [
+                        {
+                            "line": 510,
+                            "code": ""
+                        },
+                        {
+                            "line": 511,
+                            "code": "persistence_predictions = ("
+                        },
+                        {
+                            "line": 512,
+                            "code": "    X_validation[\"health_trend\"]"
+                        },
+                        {
+                            "line": 513,
+                            "code": "    .to_numpy()"
+                        },
+                        {
+                            "line": 514,
+                            "code": ")"
+                        },
+                        {
+                            "line": 515,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 638,
+                    "matched_line": "\"current_health_trend\":",
+                    "context": [
+                        {
+                            "line": 636,
+                            "code": "            validation_df[\"user_id\"].values,"
+                        },
+                        {
+                            "line": 637,
+                            "code": ""
+                        },
+                        {
+                            "line": 638,
+                            "code": "        \"current_health_trend\":"
+                        },
+                        {
+                            "line": 639,
+                            "code": "            X_validation[\"health_trend\"].values,"
+                        },
+                        {
+                            "line": 640,
+                            "code": ""
+                        },
+                        {
+                            "line": 641,
+                            "code": "        \"actual_next_quarter_trend\":"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 639,
+                    "matched_line": "X_validation[\"health_trend\"].values,",
+                    "context": [
+                        {
+                            "line": 637,
+                            "code": ""
+                        },
+                        {
+                            "line": 638,
+                            "code": "        \"current_health_trend\":"
+                        },
+                        {
+                            "line": 639,
+                            "code": "            X_validation[\"health_trend\"].values,"
+                        },
+                        {
+                            "line": 640,
+                            "code": ""
+                        },
+                        {
+                            "line": 641,
+                            "code": "        \"actual_next_quarter_trend\":"
+                        },
+                        {
+                            "line": 642,
+                            "code": "            y_validation.values,"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 674,
+                    "matched_line": ").sort_values(",
+                    "context": [
+                        {
+                            "line": 672,
+                            "code": "results_df = pd.DataFrame("
+                        },
+                        {
+                            "line": 673,
+                            "code": "    results"
+                        },
+                        {
+                            "line": 674,
+                            "code": ").sort_values("
+                        },
+                        {
+                            "line": 675,
+                            "code": ""
+                        },
+                        {
+                            "line": 676,
+                            "code": "    \"macro_f1\","
+                        },
+                        {
+                            "line": 677,
+                            "code": "    ascending=False"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 748,
+                    "matched_line": "MODEL_DIR / \"health_trend_model.joblib\"",
+                    "context": [
+                        {
+                            "line": 746,
+                            "code": ""
+                        },
+                        {
+                            "line": 747,
+                            "code": "model_path = ("
+                        },
+                        {
+                            "line": 748,
+                            "code": "    MODEL_DIR / \"health_trend_model.joblib\""
+                        },
+                        {
+                            "line": 749,
+                            "code": ")"
+                        },
+                        {
+                            "line": 750,
+                            "code": ""
+                        },
+                        {
+                            "line": 751,
+                            "code": "joblib.dump("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 810,
+                    "matched_line": "\"probability_calibrated\": False,",
+                    "context": [
+                        {
+                            "line": 808,
+                            "code": "    \"clinical_validation\": False,"
+                        },
+                        {
+                            "line": 809,
+                            "code": ""
+                        },
+                        {
+                            "line": 810,
+                            "code": "    \"probability_calibrated\": False,"
+                        },
+                        {
+                            "line": 811,
+                            "code": ""
+                        },
+                        {
+                            "line": 812,
+                            "code": "    \"test_evaluation_completed\": False,"
+                        },
+                        {
+                            "line": 813,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 861,
+                    "matched_line": "loaded_model.predict_proba(sample)",
+                    "context": [
+                        {
+                            "line": 859,
+                            "code": ""
+                        },
+                        {
+                            "line": 860,
+                            "code": "sample_scores = ("
+                        },
+                        {
+                            "line": 861,
+                            "code": "    loaded_model.predict_proba(sample)"
+                        },
+                        {
+                            "line": 862,
+                            "code": ")"
+                        },
+                        {
+                            "line": 863,
+                            "code": ""
+                        },
+                        {
+                            "line": 864,
+                            "code": "sample_output = pd.DataFrame({"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 874,
+                    "matched_line": "\"current_health_trend\":",
+                    "context": [
+                        {
+                            "line": 872,
+                            "code": "        .head(10).values,"
+                        },
+                        {
+                            "line": 873,
+                            "code": ""
+                        },
+                        {
+                            "line": 874,
+                            "code": "    \"current_health_trend\":"
+                        },
+                        {
+                            "line": 875,
+                            "code": "        X_validation[\"health_trend\"]"
+                        },
+                        {
+                            "line": 876,
+                            "code": "        .head(10).values,"
+                        },
+                        {
+                            "line": 877,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 875,
+                    "matched_line": "X_validation[\"health_trend\"]",
+                    "context": [
+                        {
+                            "line": 873,
+                            "code": ""
+                        },
+                        {
+                            "line": 874,
+                            "code": "    \"current_health_trend\":"
+                        },
+                        {
+                            "line": 875,
+                            "code": "        X_validation[\"health_trend\"]"
+                        },
+                        {
+                            "line": 876,
+                            "code": "        .head(10).values,"
+                        },
+                        {
+                            "line": 877,
+                            "code": ""
+                        },
+                        {
+                            "line": 878,
+                            "code": "    \"actual_next_quarter_trend\":"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\24_optimize_health_model.py",
+            "status": "FOUND",
+            "sha256": "905a18cf41beb50cbd3023fe0157c4cbc656d0987e32b656a92aaee92bb076c3",
+            "matched_lines": 20,
+            "evidence": [
+                {
+                    "line_number": 57,
+                    "matched_line": "TARGET = \"next_quarter_health_trend\"",
+                    "context": [
+                        {
+                            "line": 55,
+                            "code": "N_JOBS = 2"
+                        },
+                        {
+                            "line": 56,
+                            "code": ""
+                        },
+                        {
+                            "line": 57,
+                            "code": "TARGET = \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 58,
+                            "code": "CURRENT_TREND = \"health_trend\""
+                        },
+                        {
+                            "line": 59,
+                            "code": ""
+                        },
+                        {
+                            "line": 60,
+                            "code": "CLASSES = ["
+                        }
+                    ]
+                },
+                {
+                    "line_number": 58,
+                    "matched_line": "CURRENT_TREND = \"health_trend\"",
+                    "context": [
+                        {
+                            "line": 56,
+                            "code": ""
+                        },
+                        {
+                            "line": 57,
+                            "code": "TARGET = \"next_quarter_health_trend\""
+                        },
+                        {
+                            "line": 58,
+                            "code": "CURRENT_TREND = \"health_trend\""
+                        },
+                        {
+                            "line": 59,
+                            "code": ""
+                        },
+                        {
+                            "line": 60,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 61,
+                    "matched_line": "\"declining\",",
+                    "context": [
+                        {
+                            "line": 59,
+                            "code": ""
+                        },
+                        {
+                            "line": 60,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\","
+                        },
+                        {
+                            "line": 62,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 63,
+                            "code": "    \"stable\""
+                        },
+                        {
+                            "line": 64,
+                            "code": "]"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 62,
+                    "matched_line": "\"improving\",",
+                    "context": [
+                        {
+                            "line": 60,
+                            "code": "CLASSES = ["
+                        },
+                        {
+                            "line": 61,
+                            "code": "    \"declining\","
+                        },
+                        {
+                            "line": 62,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 63,
+                            "code": "    \"stable\""
+                        },
+                        {
+                            "line": 64,
+                            "code": "]"
+                        },
+                        {
+                            "line": 65,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 63,
+                    "matched_line": "\"stable\"",
+                    "context": [
+                        {
+                            "line": 61,
+                            "code": "    \"declining\","
+                        },
+                        {
+                            "line": 62,
+                            "code": "    \"improving\","
+                        },
+                        {
+                            "line": 63,
+                            "code": "    \"stable\""
+                        },
+                        {
+                            "line": 64,
+                            "code": "]"
+                        },
+                        {
+                            "line": 65,
+                            "code": ""
+                        },
+                        {
+                            "line": 66,
+                            "code": "LABEL_MAPPING = {"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 66,
+                    "matched_line": "LABEL_MAPPING = {",
+                    "context": [
+                        {
+                            "line": 64,
+                            "code": "]"
+                        },
+                        {
+                            "line": 65,
+                            "code": ""
+                        },
+                        {
+                            "line": 66,
+                            "code": "LABEL_MAPPING = {"
+                        },
+                        {
+                            "line": 67,
+                            "code": "    label: index"
+                        },
+                        {
+                            "line": 68,
+                            "code": "    for index, label in enumerate(CLASSES)"
+                        },
+                        {
+                            "line": 69,
+                            "code": "}"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 73,
+                    "matched_line": "for label, index in LABEL_MAPPING.items()",
+                    "context": [
+                        {
+                            "line": 71,
+                            "code": "REVERSE_MAPPING = {"
+                        },
+                        {
+                            "line": 72,
+                            "code": "    index: label"
+                        },
+                        {
+                            "line": 73,
+                            "code": "    for label, index in LABEL_MAPPING.items()"
+                        },
+                        {
+                            "line": 74,
+                            "code": "}"
+                        },
+                        {
+                            "line": 75,
+                            "code": ""
+                        },
+                        {
+                            "line": 76,
+                            "code": "optuna.logging.set_verbosity("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 91,
+                    "matched_line": "ORIGINAL_DIR / \"health_trend_model.joblib\"",
+                    "context": [
+                        {
+                            "line": 89,
+                            "code": ""
+                        },
+                        {
+                            "line": 90,
+                            "code": "original_model_path = ("
+                        },
+                        {
+                            "line": 91,
+                            "code": "    ORIGINAL_DIR / \"health_trend_model.joblib\""
+                        },
+                        {
+                            "line": 92,
+                            "code": ")"
+                        },
+                        {
+                            "line": 93,
+                            "code": ""
+                        },
+                        {
+                            "line": 94,
+                            "code": "for path in [metadata_path, original_model_path]:"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 512,
+                    "matched_line": "LABEL_MAPPING",
+                    "context": [
+                        {
+                            "line": 510,
+                            "code": ""
+                        },
+                        {
+                            "line": 511,
+                            "code": "y_train = y_train_labels.map("
+                        },
+                        {
+                            "line": 512,
+                            "code": "    LABEL_MAPPING"
+                        },
+                        {
+                            "line": 513,
+                            "code": ").astype(int)"
+                        },
+                        {
+                            "line": 514,
+                            "code": ""
+                        },
+                        {
+                            "line": 515,
+                            "code": "y_validation = y_validation_labels.map("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 516,
+                    "matched_line": "LABEL_MAPPING",
+                    "context": [
+                        {
+                            "line": 514,
+                            "code": ""
+                        },
+                        {
+                            "line": 515,
+                            "code": "y_validation = y_validation_labels.map("
+                        },
+                        {
+                            "line": 516,
+                            "code": "    LABEL_MAPPING"
+                        },
+                        {
+                            "line": 517,
+                            "code": ").astype(int)"
+                        },
+                        {
+                            "line": 518,
+                            "code": ""
+                        },
+                        {
+                            "line": 519,
+                            "code": "groups = train_df[\"user_id\"].astype(str)"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 522,
+                    "matched_line": "print(LABEL_MAPPING)",
+                    "context": [
+                        {
+                            "line": 520,
+                            "code": ""
+                        },
+                        {
+                            "line": 521,
+                            "code": "print(\"\\nLABEL MAPPING\")"
+                        },
+                        {
+                            "line": 522,
+                            "code": "print(LABEL_MAPPING)"
+                        },
+                        {
+                            "line": 523,
+                            "code": ""
+                        },
+                        {
+                            "line": 524,
+                            "code": "print(\"\\nTRAINING TARGET DISTRIBUTION\")"
+                        },
+                        {
+                            "line": 525,
+                            "code": "print(y_train_labels.value_counts().to_string())"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 794,
+                    "matched_line": "original_mapping = metadata.get(\"label_mapping\")",
+                    "context": [
+                        {
+                            "line": 792,
+                            "code": "    # Recover original encoding only from explicit metadata"
+                        },
+                        {
+                            "line": 793,
+                            "code": ""
+                        },
+                        {
+                            "line": 794,
+                            "code": "    original_mapping = metadata.get(\"label_mapping\")"
+                        },
+                        {
+                            "line": 795,
+                            "code": ""
+                        },
+                        {
+                            "line": 796,
+                            "code": "    if isinstance(original_mapping, dict):"
+                        },
+                        {
+                            "line": 797,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 848,
+                    "matched_line": "# Support an explicitly stored ordered label list",
+                    "context": [
+                        {
+                            "line": 846,
+                            "code": "            return np.asarray(decoded)"
+                        },
+                        {
+                            "line": 847,
+                            "code": ""
+                        },
+                        {
+                            "line": 848,
+                            "code": "    # Support an explicitly stored ordered label list"
+                        },
+                        {
+                            "line": 849,
+                            "code": ""
+                        },
+                        {
+                            "line": 850,
+                            "code": "    original_classes = metadata.get(\"label_classes\")"
+                        },
+                        {
+                            "line": 851,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1496,
+                    "matched_line": "results_df = pd.DataFrame(results).sort_values(",
+                    "context": [
+                        {
+                            "line": 1494,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 1495,
+                            "code": ""
+                        },
+                        {
+                            "line": 1496,
+                            "code": "results_df = pd.DataFrame(results).sort_values("
+                        },
+                        {
+                            "line": 1497,
+                            "code": ""
+                        },
+                        {
+                            "line": 1498,
+                            "code": "    \"macro_f1\","
+                        },
+                        {
+                            "line": 1499,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1658,
+                    "matched_line": "OUTPUT_DIR / \"health_trend_model.joblib\"",
+                    "context": [
+                        {
+                            "line": 1656,
+                            "code": "model_path = ("
+                        },
+                        {
+                            "line": 1657,
+                            "code": ""
+                        },
+                        {
+                            "line": 1658,
+                            "code": "    OUTPUT_DIR / \"health_trend_model.joblib\""
+                        },
+                        {
+                            "line": 1659,
+                            "code": ""
+                        },
+                        {
+                            "line": 1660,
+                            "code": ")"
+                        },
+                        {
+                            "line": 1661,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1712,
+                    "matched_line": "\"target_column\": TARGET,",
+                    "context": [
+                        {
+                            "line": 1710,
+                            "code": "    \"feature_count\": len(feature_columns),"
+                        },
+                        {
+                            "line": 1711,
+                            "code": ""
+                        },
+                        {
+                            "line": 1712,
+                            "code": "    \"target_column\": TARGET,"
+                        },
+                        {
+                            "line": 1713,
+                            "code": ""
+                        },
+                        {
+                            "line": 1714,
+                            "code": "    \"task_type\": \"multiclass_classification\","
+                        },
+                        {
+                            "line": 1715,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1797,
+                    "matched_line": "optimized_metadata[\"label_mapping\"] = LABEL_MAPPING",
+                    "context": [
+                        {
+                            "line": 1795,
+                            "code": "if best_label_mode == \"encoded\":"
+                        },
+                        {
+                            "line": 1796,
+                            "code": ""
+                        },
+                        {
+                            "line": 1797,
+                            "code": "    optimized_metadata[\"label_mapping\"] = LABEL_MAPPING"
+                        },
+                        {
+                            "line": 1798,
+                            "code": ""
+                        },
+                        {
+                            "line": 1799,
+                            "code": "    optimized_metadata[\"label_classes\"] = CLASSES"
+                        },
+                        {
+                            "line": 1800,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1803,
+                    "matched_line": "optimized_metadata[\"reverse_label_mapping\"] = {",
+                    "context": [
+                        {
+                            "line": 1801,
+                            "code": "    optimized_metadata[\"class_names\"] = CLASSES"
+                        },
+                        {
+                            "line": 1802,
+                            "code": ""
+                        },
+                        {
+                            "line": 1803,
+                            "code": "    optimized_metadata[\"reverse_label_mapping\"] = {"
+                        },
+                        {
+                            "line": 1804,
+                            "code": ""
+                        },
+                        {
+                            "line": 1805,
+                            "code": "        str(key): value"
+                        },
+                        {
+                            "line": 1806,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1841,
+                    "matched_line": "\"actual_health_trend\":",
+                    "context": [
+                        {
+                            "line": 1839,
+                            "code": "        validation_df[\"user_id\"],"
+                        },
+                        {
+                            "line": 1840,
+                            "code": ""
+                        },
+                        {
+                            "line": 1841,
+                            "code": "    \"actual_health_trend\":"
+                        },
+                        {
+                            "line": 1842,
+                            "code": ""
+                        },
+                        {
+                            "line": 1843,
+                            "code": "        y_validation_labels,"
+                        },
+                        {
+                            "line": 1844,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1845,
+                    "matched_line": "\"predicted_health_trend\":",
+                    "context": [
+                        {
+                            "line": 1843,
+                            "code": "        y_validation_labels,"
+                        },
+                        {
+                            "line": 1844,
+                            "code": ""
+                        },
+                        {
+                            "line": 1845,
+                            "code": "    \"predicted_health_trend\":"
+                        },
+                        {
+                            "line": 1846,
+                            "code": ""
+                        },
+                        {
+                            "line": 1847,
+                            "code": "        best_predictions,"
+                        },
+                        {
+                            "line": 1848,
+                            "code": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "missing_source_files": [],
+    "source_semantic_review_completed": false,
+    "metadata_safety_flags": {
+        "is_synthetic": true,
+        "clinical_validation": false,
+        "deployment_ready": false,
+        "fresh_holdout_required": true
+    },
+    "metadata_consistency_notes": [
+        "Compare outperformed_baselines and baseline_passed against the final evaluation report."
+    ],
+    "validation_dataset_used": false,
+    "test_dataset_used": false,
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "clinical_use_allowed": false
+}

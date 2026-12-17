@@ -1,0 +1,235 @@
+{
+    "project": "NutriCare AI",
+    "deployment_step": 6,
+    "total_models": 3,
+    "total_input_features": 50,
+    "models": {
+        "food_recommendation": {
+            "model_name": "food_recommendation",
+            "feature_count": 28,
+            "input_features": [
+                "age",
+                "calculated_bmi",
+                "recorded_condition_count",
+                "condition_status_unknown",
+                "has_hypertension",
+                "has_type2_diabetes",
+                "has_high_cholesterol",
+                "has_prediabetes",
+                "has_anemia",
+                "has_obesity",
+                "has_lactose_intolerance",
+                "has_pcos",
+                "has_ibs",
+                "has_thyroid",
+                "has_gluten_intolerance",
+                "hour_sin",
+                "hour_cos",
+                "gender",
+                "activity_level",
+                "fitness_goal",
+                "dietary_restrictions",
+                "allergies",
+                "cuisine_preferences",
+                "dish_name",
+                "cuisine_type",
+                "context_time_of_day",
+                "context_day",
+                "context_season"
+            ],
+            "model_type": "Pipeline",
+            "predict_supported": true,
+            "predict_proba_supported": true,
+            "classes": [
+                0,
+                1
+            ],
+            "pipeline": {
+                "type": "Pipeline",
+                "steps": {
+                    "preprocessor": {
+                        "type": "ColumnTransformer",
+                        "transformers": [
+                            {
+                                "name": "numeric",
+                                "columns": "['age', 'calculated_bmi', 'recorded_condition_count', 'condition_status_unknown', 'has_hypertension', 'has_type2_diabetes', 'has_high_cholesterol', 'has_prediabetes', 'has_anemia', 'has_obesity', 'has_lactose_intolerance', 'has_pcos', 'has_ibs', 'has_thyroid', 'has_gluten_intolerance', 'hour_sin', 'hour_cos']",
+                                "transformer": {
+                                    "type": "Pipeline",
+                                    "steps": {
+                                        "imputer": {
+                                            "type": "SimpleImputer"
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "name": "categorical",
+                                "columns": "['gender', 'activity_level', 'fitness_goal', 'dietary_restrictions', 'allergies', 'cuisine_preferences', 'dish_name', 'cuisine_type', 'context_time_of_day', 'context_day', 'context_season']",
+                                "transformer": {
+                                    "type": "Pipeline",
+                                    "steps": {
+                                        "encoder": {
+                                            "type": "OneHotEncoder",
+                                            "category_types": [
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object",
+                                                "object"
+                                            ],
+                                            "category_counts": [
+                                                3,
+                                                4,
+                                                5,
+                                                116,
+                                                39,
+                                                3451,
+                                                58,
+                                                12,
+                                                17,
+                                                7,
+                                                8
+                                            ],
+                                            "handle_unknown": "ignore"
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "classifier": {
+                        "type": "LGBMClassifier"
+                    }
+                }
+            },
+            "clinical_use_allowed": false
+        },
+        "dietary_compliance": {
+            "model_name": "dietary_compliance",
+            "feature_count": 8,
+            "input_features": [
+                "health_compliance_rate",
+                "previous_week_compliance",
+                "weekly_compliance_change",
+                "compliance_rolling_3weeks",
+                "compliance_rolling_4weeks",
+                "compliance_std_4weeks",
+                "month",
+                "week_of_year"
+            ],
+            "model_type": "Pipeline",
+            "predict_supported": true,
+            "predict_proba_supported": false,
+            "classes": [],
+            "pipeline": {
+                "type": "Pipeline",
+                "steps": {
+                    "preprocessor": {
+                        "type": "ColumnTransformer",
+                        "transformers": [
+                            {
+                                "name": "numeric",
+                                "columns": "['health_compliance_rate', 'previous_week_compliance', 'weekly_compliance_change', 'compliance_rolling_3weeks', 'compliance_rolling_4weeks', 'compliance_std_4weeks', 'month', 'week_of_year']",
+                                "transformer": {
+                                    "type": "Pipeline",
+                                    "steps": {
+                                        "imputer": {
+                                            "type": "SimpleImputer"
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "regressor": {
+                        "type": "LGBMRegressor"
+                    }
+                }
+            },
+            "clinical_use_allowed": false
+        },
+        "health_trend": {
+            "model_name": "health_trend",
+            "feature_count": 14,
+            "input_features": [
+                "current_bmi",
+                "bmi_change",
+                "condition_severity_change",
+                "nutritional_gap_score",
+                "compliance_rate",
+                "compliance_improvement",
+                "previous_quarter_bmi",
+                "previous_quarter_compliance",
+                "quarterly_bmi_difference",
+                "quarterly_compliance_difference",
+                "bmi_rolling_2quarters",
+                "compliance_rolling_2quarters",
+                "quarter",
+                "health_trend"
+            ],
+            "model_type": "Pipeline",
+            "predict_supported": true,
+            "predict_proba_supported": true,
+            "classes": [
+                0,
+                1,
+                2
+            ],
+            "pipeline": {
+                "type": "Pipeline",
+                "steps": {
+                    "preprocessor": {
+                        "type": "ColumnTransformer",
+                        "transformers": [
+                            {
+                                "name": "numeric",
+                                "columns": "['current_bmi', 'bmi_change', 'condition_severity_change', 'nutritional_gap_score', 'compliance_rate', 'compliance_improvement', 'previous_quarter_bmi', 'previous_quarter_compliance', 'quarterly_bmi_difference', 'quarterly_compliance_difference', 'bmi_rolling_2quarters', 'compliance_rolling_2quarters', 'quarter']",
+                                "transformer": {
+                                    "type": "Pipeline",
+                                    "steps": {
+                                        "imputer": {
+                                            "type": "SimpleImputer"
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "name": "categorical",
+                                "columns": "['health_trend']",
+                                "transformer": {
+                                    "type": "Pipeline",
+                                    "steps": {
+                                        "encoder": {
+                                            "type": "OneHotEncoder",
+                                            "category_types": [
+                                                "object"
+                                            ],
+                                            "category_counts": [
+                                                3
+                                            ],
+                                            "handle_unknown": "ignore"
+                                        }
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "classifier": {
+                        "type": "XGBClassifier"
+                    }
+                }
+            },
+            "clinical_use_allowed": false
+        }
+    },
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "clinical_use_allowed": false,
+    "schema_inspection_status": "SUCCESS"
+}

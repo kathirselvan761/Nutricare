@@ -1,0 +1,265 @@
+{
+    "project": "NutriCare AI",
+    "step": 53,
+    "generated_at": "2026-12-15T07:59:25.796952+00:00",
+    "test_environment": "LOCAL_ONLY",
+    "base_url": "http://127.0.0.1:8001",
+    "test_mode": "disabled",
+    "status": "LOCAL_SECURITY_TESTS_PASS",
+    "total_checks": 43,
+    "checks_passed": 43,
+    "checks_failed": 0,
+    "execution_error": null,
+    "observed_safety_status": {
+        "project": "NutriCare AI",
+        "mode": "RESEARCH_ONLY",
+        "clinical_deployment": "NOT APPROVED",
+        "clinical_use_allowed": false,
+        "patient_predictions_enabled": false,
+        "patient_consumption_allowed": false,
+        "research_predictions_enabled": false,
+        "research_authentication_required": true,
+        "nutrition_verification": "PENDING",
+        "allergen_verification": "PENDING",
+        "doctor_approval": "PENDING",
+        "clinical_validation": "PENDING",
+        "fresh_independent_holdout": "PENDING",
+        "message": "This system is a research prototype. Do not use predictions to prescribe diets or medical treatment."
+    },
+    "clinical_use_allowed": false,
+    "cloud_authorization_verified": false,
+    "distributed_rate_limit_verified": false,
+    "model_retraining": false,
+    "test_results": [
+        {
+            "test": "Integrity: model1_food/food_recommendation_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model1_food/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/dietary_compliance_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/health_trend_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Root: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Safety: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Models: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "API version 1.2.0",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "API running",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Three models loaded",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health status",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Total model input features",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Research-only mode",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Clinical deployment not approved",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "clinical_use_allowed disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "patient_predictions_enabled disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "patient_consumption_allowed disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Authentication required",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Expected research configuration",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "x-content-type-options",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "x-frame-options",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "referrer-policy",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "cache-control",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "food: disabled protection",
+            "status": "PASS",
+            "details": {
+                "expected": 403,
+                "actual": 403
+            }
+        },
+        {
+            "test": "compliance: disabled protection",
+            "status": "PASS",
+            "details": {
+                "expected": 403,
+                "actual": 403
+            }
+        },
+        {
+            "test": "health: disabled protection",
+            "status": "PASS",
+            "details": {
+                "expected": 403,
+                "actual": 403
+            }
+        },
+        {
+            "test": "all: disabled protection",
+            "status": "PASS",
+            "details": {
+                "expected": 403,
+                "actual": 403
+            }
+        },
+        {
+            "test": "Oversized request rejected",
+            "status": "PASS",
+            "details": {
+                "expected": 413,
+                "actual": 413
+            }
+        },
+        {
+            "test": "Oversized response security headers",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Rate limit HTTP 429",
+            "status": "PASS",
+            "details": 26
+        },
+        {
+            "test": "Retry-After header",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Only expected rejection statuses",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health endpoint remains available",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model1_food/food_recommendation_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model1_food/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/dietary_compliance_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/health_trend_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Model artifacts unchanged",
+            "status": "PASS",
+            "details": null
+        }
+    ]
+}

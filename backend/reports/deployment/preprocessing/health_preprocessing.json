@@ -1,0 +1,778 @@
+{
+    "project": "NutriCare AI",
+    "step": 47,
+    "model_name": "health_trend",
+    "generated_at": "2026-12-15T05:12:16.907273+00:00",
+    "status": "SUCCESS",
+    "model_file": "models\\optimized\\model3_health\\health_trend_model.joblib",
+    "model_type": "Pipeline",
+    "expected_feature_count": 14,
+    "actual_feature_count": 14,
+    "input_features": [
+        "current_bmi",
+        "bmi_change",
+        "condition_severity_change",
+        "nutritional_gap_score",
+        "compliance_rate",
+        "compliance_improvement",
+        "previous_quarter_bmi",
+        "previous_quarter_compliance",
+        "quarterly_bmi_difference",
+        "quarterly_compliance_difference",
+        "bmi_rolling_2quarters",
+        "compliance_rolling_2quarters",
+        "quarter",
+        "health_trend"
+    ],
+    "embedded_preprocessing_detected": true,
+    "pipeline_step_names": [
+        "preprocessor",
+        "classifier"
+    ],
+    "preprocessing_operations": {
+        "imputers": [
+            {
+                "path": "pipeline.preprocessor.numeric.imputer",
+                "features": [
+                    "current_bmi",
+                    "bmi_change",
+                    "condition_severity_change",
+                    "nutritional_gap_score",
+                    "compliance_rate",
+                    "compliance_improvement",
+                    "previous_quarter_bmi",
+                    "previous_quarter_compliance",
+                    "quarterly_bmi_difference",
+                    "quarterly_compliance_difference",
+                    "bmi_rolling_2quarters",
+                    "compliance_rolling_2quarters",
+                    "quarter"
+                ],
+                "strategy": "median",
+                "missing_values": "nan",
+                "fill_value": null,
+                "add_indicator": true,
+                "keep_empty_features": false,
+                "statistics": [
+                    18.9,
+                    -3.0,
+                    0.0,
+                    3.0,
+                    0.781,
+                    0.031,
+                    19.8,
+                    0.775,
+                    -2.6999999999999993,
+                    0.0050000000000000044,
+                    18.5,
+                    0.7865,
+                    3.0
+                ],
+                "statistics_by_feature": {
+                    "current_bmi": 18.9,
+                    "bmi_change": -3.0,
+                    "condition_severity_change": 0.0,
+                    "nutritional_gap_score": 3.0,
+                    "compliance_rate": 0.781,
+                    "compliance_improvement": 0.031,
+                    "previous_quarter_bmi": 19.8,
+                    "previous_quarter_compliance": 0.775,
+                    "quarterly_bmi_difference": -2.6999999999999993,
+                    "quarterly_compliance_difference": 0.0050000000000000044,
+                    "bmi_rolling_2quarters": 18.5,
+                    "compliance_rolling_2quarters": 0.7865,
+                    "quarter": 3.0
+                }
+            }
+        ],
+        "scalers": [],
+        "encoders": [
+            {
+                "path": "pipeline.preprocessor.categorical.encoder",
+                "features": [
+                    "health_trend"
+                ],
+                "encoder": "OneHotEncoder",
+                "handle_unknown": "ignore",
+                "drop": null,
+                "drop_idx": null,
+                "min_frequency": 5,
+                "max_categories": null,
+                "categories": [
+                    [
+                        "declining",
+                        "improving",
+                        "stable"
+                    ]
+                ],
+                "categories_by_feature": {
+                    "health_trend": [
+                        "declining",
+                        "improving",
+                        "stable"
+                    ]
+                }
+            }
+        ],
+        "other_transformers": []
+    },
+    "preprocessing_structure": [
+        {
+            "path": "pipeline.preprocessor",
+            "type": "ColumnTransformer",
+            "module": "sklearn.compose._column_transformer",
+            "input_features": [
+                "current_bmi",
+                "bmi_change",
+                "condition_severity_change",
+                "nutritional_gap_score",
+                "compliance_rate",
+                "compliance_improvement",
+                "previous_quarter_bmi",
+                "previous_quarter_compliance",
+                "quarterly_bmi_difference",
+                "quarterly_compliance_difference",
+                "bmi_rolling_2quarters",
+                "compliance_rolling_2quarters",
+                "quarter",
+                "health_trend"
+            ],
+            "parameters": {
+                "n_jobs": null,
+                "remainder": "drop",
+                "sparse_threshold": 0.3,
+                "transformer_weights": null,
+                "transformers": [
+                    [
+                        "numeric",
+                        "Pipeline(steps=[('imputer',\n                 SimpleImputer(add_indicator=True, strategy='median'))])",
+                        [
+                            "current_bmi",
+                            "bmi_change",
+                            "condition_severity_change",
+                            "nutritional_gap_score",
+                            "compliance_rate",
+                            "compliance_improvement",
+                            "previous_quarter_bmi",
+                            "previous_quarter_compliance",
+                            "quarterly_bmi_difference",
+                            "quarterly_compliance_difference",
+                            "bmi_rolling_2quarters",
+                            "compliance_rolling_2quarters",
+                            "quarter"
+                        ]
+                    ],
+                    [
+                        "categorical",
+                        "Pipeline(steps=[('encoder',\n                 OneHotEncoder(handle_unknown='ignore', min_frequency=5))])",
+                        [
+                            "health_trend"
+                        ]
+                    ]
+                ],
+                "verbose": false,
+                "verbose_feature_names_out": true
+            },
+            "fitted_attributes": {},
+            "n_features_in": 14,
+            "fitted_feature_names": [
+                "current_bmi",
+                "bmi_change",
+                "condition_severity_change",
+                "nutritional_gap_score",
+                "compliance_rate",
+                "compliance_improvement",
+                "previous_quarter_bmi",
+                "previous_quarter_compliance",
+                "quarterly_bmi_difference",
+                "quarterly_compliance_difference",
+                "bmi_rolling_2quarters",
+                "compliance_rolling_2quarters",
+                "quarter",
+                "health_trend"
+            ],
+            "remainder": "drop",
+            "sparse_output": false,
+            "transformers": [
+                {
+                    "transformer_name": "numeric",
+                    "selected_features": [
+                        "current_bmi",
+                        "bmi_change",
+                        "condition_severity_change",
+                        "nutritional_gap_score",
+                        "compliance_rate",
+                        "compliance_improvement",
+                        "previous_quarter_bmi",
+                        "previous_quarter_compliance",
+                        "quarterly_bmi_difference",
+                        "quarterly_compliance_difference",
+                        "bmi_rolling_2quarters",
+                        "compliance_rolling_2quarters",
+                        "quarter"
+                    ],
+                    "details": {
+                        "path": "pipeline.preprocessor.numeric",
+                        "type": "Pipeline",
+                        "module": "sklearn.pipeline",
+                        "input_features": [
+                            "current_bmi",
+                            "bmi_change",
+                            "condition_severity_change",
+                            "nutritional_gap_score",
+                            "compliance_rate",
+                            "compliance_improvement",
+                            "previous_quarter_bmi",
+                            "previous_quarter_compliance",
+                            "quarterly_bmi_difference",
+                            "quarterly_compliance_difference",
+                            "bmi_rolling_2quarters",
+                            "compliance_rolling_2quarters",
+                            "quarter"
+                        ],
+                        "parameters": {
+                            "memory": null,
+                            "steps": [
+                                [
+                                    "imputer",
+                                    "SimpleImputer(add_indicator=True, strategy='median')"
+                                ]
+                            ],
+                            "transform_input": [
+                                "X_val"
+                            ],
+                            "verbose": false
+                        },
+                        "fitted_attributes": {},
+                        "n_features_in": 13,
+                        "fitted_feature_names": [
+                            "current_bmi",
+                            "bmi_change",
+                            "condition_severity_change",
+                            "nutritional_gap_score",
+                            "compliance_rate",
+                            "compliance_improvement",
+                            "previous_quarter_bmi",
+                            "previous_quarter_compliance",
+                            "quarterly_bmi_difference",
+                            "quarterly_compliance_difference",
+                            "bmi_rolling_2quarters",
+                            "compliance_rolling_2quarters",
+                            "quarter"
+                        ],
+                        "steps": [
+                            {
+                                "step_name": "imputer",
+                                "details": {
+                                    "path": "pipeline.preprocessor.numeric.imputer",
+                                    "type": "SimpleImputer",
+                                    "module": "sklearn.impute._base",
+                                    "input_features": [
+                                        "current_bmi",
+                                        "bmi_change",
+                                        "condition_severity_change",
+                                        "nutritional_gap_score",
+                                        "compliance_rate",
+                                        "compliance_improvement",
+                                        "previous_quarter_bmi",
+                                        "previous_quarter_compliance",
+                                        "quarterly_bmi_difference",
+                                        "quarterly_compliance_difference",
+                                        "bmi_rolling_2quarters",
+                                        "compliance_rolling_2quarters",
+                                        "quarter"
+                                    ],
+                                    "parameters": {
+                                        "add_indicator": true,
+                                        "copy": true,
+                                        "fill_value": null,
+                                        "keep_empty_features": false,
+                                        "missing_values": null,
+                                        "strategy": "median"
+                                    },
+                                    "fitted_attributes": {
+                                        "statistics_": [
+                                            18.9,
+                                            -3.0,
+                                            0.0,
+                                            3.0,
+                                            0.781,
+                                            0.031,
+                                            19.8,
+                                            0.775,
+                                            -2.6999999999999993,
+                                            0.0050000000000000044,
+                                            18.5,
+                                            0.7865,
+                                            3.0
+                                        ],
+                                        "n_features_in_": 13,
+                                        "feature_names_in_": [
+                                            "current_bmi",
+                                            "bmi_change",
+                                            "condition_severity_change",
+                                            "nutritional_gap_score",
+                                            "compliance_rate",
+                                            "compliance_improvement",
+                                            "previous_quarter_bmi",
+                                            "previous_quarter_compliance",
+                                            "quarterly_bmi_difference",
+                                            "quarterly_compliance_difference",
+                                            "bmi_rolling_2quarters",
+                                            "compliance_rolling_2quarters",
+                                            "quarter"
+                                        ]
+                                    },
+                                    "n_features_in": 13,
+                                    "fitted_feature_names": [
+                                        "current_bmi",
+                                        "bmi_change",
+                                        "condition_severity_change",
+                                        "nutritional_gap_score",
+                                        "compliance_rate",
+                                        "compliance_improvement",
+                                        "previous_quarter_bmi",
+                                        "previous_quarter_compliance",
+                                        "quarterly_bmi_difference",
+                                        "quarterly_compliance_difference",
+                                        "bmi_rolling_2quarters",
+                                        "compliance_rolling_2quarters",
+                                        "quarter"
+                                    ],
+                                    "imputation": {
+                                        "strategy": "median",
+                                        "missing_values": "nan",
+                                        "fill_value": null,
+                                        "add_indicator": true,
+                                        "keep_empty_features": false,
+                                        "statistics": [
+                                            18.9,
+                                            -3.0,
+                                            0.0,
+                                            3.0,
+                                            0.781,
+                                            0.031,
+                                            19.8,
+                                            0.775,
+                                            -2.6999999999999993,
+                                            0.0050000000000000044,
+                                            18.5,
+                                            0.7865,
+                                            3.0
+                                        ],
+                                        "statistics_by_feature": {
+                                            "current_bmi": 18.9,
+                                            "bmi_change": -3.0,
+                                            "condition_severity_change": 0.0,
+                                            "nutritional_gap_score": 3.0,
+                                            "compliance_rate": 0.781,
+                                            "compliance_improvement": 0.031,
+                                            "previous_quarter_bmi": 19.8,
+                                            "previous_quarter_compliance": 0.775,
+                                            "quarterly_bmi_difference": -2.6999999999999993,
+                                            "quarterly_compliance_difference": 0.0050000000000000044,
+                                            "bmi_rolling_2quarters": 18.5,
+                                            "compliance_rolling_2quarters": 0.7865,
+                                            "quarter": 3.0
+                                        }
+                                    },
+                                    "output_features": [
+                                        "current_bmi",
+                                        "bmi_change",
+                                        "condition_severity_change",
+                                        "nutritional_gap_score",
+                                        "compliance_rate",
+                                        "compliance_improvement",
+                                        "previous_quarter_bmi",
+                                        "previous_quarter_compliance",
+                                        "quarterly_bmi_difference",
+                                        "quarterly_compliance_difference",
+                                        "bmi_rolling_2quarters",
+                                        "compliance_rolling_2quarters",
+                                        "quarter",
+                                        "missingindicator_previous_quarter_bmi",
+                                        "missingindicator_previous_quarter_compliance",
+                                        "missingindicator_quarterly_bmi_difference",
+                                        "missingindicator_quarterly_compliance_difference",
+                                        "missingindicator_bmi_rolling_2quarters",
+                                        "missingindicator_compliance_rolling_2quarters"
+                                    ]
+                                }
+                            }
+                        ],
+                        "output_features": [
+                            "current_bmi",
+                            "bmi_change",
+                            "condition_severity_change",
+                            "nutritional_gap_score",
+                            "compliance_rate",
+                            "compliance_improvement",
+                            "previous_quarter_bmi",
+                            "previous_quarter_compliance",
+                            "quarterly_bmi_difference",
+                            "quarterly_compliance_difference",
+                            "bmi_rolling_2quarters",
+                            "compliance_rolling_2quarters",
+                            "quarter",
+                            "missingindicator_previous_quarter_bmi",
+                            "missingindicator_previous_quarter_compliance",
+                            "missingindicator_quarterly_bmi_difference",
+                            "missingindicator_quarterly_compliance_difference",
+                            "missingindicator_bmi_rolling_2quarters",
+                            "missingindicator_compliance_rolling_2quarters"
+                        ]
+                    }
+                },
+                {
+                    "transformer_name": "categorical",
+                    "selected_features": [
+                        "health_trend"
+                    ],
+                    "details": {
+                        "path": "pipeline.preprocessor.categorical",
+                        "type": "Pipeline",
+                        "module": "sklearn.pipeline",
+                        "input_features": [
+                            "health_trend"
+                        ],
+                        "parameters": {
+                            "memory": null,
+                            "steps": [
+                                [
+                                    "encoder",
+                                    "OneHotEncoder(handle_unknown='ignore', min_frequency=5)"
+                                ]
+                            ],
+                            "transform_input": [
+                                "X_val"
+                            ],
+                            "verbose": false
+                        },
+                        "fitted_attributes": {},
+                        "n_features_in": 1,
+                        "fitted_feature_names": [
+                            "health_trend"
+                        ],
+                        "steps": [
+                            {
+                                "step_name": "encoder",
+                                "details": {
+                                    "path": "pipeline.preprocessor.categorical.encoder",
+                                    "type": "OneHotEncoder",
+                                    "module": "sklearn.preprocessing._encoders",
+                                    "input_features": [
+                                        "health_trend"
+                                    ],
+                                    "parameters": {
+                                        "categories": "auto",
+                                        "drop": null,
+                                        "dtype": "<class 'numpy.float64'>",
+                                        "feature_name_combiner": "concat",
+                                        "handle_unknown": "ignore",
+                                        "max_categories": null,
+                                        "min_frequency": 5,
+                                        "sparse_output": true
+                                    },
+                                    "fitted_attributes": {
+                                        "categories_": [
+                                            [
+                                                "declining",
+                                                "improving",
+                                                "stable"
+                                            ]
+                                        ],
+                                        "drop_idx_": null,
+                                        "infrequent_categories_": [
+                                            null
+                                        ],
+                                        "n_features_in_": 1,
+                                        "feature_names_in_": [
+                                            "health_trend"
+                                        ]
+                                    },
+                                    "n_features_in": 1,
+                                    "fitted_feature_names": [
+                                        "health_trend"
+                                    ],
+                                    "encoding": {
+                                        "encoder": "OneHotEncoder",
+                                        "handle_unknown": "ignore",
+                                        "drop": null,
+                                        "drop_idx": null,
+                                        "min_frequency": 5,
+                                        "max_categories": null,
+                                        "categories": [
+                                            [
+                                                "declining",
+                                                "improving",
+                                                "stable"
+                                            ]
+                                        ],
+                                        "categories_by_feature": {
+                                            "health_trend": [
+                                                "declining",
+                                                "improving",
+                                                "stable"
+                                            ]
+                                        }
+                                    },
+                                    "output_features": [
+                                        "health_trend_declining",
+                                        "health_trend_improving",
+                                        "health_trend_stable"
+                                    ]
+                                }
+                            }
+                        ],
+                        "output_features": [
+                            "health_trend_declining",
+                            "health_trend_improving",
+                            "health_trend_stable"
+                        ]
+                    }
+                }
+            ],
+            "output_indices": {
+                "numeric": {
+                    "start": 0,
+                    "stop": 19,
+                    "step": null
+                },
+                "categorical": {
+                    "start": 19,
+                    "stop": 22,
+                    "step": null
+                },
+                "remainder": {
+                    "start": 0,
+                    "stop": 0,
+                    "step": null
+                }
+            },
+            "output_features": [
+                "numeric__current_bmi",
+                "numeric__bmi_change",
+                "numeric__condition_severity_change",
+                "numeric__nutritional_gap_score",
+                "numeric__compliance_rate",
+                "numeric__compliance_improvement",
+                "numeric__previous_quarter_bmi",
+                "numeric__previous_quarter_compliance",
+                "numeric__quarterly_bmi_difference",
+                "numeric__quarterly_compliance_difference",
+                "numeric__bmi_rolling_2quarters",
+                "numeric__compliance_rolling_2quarters",
+                "numeric__quarter",
+                "numeric__missingindicator_previous_quarter_bmi",
+                "numeric__missingindicator_previous_quarter_compliance",
+                "numeric__missingindicator_quarterly_bmi_difference",
+                "numeric__missingindicator_quarterly_compliance_difference",
+                "numeric__missingindicator_bmi_rolling_2quarters",
+                "numeric__missingindicator_compliance_rolling_2quarters",
+                "categorical__health_trend_declining",
+                "categorical__health_trend_improving",
+                "categorical__health_trend_stable"
+            ]
+        }
+    ],
+    "final_estimator": {
+        "estimator_type": "XGBClassifier",
+        "estimator_module": "xgboost.sklearn",
+        "supports_predict": true,
+        "supports_predict_proba": true,
+        "classes": [
+            0,
+            1,
+            2
+        ],
+        "parameters": {
+            "objective": "multi:softprob",
+            "base_score": null,
+            "booster": null,
+            "callbacks": null,
+            "colsample_bylevel": null,
+            "colsample_bynode": null,
+            "colsample_bytree": 0.6748471356925655,
+            "device": null,
+            "early_stopping_rounds": null,
+            "enable_categorical": true,
+            "eval_metric": "mlogloss",
+            "feature_types": null,
+            "feature_weights": null,
+            "gamma": null,
+            "grow_policy": null,
+            "importance_type": null,
+            "interaction_constraints": null,
+            "learning_rate": 0.012487411394944501,
+            "max_bin": null,
+            "max_cat_threshold": null,
+            "max_cat_to_onehot": null,
+            "max_delta_step": null,
+            "max_depth": 7,
+            "max_leaves": null,
+            "min_child_weight": 9,
+            "missing": null,
+            "monotone_constraints": null,
+            "multi_strategy": null,
+            "n_estimators": 300,
+            "n_jobs": 2,
+            "num_parallel_tree": null,
+            "random_state": 42,
+            "reg_alpha": null,
+            "reg_lambda": 0.32928368691814275,
+            "sampling_method": null,
+            "scale_pos_weight": null,
+            "subsample": 0.6504719129344498,
+            "tree_method": "hist",
+            "validate_parameters": null,
+            "verbosity": null,
+            "num_class": 3
+        },
+        "class_label_meanings": "NOT_VERIFIED"
+    },
+    "training_metadata": {
+        "project": "NutriCare AI",
+        "model_name": "optimized_xgboost",
+        "model_task": "Synthetic next-quarter health trend classification",
+        "target": "next_quarter_health_trend",
+        "target_classes": [
+            "declining",
+            "improving",
+            "stable"
+        ],
+        "numeric_features": [
+            "current_bmi",
+            "bmi_change",
+            "condition_severity_change",
+            "nutritional_gap_score",
+            "compliance_rate",
+            "compliance_improvement",
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+            "quarter"
+        ],
+        "categorical_features": [
+            "health_trend"
+        ],
+        "feature_columns": [
+            "current_bmi",
+            "bmi_change",
+            "condition_severity_change",
+            "nutritional_gap_score",
+            "compliance_rate",
+            "compliance_improvement",
+            "previous_quarter_bmi",
+            "previous_quarter_compliance",
+            "quarterly_bmi_difference",
+            "quarterly_compliance_difference",
+            "bmi_rolling_2quarters",
+            "compliance_rolling_2quarters",
+            "quarter",
+            "health_trend"
+        ],
+        "excluded_empty_features": [],
+        "selection_metric": "macro_f1",
+        "validation_macro_f1": 0.6801405817584931,
+        "dummy_baseline_macro_f1": 0.30416666666666664,
+        "persistence_baseline_macro_f1": 0.6433155993747404,
+        "outperformed_baselines": false,
+        "training_rows": 10543,
+        "validation_rows": 2262,
+        "random_state": 42,
+        "sklearn_version": "1.10.0",
+        "data_source": "NutriRecIndia19M",
+        "is_synthetic": true,
+        "clinical_validation": false,
+        "probability_calibrated": false,
+        "test_evaluation_completed": false,
+        "deployment_ready": false,
+        "feature_count": 14,
+        "target_column": "next_quarter_health_trend",
+        "task_type": "multiclass_classification",
+        "original_validation_macro_f1": 0.6227484419861915,
+        "validation_accuracy": 0.9155614500442086,
+        "validation_balanced_accuracy": 0.7630652588206127,
+        "validation_weighted_f1": 0.9216968739586684,
+        "absolute_improvement": 0.05739213977230162,
+        "relative_improvement_percent": 9.215942731105894,
+        "optimization_improved": true,
+        "baseline_passed": true,
+        "best_parameters": {
+            "n_estimators": 300,
+            "max_depth": 7,
+            "learning_rate": 0.012487411394944501,
+            "subsample": 0.6504719129344498,
+            "colsample_bytree": 0.6748471356925655,
+            "min_child_weight": 9,
+            "reg_lambda": 0.32928368691814275,
+            "weight_mode": "balanced"
+        },
+        "weight_mode": "balanced",
+        "optimization_method": "Optuna TPE",
+        "cross_validation": "GroupKFold",
+        "cross_validation_folds": 3,
+        "trials_per_algorithm": 20,
+        "prediction_label_mode": "encoded",
+        "output_labels": [
+            "declining",
+            "improving",
+            "stable"
+        ],
+        "feature_type_inference_used": false,
+        "test_data_used_for_tuning": false,
+        "fresh_holdout_required": true,
+        "label_mapping": {
+            "declining": 0,
+            "improving": 1,
+            "stable": 2
+        },
+        "label_classes": [
+            "declining",
+            "improving",
+            "stable"
+        ],
+        "class_names": [
+            "declining",
+            "improving",
+            "stable"
+        ],
+        "reverse_label_mapping": {
+            "0": "declining",
+            "1": "improving",
+            "2": "stable"
+        }
+    },
+    "file_integrity": {
+        "sha256_before": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+        "sha256_after": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+        "unchanged": true
+    },
+    "integration_guidance": {
+        "use_saved_pipeline_for_prediction": true,
+        "repeat_embedded_preprocessing": false,
+        "preserve_original_feature_names": true,
+        "preserve_expected_feature_types": true,
+        "external_feature_engineering_verified": false,
+        "numeric_units_verified": false,
+        "acceptable_numeric_ranges_verified": false,
+        "historical_formulas_verified": false,
+        "target_leakage_verified": false,
+        "output_label_meanings_verified": false
+    },
+    "limitations": [
+        "Only saved fitted model artifacts were inspected.",
+        "External training transformations require source-code review.",
+        "Imputer statistics are not acceptable input ranges.",
+        "Encoder categories are not clinical eligibility rules.",
+        "Class identifiers do not establish class meanings.",
+        "Unknown transformers require manual review."
+    ],
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "patient_data_used": false,
+    "clinical_use_allowed": false
+}

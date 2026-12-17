@@ -1,0 +1,19 @@
+{
+    "captured_at": "2026-12-15T16:49:40.039277+00:00",
+    "endpoint": "/",
+    "method": "GET",
+    "http_status": 200,
+    "response": {
+        "project": "NutriCare AI",
+        "version": "1.2.0",
+        "message": "NutriCare AI ML Backend is running",
+        "status": "RUNNING",
+        "mode": "RESEARCH_ONLY",
+        "clinical_use_allowed": false,
+        "documentation": "/docs",
+        "health_check": "/health",
+        "models": "/models",
+        "research_predictions_enabled": false,
+        "timestamp": "2026-12-15T16:49:40.099303+00:00"
+    }
+}

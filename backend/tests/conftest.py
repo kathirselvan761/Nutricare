@@ -20,7 +20,24 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import DietSurvey, HealthSurvey, PatientSession, User  # noqa: E402
+from app.models import (  # noqa: E402
+    AiPrediction,
+    DeviceToken,
+    DietSurvey,
+    Doctor,
+    DoctorDietaryRecommendation,
+    DoctorPatientAssignment,
+    DoctorRecommendationMeal,
+    HealthSurvey,
+    Notification,
+    NotificationPreference,
+    PatientFoodLog,
+    PatientPreference,
+    PatientQuarterlyHealthSnapshot,
+    PatientSession,
+    PatientWeeklyCompliance,
+    User,
+)
 
 # ---------------------------------------------------------------------------
 # SQLite compatibility hooks for PostgreSQL-specific column types & defaults.
@@ -100,10 +117,124 @@ def _on_patient_session_before_insert(mapper, connection, target):
         target.created_at = datetime.now(timezone.utc)
 
 
+@event.listens_for(PatientPreference, "before_insert")
+def _on_patient_preference_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(PatientFoodLog, "before_insert")
+def _on_patient_food_log_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(PatientWeeklyCompliance, "before_insert")
+def _on_patient_weekly_compliance_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(PatientQuarterlyHealthSnapshot, "before_insert")
+def _on_patient_quarterly_snapshot_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(Notification, "before_insert")
+def _on_notification_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(NotificationPreference, "before_insert")
+def _on_notification_pref_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.updated_at is None:
+        target.updated_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(DeviceToken, "before_insert")
+def _on_device_token_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.last_seen_at is None:
+        target.last_seen_at = now
+    if target.created_at is None:
+        target.created_at = now
+
+
 @event.listens_for(HealthSurvey, "before_insert")
 def _on_health_survey_before_insert(mapper, connection, target):
     if target.id is None:
         target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(Doctor, "before_insert")
+def _on_doctor_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(DoctorPatientAssignment, "before_insert")
+def _on_assignment_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.assigned_at is None:
+        target.assigned_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(AiPrediction, "before_insert")
+def _on_ai_prediction_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
+
+
+@event.listens_for(DoctorDietaryRecommendation, "before_insert")
+def _on_doc_rec_before_insert(mapper, connection, target):
+    now = datetime.now(timezone.utc)
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.status is None:
+        target.status = "DRAFT"
+    if target.created_at is None:
+        target.created_at = now
+    if target.updated_at is None:
+        target.updated_at = now
+
+
+@event.listens_for(DoctorRecommendationMeal, "before_insert")
+def _on_doc_rec_meal_before_insert(mapper, connection, target):
+    if target.id is None:
+        target.id = uuid.uuid4()
+    if target.sort_order is None:
+        target.sort_order = 0
+    if target.created_at is None:
+        target.created_at = datetime.now(timezone.utc)
     if target.created_at is None:
         target.created_at = datetime.now(timezone.utc)
 

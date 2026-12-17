@@ -99,10 +99,16 @@ class SessionManager internal constructor(
     )
 
     @Synchronized
-    fun saveSession(patientId: String, accessToken: String) {
+    fun saveSession(patientId: String, accessToken: String, role: String = "patient") {
         val encryptedToken = cipher.encrypt(accessToken)
         store.putString(KEY_PATIENT_ID, patientId)
         store.putString(KEY_ENCRYPTED_TOKEN, encryptedToken)
+        store.putString(KEY_ROLE, role)
+    }
+
+    @Synchronized
+    fun getRole(): String? {
+        return store.getString(KEY_ROLE)?.takeIf { it.isNotBlank() }
     }
 
     @Synchronized
@@ -134,5 +140,6 @@ class SessionManager internal constructor(
         private const val PREFS_NAME = "nutricare_secure_session"
         private const val KEY_PATIENT_ID = "patient_id"
         private const val KEY_ENCRYPTED_TOKEN = "encrypted_access_token"
+        private const val KEY_ROLE = "session_role"
     }
 }

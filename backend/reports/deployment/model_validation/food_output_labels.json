@@ -1,0 +1,1108 @@
+{
+    "project": "NutriCare AI",
+    "step": 49,
+    "generated_at": "2026-12-15T07:11:23.716892+00:00",
+    "model_name": "food_recommendation",
+    "status": "SUCCESS",
+    "estimator": "LGBMClassifier",
+    "model_file": "models\\optimized\\model1_food\\food_recommendation_model.joblib",
+    "model_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+    "model_file_unchanged": true,
+    "metadata_file": "models\\optimized\\model1_food\\model_metadata.json",
+    "metadata_sha256": "135f7adf2f54aa9beb7865823149050c3fd141eea575031d8f2eb7acc913f77c",
+    "feature_count": 28,
+    "dataset_information": {
+        "training_file": "data\\splits\\model1_food\\train.csv",
+        "training_file_sha256": "642065222484f1c86cecbffe8b3ee356d0ec3ec6bfa623f20475854c961db0e5",
+        "training_rows": 209403,
+        "target_dtype": "int64",
+        "missing_target_values": 0,
+        "training_file_unchanged": true,
+        "row_count_matches_metadata": true,
+        "exact_fit_provenance_verified": false
+    },
+    "output_definition": {
+        "task_type": "binary_classification",
+        "target_column": "ordered",
+        "model_task": "Synthetic food ordering preference ranking",
+        "output_type": "integer_class_identifier",
+        "output_classes": [
+            0,
+            1
+        ],
+        "class_mapping": {
+            "0": "not_ordered",
+            "1": "ordered"
+        },
+        "class_mapping_status": "VERIFIED_FROM_SOURCE",
+        "class_identifiers_verified": true,
+        "target_distribution": {
+            "0": {
+                "count": 193847,
+                "percentage": 92.5712621118131
+            },
+            "1": {
+                "count": 15556,
+                "percentage": 7.428737888186893
+            }
+        },
+        "probability_supported": true,
+        "probability_class_order": [
+            0,
+            1
+        ],
+        "probability_range": [
+            0.0,
+            1.0
+        ],
+        "probability_calibrated": false,
+        "ranking_score_definition": "Model probability assigned to class 1 (ordered).",
+        "clinical_food_suitability_prediction": false,
+        "prediction_accuracy_from_probability": false,
+        "verification_status": "SUCCESS",
+        "class_mapping_verified": true,
+        "positive_class": 1,
+        "negative_class": 0
+    },
+    "source_code_evidence": [
+        {
+            "file": "src\\09_prepare_interactions.py",
+            "status": "FOUND",
+            "sha256": "1a8a8ec955d5b2124010cc02c6e518d7df4fa9bc3fe80ed5074c05d3e0db5443",
+            "matched_lines": 10,
+            "evidence": [
+                {
+                    "line_number": 45,
+                    "matched_line": "\"final_ordered\"",
+                    "context": [
+                        {
+                            "line": 43,
+                            "code": "    \"context_season\","
+                        },
+                        {
+                            "line": 44,
+                            "code": "    \"action\","
+                        },
+                        {
+                            "line": 45,
+                            "code": "    \"final_ordered\""
+                        },
+                        {
+                            "line": 46,
+                            "code": "]"
+                        },
+                        {
+                            "line": 47,
+                            "code": ""
+                        },
+                        {
+                            "line": 48,
+                            "code": "# 3. Initialize temporary duplicate tracker"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 106,
+                    "matched_line": "chunk[\"ordered\"] = (",
+                    "context": [
+                        {
+                            "line": 104,
+                            "code": "        # 5. Convert prediction target"
+                        },
+                        {
+                            "line": 105,
+                            "code": ""
+                        },
+                        {
+                            "line": 106,
+                            "code": "        chunk[\"ordered\"] = ("
+                        },
+                        {
+                            "line": 107,
+                            "code": "            chunk[\"final_ordered\"]"
+                        },
+                        {
+                            "line": 108,
+                            "code": "            .str.lower()"
+                        },
+                        {
+                            "line": 109,
+                            "code": "            .map({"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 107,
+                    "matched_line": "chunk[\"final_ordered\"]",
+                    "context": [
+                        {
+                            "line": 105,
+                            "code": ""
+                        },
+                        {
+                            "line": 106,
+                            "code": "        chunk[\"ordered\"] = ("
+                        },
+                        {
+                            "line": 107,
+                            "code": "            chunk[\"final_ordered\"]"
+                        },
+                        {
+                            "line": 108,
+                            "code": "            .str.lower()"
+                        },
+                        {
+                            "line": 109,
+                            "code": "            .map({"
+                        },
+                        {
+                            "line": 110,
+                            "code": "                \"true\": 1,"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 135,
+                    "matched_line": "subset=selected_columns + [\"ordered\"]",
+                    "context": [
+                        {
+                            "line": 133,
+                            "code": ""
+                        },
+                        {
+                            "line": 134,
+                            "code": "        chunk = chunk.dropna("
+                        },
+                        {
+                            "line": 135,
+                            "code": "            subset=selected_columns + [\"ordered\"]"
+                        },
+                        {
+                            "line": 136,
+                            "code": "        )"
+                        },
+                        {
+                            "line": 137,
+                            "code": ""
+                        },
+                        {
+                            "line": 138,
+                            "code": "        chunk = chunk["
+                        }
+                    ]
+                },
+                {
+                    "line_number": 181,
+                    "matched_line": "chunk[\"ordered\"] = (",
+                    "context": [
+                        {
+                            "line": 179,
+                            "code": "        # 8. Final target and provenance"
+                        },
+                        {
+                            "line": 180,
+                            "code": ""
+                        },
+                        {
+                            "line": 181,
+                            "code": "        chunk[\"ordered\"] = ("
+                        },
+                        {
+                            "line": 182,
+                            "code": "            chunk[\"ordered\"].astype(int)"
+                        },
+                        {
+                            "line": 183,
+                            "code": "        )"
+                        },
+                        {
+                            "line": 184,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 182,
+                    "matched_line": "chunk[\"ordered\"].astype(int)",
+                    "context": [
+                        {
+                            "line": 180,
+                            "code": ""
+                        },
+                        {
+                            "line": 181,
+                            "code": "        chunk[\"ordered\"] = ("
+                        },
+                        {
+                            "line": 182,
+                            "code": "            chunk[\"ordered\"].astype(int)"
+                        },
+                        {
+                            "line": 183,
+                            "code": "        )"
+                        },
+                        {
+                            "line": 184,
+                            "code": ""
+                        },
+                        {
+                            "line": 185,
+                            "code": "        chunk = chunk.drop("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 186,
+                    "matched_line": "columns=[\"final_ordered\"]",
+                    "context": [
+                        {
+                            "line": 184,
+                            "code": ""
+                        },
+                        {
+                            "line": 185,
+                            "code": "        chunk = chunk.drop("
+                        },
+                        {
+                            "line": 186,
+                            "code": "            columns=[\"final_ordered\"]"
+                        },
+                        {
+                            "line": 187,
+                            "code": "        )"
+                        },
+                        {
+                            "line": 188,
+                            "code": ""
+                        },
+                        {
+                            "line": 189,
+                            "code": "        chunk[\"is_synthetic\"] = True"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 204,
+                    "matched_line": "chunk[\"ordered\"].value_counts().items()",
+                    "context": [
+                        {
+                            "line": 202,
+                            "code": ""
+                        },
+                        {
+                            "line": 203,
+                            "code": "        for key, value in ("
+                        },
+                        {
+                            "line": 204,
+                            "code": "            chunk[\"ordered\"].value_counts().items()"
+                        },
+                        {
+                            "line": 205,
+                            "code": "        ):"
+                        },
+                        {
+                            "line": 206,
+                            "code": "            target_counts[key] = ("
+                        },
+                        {
+                            "line": 207,
+                            "code": "                target_counts.get(key, 0) + int(value)"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 243,
+                    "matched_line": "\"ordered_count\": target_counts.get(1, 0),",
+                    "context": [
+                        {
+                            "line": 241,
+                            "code": "    \"invalid_rows\": invalid_rows,"
+                        },
+                        {
+                            "line": 242,
+                            "code": "    \"duplicate_ids_removed\": duplicate_rows,"
+                        },
+                        {
+                            "line": 243,
+                            "code": "    \"ordered_count\": target_counts.get(1, 0),"
+                        },
+                        {
+                            "line": 244,
+                            "code": "    \"not_ordered_count\": target_counts.get(0, 0)"
+                        },
+                        {
+                            "line": 245,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 246,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 244,
+                    "matched_line": "\"not_ordered_count\": target_counts.get(0, 0)",
+                    "context": [
+                        {
+                            "line": 242,
+                            "code": "    \"duplicate_ids_removed\": duplicate_rows,"
+                        },
+                        {
+                            "line": 243,
+                            "code": "    \"ordered_count\": target_counts.get(1, 0),"
+                        },
+                        {
+                            "line": 244,
+                            "code": "    \"not_ordered_count\": target_counts.get(0, 0)"
+                        },
+                        {
+                            "line": 245,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 246,
+                            "code": ""
+                        },
+                        {
+                            "line": 247,
+                            "code": "summary.to_csv("
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\13_food_feature_engineering.py",
+            "status": "FOUND",
+            "sha256": "db869ded2769271d719ed494e60dede30093573c1d2b1f3119944521b0f8a19f",
+            "matched_lines": 10,
+            "evidence": [
+                {
+                    "line_number": 85,
+                    "matched_line": "foods.groupby(\"dish_name\")[\"cuisine_type\"]",
+                    "context": [
+                        {
+                            "line": 83,
+                            "code": ""
+                        },
+                        {
+                            "line": 84,
+                            "code": "cuisine_counts = ("
+                        },
+                        {
+                            "line": 85,
+                            "code": "    foods.groupby(\"dish_name\")[\"cuisine_type\"]"
+                        },
+                        {
+                            "line": 86,
+                            "code": "    .nunique()"
+                        },
+                        {
+                            "line": 87,
+                            "code": ")"
+                        },
+                        {
+                            "line": 88,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 121,
+                    "matched_line": "\"ordered\"",
+                    "context": [
+                        {
+                            "line": 119,
+                            "code": "    \"context_day\","
+                        },
+                        {
+                            "line": 120,
+                            "code": "    \"context_season\","
+                        },
+                        {
+                            "line": 121,
+                            "code": "    \"ordered\""
+                        },
+                        {
+                            "line": 122,
+                            "code": "]"
+                        },
+                        {
+                            "line": 123,
+                            "code": ""
+                        },
+                        {
+                            "line": 124,
+                            "code": "sampled_chunks = []"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 176,
+                    "matched_line": "interactions[\"ordered\"] = pd.to_numeric(",
+                    "context": [
+                        {
+                            "line": 174,
+                            "code": "# 5. Validate target and timestamp"
+                        },
+                        {
+                            "line": 175,
+                            "code": ""
+                        },
+                        {
+                            "line": 176,
+                            "code": "interactions[\"ordered\"] = pd.to_numeric("
+                        },
+                        {
+                            "line": 177,
+                            "code": "    interactions[\"ordered\"],"
+                        },
+                        {
+                            "line": 178,
+                            "code": "    errors=\"coerce\""
+                        },
+                        {
+                            "line": 179,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 177,
+                    "matched_line": "interactions[\"ordered\"],",
+                    "context": [
+                        {
+                            "line": 175,
+                            "code": ""
+                        },
+                        {
+                            "line": 176,
+                            "code": "interactions[\"ordered\"] = pd.to_numeric("
+                        },
+                        {
+                            "line": 177,
+                            "code": "    interactions[\"ordered\"],"
+                        },
+                        {
+                            "line": 178,
+                            "code": "    errors=\"coerce\""
+                        },
+                        {
+                            "line": 179,
+                            "code": ")"
+                        },
+                        {
+                            "line": 180,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 188,
+                    "matched_line": "interactions[\"ordered\"].isin([0, 1])",
+                    "context": [
+                        {
+                            "line": 186,
+                            "code": ""
+                        },
+                        {
+                            "line": 187,
+                            "code": "interactions = interactions["
+                        },
+                        {
+                            "line": 188,
+                            "code": "    interactions[\"ordered\"].isin([0, 1])"
+                        },
+                        {
+                            "line": 189,
+                            "code": "].copy()"
+                        },
+                        {
+                            "line": 190,
+                            "code": ""
+                        },
+                        {
+                            "line": 191,
+                            "code": "interactions = interactions.dropna("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 267,
+                    "matched_line": "df[\"ordered\"] = df[\"ordered\"].astype(int)",
+                    "context": [
+                        {
+                            "line": 265,
+                            "code": "# 9. Preserve data provenance"
+                        },
+                        {
+                            "line": 266,
+                            "code": ""
+                        },
+                        {
+                            "line": 267,
+                            "code": "df[\"ordered\"] = df[\"ordered\"].astype(int)"
+                        },
+                        {
+                            "line": 268,
+                            "code": "df[\"is_synthetic\"] = True"
+                        },
+                        {
+                            "line": 269,
+                            "code": "df[\"data_source\"] = \"NutriRecIndia19M\""
+                        },
+                        {
+                            "line": 270,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 307,
+                    "matched_line": "\"ordered_count\": int(df[\"ordered\"].eq(1).sum()),",
+                    "context": [
+                        {
+                            "line": 305,
+                            "code": "    \"unmatched_food_records\": unmatched_foods,"
+                        },
+                        {
+                            "line": 306,
+                            "code": "    \"ambiguous_dishes\": len(ambiguous_dishes),"
+                        },
+                        {
+                            "line": 307,
+                            "code": "    \"ordered_count\": int(df[\"ordered\"].eq(1).sum()),"
+                        },
+                        {
+                            "line": 308,
+                            "code": "    \"not_ordered_count\": int(df[\"ordered\"].eq(0).sum())"
+                        },
+                        {
+                            "line": 309,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 310,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 308,
+                    "matched_line": "\"not_ordered_count\": int(df[\"ordered\"].eq(0).sum())",
+                    "context": [
+                        {
+                            "line": 306,
+                            "code": "    \"ambiguous_dishes\": len(ambiguous_dishes),"
+                        },
+                        {
+                            "line": 307,
+                            "code": "    \"ordered_count\": int(df[\"ordered\"].eq(1).sum()),"
+                        },
+                        {
+                            "line": 308,
+                            "code": "    \"not_ordered_count\": int(df[\"ordered\"].eq(0).sum())"
+                        },
+                        {
+                            "line": 309,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 310,
+                            "code": ""
+                        },
+                        {
+                            "line": 311,
+                            "code": "summary.to_csv("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 325,
+                    "matched_line": "print(df[\"ordered\"].value_counts().to_string())",
+                    "context": [
+                        {
+                            "line": 323,
+                            "code": ""
+                        },
+                        {
+                            "line": 324,
+                            "code": "print(\"\\nTARGET DISTRIBUTION\")"
+                        },
+                        {
+                            "line": 325,
+                            "code": "print(df[\"ordered\"].value_counts().to_string())"
+                        },
+                        {
+                            "line": 326,
+                            "code": ""
+                        },
+                        {
+                            "line": 327,
+                            "code": "print(\"\\nTARGET PERCENTAGE\")"
+                        },
+                        {
+                            "line": 328,
+                            "code": "print("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 329,
+                    "matched_line": "(df[\"ordered\"].value_counts(normalize=True) * 100)",
+                    "context": [
+                        {
+                            "line": 327,
+                            "code": "print(\"\\nTARGET PERCENTAGE\")"
+                        },
+                        {
+                            "line": 328,
+                            "code": "print("
+                        },
+                        {
+                            "line": 329,
+                            "code": "    (df[\"ordered\"].value_counts(normalize=True) * 100)"
+                        },
+                        {
+                            "line": 330,
+                            "code": "    .round(2)"
+                        },
+                        {
+                            "line": 331,
+                            "code": "    .to_string()"
+                        },
+                        {
+                            "line": 332,
+                            "code": ")"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\17_train_food_model.py",
+            "status": "FOUND",
+            "sha256": "f316b93d8625ca8f2987f1dbc6e863d51c4b5ed4ec7635c987d36071f80a81f3",
+            "matched_lines": 6,
+            "evidence": [
+                {
+                    "line_number": 46,
+                    "matched_line": "TARGET = \"ordered\"",
+                    "context": [
+                        {
+                            "line": 44,
+                            "code": ""
+                        },
+                        {
+                            "line": 45,
+                            "code": "RANDOM_STATE = 42"
+                        },
+                        {
+                            "line": 46,
+                            "code": "TARGET = \"ordered\""
+                        },
+                        {
+                            "line": 47,
+                            "code": ""
+                        },
+                        {
+                            "line": 48,
+                            "code": "print(\"=\" * 65)"
+                        },
+                        {
+                            "line": 49,
+                            "code": "print(\"NUTRICARE AI - FOOD MODEL TRAINING\")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 399,
+                    "matched_line": "probabilities = pipeline.predict_proba(",
+                    "context": [
+                        {
+                            "line": 397,
+                            "code": "    )"
+                        },
+                        {
+                            "line": 398,
+                            "code": ""
+                        },
+                        {
+                            "line": 399,
+                            "code": "    probabilities = pipeline.predict_proba("
+                        },
+                        {
+                            "line": 400,
+                            "code": "        X_validation"
+                        },
+                        {
+                            "line": 401,
+                            "code": "    )[:, 1]"
+                        },
+                        {
+                            "line": 402,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 517,
+                    "matched_line": ").sort_values(",
+                    "context": [
+                        {
+                            "line": 515,
+                            "code": "results_df = pd.DataFrame("
+                        },
+                        {
+                            "line": 516,
+                            "code": "    results"
+                        },
+                        {
+                            "line": 517,
+                            "code": ").sort_values("
+                        },
+                        {
+                            "line": 518,
+                            "code": "    \"average_precision\","
+                        },
+                        {
+                            "line": 519,
+                            "code": "    ascending=False"
+                        },
+                        {
+                            "line": 520,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 621,
+                    "matched_line": "\"probability_calibrated\": False,",
+                    "context": [
+                        {
+                            "line": 619,
+                            "code": "    \"clinical_validation\": False,"
+                        },
+                        {
+                            "line": 620,
+                            "code": ""
+                        },
+                        {
+                            "line": 621,
+                            "code": "    \"probability_calibrated\": False,"
+                        },
+                        {
+                            "line": 622,
+                            "code": ""
+                        },
+                        {
+                            "line": 623,
+                            "code": "    \"test_evaluation_completed\": False,"
+                        },
+                        {
+                            "line": 624,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 655,
+                    "matched_line": "loaded_model.predict_proba(sample)[:, 1]",
+                    "context": [
+                        {
+                            "line": 653,
+                            "code": ""
+                        },
+                        {
+                            "line": 654,
+                            "code": "sample_probabilities = ("
+                        },
+                        {
+                            "line": 655,
+                            "code": "    loaded_model.predict_proba(sample)[:, 1]"
+                        },
+                        {
+                            "line": 656,
+                            "code": ")"
+                        },
+                        {
+                            "line": 657,
+                            "code": ""
+                        },
+                        {
+                            "line": 658,
+                            "code": "sample_output = pd.DataFrame({"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 665,
+                    "matched_line": "\"actual_ordered\":",
+                    "context": [
+                        {
+                            "line": 663,
+                            "code": "        .values,"
+                        },
+                        {
+                            "line": 664,
+                            "code": ""
+                        },
+                        {
+                            "line": 665,
+                            "code": "    \"actual_ordered\":"
+                        },
+                        {
+                            "line": 666,
+                            "code": "        y_validation.head(5).values,"
+                        },
+                        {
+                            "line": 667,
+                            "code": ""
+                        },
+                        {
+                            "line": 668,
+                            "code": "    \"preference_score\":"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\22_optimize_food_model.py",
+            "status": "FOUND",
+            "sha256": "13d42d44d18e0d2711d34d654a488db55de418435f946e5e8a621e53228b9ca2",
+            "matched_lines": 6,
+            "evidence": [
+                {
+                    "line_number": 66,
+                    "matched_line": "TARGET = \"ordered\"",
+                    "context": [
+                        {
+                            "line": 64,
+                            "code": "N_JOBS = 2"
+                        },
+                        {
+                            "line": 65,
+                            "code": ""
+                        },
+                        {
+                            "line": 66,
+                            "code": "TARGET = \"ordered\""
+                        },
+                        {
+                            "line": 67,
+                            "code": ""
+                        },
+                        {
+                            "line": 68,
+                            "code": "optuna.logging.set_verbosity("
+                        },
+                        {
+                            "line": 69,
+                            "code": "    optuna.logging.WARNING"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 175,
+                    "matched_line": "\"ordered\",",
+                    "context": [
+                        {
+                            "line": 173,
+                            "code": "blocked_features = {"
+                        },
+                        {
+                            "line": 174,
+                            "code": "    \"user_id\","
+                        },
+                        {
+                            "line": 175,
+                            "code": "    \"ordered\","
+                        },
+                        {
+                            "line": 176,
+                            "code": "    \"action\","
+                        },
+                        {
+                            "line": 177,
+                            "code": "    \"final_order\","
+                        },
+                        {
+                            "line": 178,
+                            "code": "    \"final_order_flag\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 389,
+                    "matched_line": "scores = model.predict_proba(",
+                    "context": [
+                        {
+                            "line": 387,
+                            "code": "    ).index(1)"
+                        },
+                        {
+                            "line": 388,
+                            "code": ""
+                        },
+                        {
+                            "line": 389,
+                            "code": "    scores = model.predict_proba("
+                        },
+                        {
+                            "line": 390,
+                            "code": "        X_validation"
+                        },
+                        {
+                            "line": 391,
+                            "code": "    )[:, positive_index]"
+                        },
+                        {
+                            "line": 392,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 861,
+                    "matched_line": ").sort_values(",
+                    "context": [
+                        {
+                            "line": 859,
+                            "code": "results_df = pd.DataFrame("
+                        },
+                        {
+                            "line": 860,
+                            "code": "    results"
+                        },
+                        {
+                            "line": 861,
+                            "code": ").sort_values("
+                        },
+                        {
+                            "line": 862,
+                            "code": ""
+                        },
+                        {
+                            "line": 863,
+                            "code": "    \"average_precision\","
+                        },
+                        {
+                            "line": 864,
+                            "code": "    ascending=False"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1015,
+                    "matched_line": "before = best_model.predict_proba(",
+                    "context": [
+                        {
+                            "line": 1013,
+                            "code": "sample = X_validation.head(20)"
+                        },
+                        {
+                            "line": 1014,
+                            "code": ""
+                        },
+                        {
+                            "line": 1015,
+                            "code": "before = best_model.predict_proba("
+                        },
+                        {
+                            "line": 1016,
+                            "code": "    sample"
+                        },
+                        {
+                            "line": 1017,
+                            "code": ")"
+                        },
+                        {
+                            "line": 1018,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1019,
+                    "matched_line": "after = loaded_model.predict_proba(",
+                    "context": [
+                        {
+                            "line": 1017,
+                            "code": ")"
+                        },
+                        {
+                            "line": 1018,
+                            "code": ""
+                        },
+                        {
+                            "line": 1019,
+                            "code": "after = loaded_model.predict_proba("
+                        },
+                        {
+                            "line": 1020,
+                            "code": "    sample"
+                        },
+                        {
+                            "line": 1021,
+                            "code": ")"
+                        },
+                        {
+                            "line": 1022,
+                            "code": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "missing_source_files": [],
+    "source_semantic_review_completed": false,
+    "metadata_safety_flags": {
+        "is_synthetic": true,
+        "clinical_validation": false,
+        "deployment_ready": false,
+        "fresh_holdout_required": true
+    },
+    "metadata_consistency_notes": [],
+    "validation_dataset_used": false,
+    "test_dataset_used": false,
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "clinical_use_allowed": false,
+    "finalized_at": "2026-12-15T07:17:08.297306+00:00",
+    "food_binary_semantics_review_completed": true,
+    "binary_label_source_evidence": {
+        "file": "src/09_prepare_interactions.py",
+        "sha256": "1a8a8ec955d5b2124010cc02c6e518d7df4fa9bc3fe80ed5074c05d3e0db5443",
+        "checks": {
+            "original_target": {
+                "status": "PASS",
+                "line": 107,
+                "code": "chunk[\"final_ordered\"]"
+            },
+            "true_mapping": {
+                "status": "PASS",
+                "line": 110,
+                "code": "\"true\": 1"
+            },
+            "false_mapping": {
+                "status": "PASS",
+                "line": 111,
+                "code": "\"false\": 0"
+            },
+            "ordered_count": {
+                "status": "PASS",
+                "line": 243,
+                "code": "\"ordered_count\": target_counts.get(1, 0)"
+            },
+            "not_ordered_count": {
+                "status": "PASS",
+                "line": 244,
+                "code": "\"not_ordered_count\": target_counts.get(0, 0)"
+            }
+        }
+    }
+}

@@ -10,8 +10,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
 import com.example.nutricare.AppLogo
 import com.example.nutricare.ui.auth.AuthViewModel
 
@@ -47,12 +45,12 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         Surface(
-            color = BadgeBg,
+            color = MaterialTheme.colorScheme.primaryContainer,
             shape = RoundedCornerShape(16.dp)
         ) {
             Text(
                 text = "PATIENT DASHBOARD",
-                color = DarkGreen,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -65,7 +63,7 @@ fun HomeScreen(
             text = "Welcome back,\n$displayName",
             fontSize = 28.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = DarkGreen,
+            color = MaterialTheme.colorScheme.primary,
             lineHeight = 34.sp
         )
 
@@ -74,12 +72,15 @@ fun HomeScreen(
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(text = "Your AI Nutrition Plan", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = DarkGreen)
+                Text(text = "Your AI Nutrition Plan", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "Personalized recommendations based on your health profile are ready.", fontSize = 14.sp, color = Color.DarkGray)
+                Text(text = "Personalized recommendations based on your health profile are ready.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 

@@ -20,8 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.AppLogo
-import com.example.nutricare.BadgeBg
-import com.example.nutricare.DarkGreen
+import com.example.nutricare.ui.theme.LocalNutriCareSemanticColors
 
 enum class DashboardTab(val title: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
@@ -39,6 +38,7 @@ fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     onNavigateToHealthSurvey: () -> Unit,
     onNavigateToDietSurvey: () -> Unit,
+    onNavigateToRecommendations: () -> Unit = {},
     onNavigateToDietPlan: () -> Unit,
     onNavigateToDailyTracking: () -> Unit,
     onNavigateToChatbot: () -> Unit,
@@ -68,7 +68,7 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = "Notifications",
-                                tint = DarkGreen
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -76,7 +76,7 @@ fun DashboardScreen(
                         Icon(
                             imageVector = Icons.Default.ExitToApp,
                             contentDescription = "Logout",
-                            tint = DarkGreen
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 },
@@ -95,12 +95,12 @@ fun DashboardScreen(
 
             // Welcome Section
             Surface(
-                color = BadgeBg,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = "PATIENT DASHBOARD",
-                    color = DarkGreen,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -113,7 +113,7 @@ fun DashboardScreen(
                 text = "Welcome back,\n${user?.name?.ifBlank { "Patient" } ?: "Patient"}",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = DarkGreen,
+                color = MaterialTheme.colorScheme.primary,
                 lineHeight = 34.sp
             )
 
@@ -122,7 +122,7 @@ fun DashboardScreen(
             Text(
                 text = user?.email ?: "",
                 fontSize = 14.sp,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -131,7 +131,10 @@ fun DashboardScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkGreen)
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -143,13 +146,13 @@ fun DashboardScreen(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f)),
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -161,13 +164,13 @@ fun DashboardScreen(
                             text = user?.name?.ifBlank { "NutriCare Patient" } ?: "NutriCare Patient",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Account Role: ${user?.role?.uppercase() ?: "PATIENT"}",
                             fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
                     }
                 }
@@ -179,7 +182,7 @@ fun DashboardScreen(
                 text = "Survey & Health Status",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -218,7 +221,18 @@ fun DashboardScreen(
                 text = "Nutrition & Daily Care",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = DarkGreen
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Doctor-Authored Dietary Recommendations Card
+            DashboardActionCard(
+                title = "Doctor Dietary Recommendations",
+                description = "View personalized dietary plans authored and submitted by your doctor.",
+                icon = Icons.Default.List,
+                containerColor = MaterialTheme.colorScheme.surface,
+                onClick = onNavigateToRecommendations
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -228,7 +242,7 @@ fun DashboardScreen(
                 title = "My Diet Plan",
                 description = "Access personalized AI meal recommendations and daily food guidelines.",
                 icon = Icons.Default.DateRange,
-                containerColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 onClick = onNavigateToDietPlan
             )
 
@@ -239,7 +253,7 @@ fun DashboardScreen(
                 title = "Daily Progress Tracking",
                 description = "Log your daily meals, hydration, and nutritional progress.",
                 icon = Icons.Default.Check,
-                containerColor = Color.White,
+                containerColor = MaterialTheme.colorScheme.surface,
                 onClick = onNavigateToDailyTracking
             )
 
@@ -250,18 +264,19 @@ fun DashboardScreen(
                 title = "AI Nutrition Assistant",
                 description = "Ask questions about food options, diet plans, and health tips.",
                 icon = Icons.Default.Send,
-                containerColor = BadgeBg,
-                iconTint = DarkGreen,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onNavigateToChatbot
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
             // Disclaimer Notice
+            val semantic = LocalNutriCareSemanticColors.current
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                colors = CardDefaults.cardColors(containerColor = semantic.warningContainer)
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -270,14 +285,14 @@ fun DashboardScreen(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = "Disclaimer",
-                        tint = Color(0xFFF57F17),
+                        tint = semantic.onWarningContainer,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "NutriCare AI recommendations are provided for nutrition decision support and do not replace professional clinical medical advice.",
                         fontSize = 12.sp,
-                        color = Color(0xFF5D4037),
+                        color = semantic.onWarningContainer,
                         lineHeight = 16.sp
                     )
                 }
@@ -297,10 +312,14 @@ fun StatusCard(
     buttonText: String,
     onClick: () -> Unit
 ) {
+    val semantic = LocalNutriCareSemanticColors.current
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -313,16 +332,16 @@ fun StatusCard(
                     text = title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Surface(
-                    color = if (isCompleted) Color(0xFFE8F5E9) else Color(0xFFFFF3E0),
+                    color = if (isCompleted) semantic.successContainer else semantic.warningContainer,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = subtitle,
-                        color = if (isCompleted) Color(0xFF2E7D32) else Color(0xFFE65100),
+                        color = if (isCompleted) semantic.onSuccessContainer else semantic.onWarningContainer,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -335,7 +354,7 @@ fun StatusCard(
             Text(
                 text = description,
                 fontSize = 13.sp,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 18.sp
             )
 
@@ -344,7 +363,8 @@ fun StatusCard(
             Button(
                 onClick = onClick,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isCompleted) DarkGreen else Color(0xFF2E7D32)
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -361,7 +381,7 @@ fun DashboardActionCard(
     description: String,
     icon: ImageVector,
     containerColor: Color,
-    iconTint: Color = DarkGreen,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
     onClick: () -> Unit
 ) {
     Card(
@@ -369,7 +389,10 @@ fun DashboardActionCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
@@ -380,7 +403,7 @@ fun DashboardActionCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(BadgeBg),
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -398,13 +421,13 @@ fun DashboardActionCard(
                     text = title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = description,
                     fontSize = 13.sp,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
             }
@@ -414,7 +437,7 @@ fun DashboardActionCard(
             Icon(
                 imageVector = Icons.Default.ArrowForward,
                 contentDescription = null,
-                tint = Color.Gray,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }

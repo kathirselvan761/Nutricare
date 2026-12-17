@@ -1,0 +1,1177 @@
+{
+    "project": "NutriCare AI",
+    "step": 49,
+    "generated_at": "2026-12-15T07:11:23.893137+00:00",
+    "model_name": "dietary_compliance",
+    "status": "SUCCESS",
+    "estimator": "LGBMRegressor",
+    "model_file": "models\\optimized\\model2_compliance\\dietary_compliance_model.joblib",
+    "model_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+    "model_file_unchanged": true,
+    "metadata_file": "models\\optimized\\model2_compliance\\model_metadata.json",
+    "metadata_sha256": "e2a2380d1472756c92c72732b51177d0fbfbc2eec28946238c3ef4644b53049c",
+    "feature_count": 8,
+    "dataset_information": {
+        "training_file": "data\\splits\\model2_compliance\\train.csv",
+        "training_file_sha256": "f3bf658a607b5288b19c44fed6d599793cb15ec1caa9e1bc6a44a18a2291f7b0",
+        "training_rows": 141780,
+        "target_dtype": "float64",
+        "missing_target_values": 0,
+        "training_file_unchanged": true,
+        "row_count_matches_metadata": true,
+        "exact_fit_provenance_verified": false
+    },
+    "output_definition": {
+        "task_type": "regression",
+        "target_column": "next_week_compliance",
+        "model_task": "Synthetic next-week dietary compliance prediction",
+        "prediction_horizon": "next_week",
+        "output_type": "floating_point_number",
+        "output_unit": "decimal_compliance_score",
+        "observed_target_minimum": 0.0,
+        "observed_target_maximum": 1.0,
+        "target_mean": 0.7557497037663986,
+        "target_median": 0.783,
+        "target_standard_deviation": 0.17385294201639823,
+        "configured_output_range": [
+            0.0,
+            1.0
+        ],
+        "raw_regressor_output_guaranteed_bounded": false,
+        "prediction_clipping_required": true,
+        "clipping_formula": "float(np.clip(raw_prediction, 0.0, 1.0))",
+        "percentage_conversion": "clipped_prediction * 100",
+        "probability_supported": false,
+        "confidence_score_supported": false,
+        "actual_api_clipping_verified": false,
+        "historical_formula_verified": false,
+        "verification_status": "SUCCESS"
+    },
+    "source_code_evidence": [
+        {
+            "file": "src\\10_prepare_weekly_nutrition.py",
+            "status": "FOUND",
+            "sha256": "c299dd91187b60236bec2164f124c39068a6fb37b464eef3168f86b35857c811",
+            "matched_lines": 0,
+            "evidence": []
+        },
+        {
+            "file": "src\\14_compliance_feature_engineering.py",
+            "status": "FOUND",
+            "sha256": "2ad9e45a89477f91ca1aa91b1d3a22c4f074c59984f0642617711ffd76e71040",
+            "matched_lines": 19,
+            "evidence": [
+                {
+                    "line_number": 23,
+                    "matched_line": "TARGET = \"health_compliance_rate\"",
+                    "context": [
+                        {
+                            "line": 21,
+                            "code": "INPUT_FILE = INPUT_DIR / \"weekly_nutrition.csv\""
+                        },
+                        {
+                            "line": 22,
+                            "code": ""
+                        },
+                        {
+                            "line": 23,
+                            "code": "TARGET = \"health_compliance_rate\""
+                        },
+                        {
+                            "line": 24,
+                            "code": ""
+                        },
+                        {
+                            "line": 25,
+                            "code": "print(\"=\" * 65)"
+                        },
+                        {
+                            "line": 26,
+                            "code": "print(\"NUTRICARE AI - COMPLIANCE FEATURE ENGINEERING\")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 136,
+                    "matched_line": "\"meals_ordered\",",
+                    "context": [
+                        {
+                            "line": 134,
+                            "code": "    \"avg_stress_level\","
+                        },
+                        {
+                            "line": 135,
+                            "code": "    \"meals_logged\","
+                        },
+                        {
+                            "line": 136,
+                            "code": "    \"meals_ordered\","
+                        },
+                        {
+                            "line": 137,
+                            "code": "    \"meals_cooked\","
+                        },
+                        {
+                            "line": 138,
+                            "code": "    \"avg_calories\","
+                        },
+                        {
+                            "line": 139,
+                            "code": "    \"avg_gi\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 217,
+                    "matched_line": ".groupby(key_columns)[TARGET]",
+                    "context": [
+                        {
+                            "line": 215,
+                            "code": "conflict_report = ("
+                        },
+                        {
+                            "line": 216,
+                            "code": "    duplicate_records"
+                        },
+                        {
+                            "line": 217,
+                            "code": "    .groupby(key_columns)[TARGET]"
+                        },
+                        {
+                            "line": 218,
+                            "code": "    .agg("
+                        },
+                        {
+                            "line": 219,
+                            "code": "        record_count=\"size\","
+                        },
+                        {
+                            "line": 220,
+                            "code": "        minimum_compliance=\"min\","
+                        }
+                    ]
+                },
+                {
+                    "line_number": 255,
+                    "matched_line": "df.groupby(",
+                    "context": [
+                        {
+                            "line": 253,
+                            "code": ""
+                        },
+                        {
+                            "line": 254,
+                            "code": "df = ("
+                        },
+                        {
+                            "line": 255,
+                            "code": "    df.groupby("
+                        },
+                        {
+                            "line": 256,
+                            "code": "        key_columns,"
+                        },
+                        {
+                            "line": 257,
+                            "code": "        as_index=False"
+                        },
+                        {
+                            "line": 258,
+                            "code": "    )"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 333,
+                    "matched_line": "df = df.sort_values(",
+                    "context": [
+                        {
+                            "line": 331,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 332,
+                            "code": ""
+                        },
+                        {
+                            "line": 333,
+                            "code": "df = df.sort_values("
+                        },
+                        {
+                            "line": 334,
+                            "code": "    [\"user_id\", \"week_timestamp\"]"
+                        },
+                        {
+                            "line": 335,
+                            "code": ").reset_index(drop=True)"
+                        },
+                        {
+                            "line": 336,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 337,
+                    "matched_line": "grouped = df.groupby(",
+                    "context": [
+                        {
+                            "line": 335,
+                            "code": ").reset_index(drop=True)"
+                        },
+                        {
+                            "line": 336,
+                            "code": ""
+                        },
+                        {
+                            "line": 337,
+                            "code": "grouped = df.groupby("
+                        },
+                        {
+                            "line": 338,
+                            "code": "    \"user_id\","
+                        },
+                        {
+                            "line": 339,
+                            "code": "    sort=False"
+                        },
+                        {
+                            "line": 340,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 346,
+                    "matched_line": "df[\"next_week_compliance\"] = (",
+                    "context": [
+                        {
+                            "line": 344,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 345,
+                            "code": ""
+                        },
+                        {
+                            "line": 346,
+                            "code": "df[\"next_week_compliance\"] = ("
+                        },
+                        {
+                            "line": 347,
+                            "code": "    grouped[TARGET].shift(-1)"
+                        },
+                        {
+                            "line": 348,
+                            "code": ")"
+                        },
+                        {
+                            "line": 349,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 347,
+                    "matched_line": "grouped[TARGET].shift(-1)",
+                    "context": [
+                        {
+                            "line": 345,
+                            "code": ""
+                        },
+                        {
+                            "line": 346,
+                            "code": "df[\"next_week_compliance\"] = ("
+                        },
+                        {
+                            "line": 347,
+                            "code": "    grouped[TARGET].shift(-1)"
+                        },
+                        {
+                            "line": 348,
+                            "code": ")"
+                        },
+                        {
+                            "line": 349,
+                            "code": ""
+                        },
+                        {
+                            "line": 350,
+                            "code": "df[\"target_week_timestamp\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 351,
+                    "matched_line": "grouped[\"week_timestamp\"].shift(-1)",
+                    "context": [
+                        {
+                            "line": 349,
+                            "code": ""
+                        },
+                        {
+                            "line": 350,
+                            "code": "df[\"target_week_timestamp\"] = ("
+                        },
+                        {
+                            "line": 351,
+                            "code": "    grouped[\"week_timestamp\"].shift(-1)"
+                        },
+                        {
+                            "line": 352,
+                            "code": ")"
+                        },
+                        {
+                            "line": 353,
+                            "code": ""
+                        },
+                        {
+                            "line": 354,
+                            "code": "df[\"target_gap_days\"] = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 364,
+                    "matched_line": "grouped[TARGET].shift(1)",
+                    "context": [
+                        {
+                            "line": 362,
+                            "code": ""
+                        },
+                        {
+                            "line": 363,
+                            "code": "df[\"previous_week_compliance\"] = ("
+                        },
+                        {
+                            "line": 364,
+                            "code": "    grouped[TARGET].shift(1)"
+                        },
+                        {
+                            "line": 365,
+                            "code": ")"
+                        },
+                        {
+                            "line": 366,
+                            "code": ""
+                        },
+                        {
+                            "line": 367,
+                            "code": "previous_date = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 368,
+                    "matched_line": "grouped[\"week_timestamp\"].shift(1)",
+                    "context": [
+                        {
+                            "line": 366,
+                            "code": ""
+                        },
+                        {
+                            "line": 367,
+                            "code": "previous_date = ("
+                        },
+                        {
+                            "line": 368,
+                            "code": "    grouped[\"week_timestamp\"].shift(1)"
+                        },
+                        {
+                            "line": 369,
+                            "code": ")"
+                        },
+                        {
+                            "line": 370,
+                            "code": ""
+                        },
+                        {
+                            "line": 371,
+                            "code": "previous_gap = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 395,
+                    "matched_line": "new_segment.groupby(df[\"user_id\"])",
+                    "context": [
+                        {
+                            "line": 393,
+                            "code": ""
+                        },
+                        {
+                            "line": 394,
+                            "code": "df[\"history_segment\"] = ("
+                        },
+                        {
+                            "line": 395,
+                            "code": "    new_segment.groupby(df[\"user_id\"])"
+                        },
+                        {
+                            "line": 396,
+                            "code": "    .cumsum()"
+                        },
+                        {
+                            "line": 397,
+                            "code": ")"
+                        },
+                        {
+                            "line": 398,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 399,
+                    "matched_line": "history_groups = df.groupby(",
+                    "context": [
+                        {
+                            "line": 397,
+                            "code": ")"
+                        },
+                        {
+                            "line": 398,
+                            "code": ""
+                        },
+                        {
+                            "line": 399,
+                            "code": "history_groups = df.groupby("
+                        },
+                        {
+                            "line": 400,
+                            "code": "    [\"user_id\", \"history_segment\"]"
+                        },
+                        {
+                            "line": 401,
+                            "code": ")[TARGET]"
+                        },
+                        {
+                            "line": 402,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 460,
+                    "matched_line": "subset=[\"next_week_compliance\"]",
+                    "context": [
+                        {
+                            "line": 458,
+                            "code": ""
+                        },
+                        {
+                            "line": 459,
+                            "code": "df = df.dropna("
+                        },
+                        {
+                            "line": 460,
+                            "code": "    subset=[\"next_week_compliance\"]"
+                        },
+                        {
+                            "line": 461,
+                            "code": ")"
+                        },
+                        {
+                            "line": 462,
+                            "code": ""
+                        },
+                        {
+                            "line": 463,
+                            "code": "df = df["
+                        }
+                    ]
+                },
+                {
+                    "line_number": 464,
+                    "matched_line": "df[\"next_week_compliance\"].between(0, 1)",
+                    "context": [
+                        {
+                            "line": 462,
+                            "code": ""
+                        },
+                        {
+                            "line": 463,
+                            "code": "df = df["
+                        },
+                        {
+                            "line": 464,
+                            "code": "    df[\"next_week_compliance\"].between(0, 1)"
+                        },
+                        {
+                            "line": 465,
+                            "code": "].copy()"
+                        },
+                        {
+                            "line": 466,
+                            "code": ""
+                        },
+                        {
+                            "line": 467,
+                            "code": "unavailable_future_targets = ("
+                        }
+                    ]
+                },
+                {
+                    "line_number": 501,
+                    "matched_line": "+ [\"next_week_compliance\"]",
+                    "context": [
+                        {
+                            "line": 499,
+                            "code": "    metadata_columns"
+                        },
+                        {
+                            "line": 500,
+                            "code": "    + model_features"
+                        },
+                        {
+                            "line": 501,
+                            "code": "    + [\"next_week_compliance\"]"
+                        },
+                        {
+                            "line": 502,
+                            "code": ")"
+                        },
+                        {
+                            "line": 503,
+                            "code": ""
+                        },
+                        {
+                            "line": 504,
+                            "code": "df = df[final_columns].copy()"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 634,
+                    "matched_line": "df[\"next_week_compliance\"].mean()",
+                    "context": [
+                        {
+                            "line": 632,
+                            "code": ""
+                        },
+                        {
+                            "line": 633,
+                            "code": "    \"mean_target_compliance\":"
+                        },
+                        {
+                            "line": 634,
+                            "code": "        df[\"next_week_compliance\"].mean()"
+                        },
+                        {
+                            "line": 635,
+                            "code": ""
+                        },
+                        {
+                            "line": 636,
+                            "code": "}])"
+                        },
+                        {
+                            "line": 637,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 671,
+                    "matched_line": "df[\"next_week_compliance\"]",
+                    "context": [
+                        {
+                            "line": 669,
+                            "code": ""
+                        },
+                        {
+                            "line": 670,
+                            "code": "print("
+                        },
+                        {
+                            "line": 671,
+                            "code": "    df[\"next_week_compliance\"]"
+                        },
+                        {
+                            "line": 672,
+                            "code": "    .describe()"
+                        },
+                        {
+                            "line": 673,
+                            "code": "    .to_string()"
+                        },
+                        {
+                            "line": 674,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 684,
+                    "matched_line": "\"next_week_compliance\"",
+                    "context": [
+                        {
+                            "line": 682,
+                            "code": "            \"week_timestamp\","
+                        },
+                        {
+                            "line": 683,
+                            "code": "            TARGET,"
+                        },
+                        {
+                            "line": 684,
+                            "code": "            \"next_week_compliance\""
+                        },
+                        {
+                            "line": 685,
+                            "code": "        ]"
+                        },
+                        {
+                            "line": 686,
+                            "code": "    ]"
+                        },
+                        {
+                            "line": 687,
+                            "code": "    .head(10)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\18_train_compliance_model.py",
+            "status": "FOUND",
+            "sha256": "203fee471cdeb078a10f237ca2c129c0d141bf4f94d94a8057b46f3cc5030362",
+            "matched_lines": 9,
+            "evidence": [
+                {
+                    "line_number": 48,
+                    "matched_line": "TARGET = \"next_week_compliance\"",
+                    "context": [
+                        {
+                            "line": 46,
+                            "code": "RANDOM_STATE = 42"
+                        },
+                        {
+                            "line": 47,
+                            "code": ""
+                        },
+                        {
+                            "line": 48,
+                            "code": "TARGET = \"next_week_compliance\""
+                        },
+                        {
+                            "line": 49,
+                            "code": ""
+                        },
+                        {
+                            "line": 50,
+                            "code": "print(\"=\" * 65)"
+                        },
+                        {
+                            "line": 51,
+                            "code": "print(\"NUTRICARE AI - COMPLIANCE MODEL TRAINING\")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 266,
+                    "matched_line": "predicted = np.clip(",
+                    "context": [
+                        {
+                            "line": 264,
+                            "code": "    # within the valid range of 0 to 1."
+                        },
+                        {
+                            "line": 265,
+                            "code": ""
+                        },
+                        {
+                            "line": 266,
+                            "code": "    predicted = np.clip("
+                        },
+                        {
+                            "line": 267,
+                            "code": "        predicted, 0, 1"
+                        },
+                        {
+                            "line": 268,
+                            "code": "    )"
+                        },
+                        {
+                            "line": 269,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 398,
+                    "matched_line": "predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 396,
+                            "code": "    )"
+                        },
+                        {
+                            "line": 397,
+                            "code": ""
+                        },
+                        {
+                            "line": 398,
+                            "code": "    predictions = np.clip("
+                        },
+                        {
+                            "line": 399,
+                            "code": "        predictions, 0, 1"
+                        },
+                        {
+                            "line": 400,
+                            "code": "    )"
+                        },
+                        {
+                            "line": 401,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 461,
+                    "matched_line": ").sort_values(",
+                    "context": [
+                        {
+                            "line": 459,
+                            "code": "results_df = pd.DataFrame("
+                        },
+                        {
+                            "line": 460,
+                            "code": "    results"
+                        },
+                        {
+                            "line": 461,
+                            "code": ").sort_values("
+                        },
+                        {
+                            "line": 462,
+                            "code": "    \"mae\","
+                        },
+                        {
+                            "line": 463,
+                            "code": "    ascending=True"
+                        },
+                        {
+                            "line": 464,
+                            "code": ")"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 575,
+                    "matched_line": "\"prediction_min\": 0,",
+                    "context": [
+                        {
+                            "line": 573,
+                            "code": "    \"random_state\": RANDOM_STATE,"
+                        },
+                        {
+                            "line": 574,
+                            "code": ""
+                        },
+                        {
+                            "line": 575,
+                            "code": "    \"prediction_min\": 0,"
+                        },
+                        {
+                            "line": 576,
+                            "code": ""
+                        },
+                        {
+                            "line": 577,
+                            "code": "    \"prediction_max\": 1,"
+                        },
+                        {
+                            "line": 578,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 577,
+                    "matched_line": "\"prediction_max\": 1,",
+                    "context": [
+                        {
+                            "line": 575,
+                            "code": "    \"prediction_min\": 0,"
+                        },
+                        {
+                            "line": 576,
+                            "code": ""
+                        },
+                        {
+                            "line": 577,
+                            "code": "    \"prediction_max\": 1,"
+                        },
+                        {
+                            "line": 578,
+                            "code": ""
+                        },
+                        {
+                            "line": 579,
+                            "code": "    \"clip_predictions_at_inference\": True,"
+                        },
+                        {
+                            "line": 580,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 579,
+                    "matched_line": "\"clip_predictions_at_inference\": True,",
+                    "context": [
+                        {
+                            "line": 577,
+                            "code": "    \"prediction_max\": 1,"
+                        },
+                        {
+                            "line": 578,
+                            "code": ""
+                        },
+                        {
+                            "line": 579,
+                            "code": "    \"clip_predictions_at_inference\": True,"
+                        },
+                        {
+                            "line": 580,
+                            "code": ""
+                        },
+                        {
+                            "line": 581,
+                            "code": "    \"sklearn_version\": sklearn.__version__,"
+                        },
+                        {
+                            "line": 582,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 620,
+                    "matched_line": "sample_predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 618,
+                            "code": "sample = X_validation.head(10)"
+                        },
+                        {
+                            "line": 619,
+                            "code": ""
+                        },
+                        {
+                            "line": 620,
+                            "code": "sample_predictions = np.clip("
+                        },
+                        {
+                            "line": 621,
+                            "code": "    loaded_model.predict(sample),"
+                        },
+                        {
+                            "line": 622,
+                            "code": "    0,"
+                        },
+                        {
+                            "line": 623,
+                            "code": "    1"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 626,
+                    "matched_line": "original_predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 624,
+                            "code": ")"
+                        },
+                        {
+                            "line": 625,
+                            "code": ""
+                        },
+                        {
+                            "line": 626,
+                            "code": "original_predictions = np.clip("
+                        },
+                        {
+                            "line": 627,
+                            "code": "    best_pipeline.predict(sample),"
+                        },
+                        {
+                            "line": 628,
+                            "code": "    0,"
+                        },
+                        {
+                            "line": 629,
+                            "code": "    1"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "src\\23_optimize_compliance_model.py",
+            "status": "FOUND",
+            "sha256": "a885d1dc3e7a21feffe1835e51b59e33a087812a9ed47f1f312a630d0a619774",
+            "matched_lines": 8,
+            "evidence": [
+                {
+                    "line_number": 58,
+                    "matched_line": "TARGET = \"next_week_compliance\"",
+                    "context": [
+                        {
+                            "line": 56,
+                            "code": "N_JOBS = 2"
+                        },
+                        {
+                            "line": 57,
+                            "code": ""
+                        },
+                        {
+                            "line": 58,
+                            "code": "TARGET = \"next_week_compliance\""
+                        },
+                        {
+                            "line": 59,
+                            "code": ""
+                        },
+                        {
+                            "line": 60,
+                            "code": "optuna.logging.set_verbosity("
+                        },
+                        {
+                            "line": 61,
+                            "code": "    optuna.logging.WARNING"
+                        }
+                    ]
+                },
+                {
+                    "line_number": 672,
+                    "matched_line": "predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 670,
+                            "code": "        )"
+                        },
+                        {
+                            "line": 671,
+                            "code": ""
+                        },
+                        {
+                            "line": 672,
+                            "code": "    predictions = np.clip("
+                        },
+                        {
+                            "line": 673,
+                            "code": ""
+                        },
+                        {
+                            "line": 674,
+                            "code": "        predictions,"
+                        },
+                        {
+                            "line": 675,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1189,
+                    "matched_line": "predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 1187,
+                            "code": "    def clipped_mae(estimator, X, y):"
+                        },
+                        {
+                            "line": 1188,
+                            "code": ""
+                        },
+                        {
+                            "line": 1189,
+                            "code": "        predictions = np.clip("
+                        },
+                        {
+                            "line": 1190,
+                            "code": ""
+                        },
+                        {
+                            "line": 1191,
+                            "code": "            estimator.predict(X),"
+                        },
+                        {
+                            "line": 1192,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1435,
+                    "matched_line": ").sort_values(",
+                    "context": [
+                        {
+                            "line": 1433,
+                            "code": "    results"
+                        },
+                        {
+                            "line": 1434,
+                            "code": ""
+                        },
+                        {
+                            "line": 1435,
+                            "code": ").sort_values("
+                        },
+                        {
+                            "line": 1436,
+                            "code": ""
+                        },
+                        {
+                            "line": 1437,
+                            "code": "    \"mae\","
+                        },
+                        {
+                            "line": 1438,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1583,
+                    "matched_line": "\"target_column\":",
+                    "context": [
+                        {
+                            "line": 1581,
+                            "code": "        len(feature_columns),"
+                        },
+                        {
+                            "line": 1582,
+                            "code": ""
+                        },
+                        {
+                            "line": 1583,
+                            "code": "    \"target_column\":"
+                        },
+                        {
+                            "line": 1584,
+                            "code": ""
+                        },
+                        {
+                            "line": 1585,
+                            "code": "        TARGET,"
+                        },
+                        {
+                            "line": 1586,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1639,
+                    "matched_line": "\"prediction_min\":",
+                    "context": [
+                        {
+                            "line": 1637,
+                            "code": "        N_TRIALS,"
+                        },
+                        {
+                            "line": 1638,
+                            "code": ""
+                        },
+                        {
+                            "line": 1639,
+                            "code": "    \"prediction_min\":"
+                        },
+                        {
+                            "line": 1640,
+                            "code": ""
+                        },
+                        {
+                            "line": 1641,
+                            "code": "        0.0,"
+                        },
+                        {
+                            "line": 1642,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1643,
+                    "matched_line": "\"prediction_max\":",
+                    "context": [
+                        {
+                            "line": 1641,
+                            "code": "        0.0,"
+                        },
+                        {
+                            "line": 1642,
+                            "code": ""
+                        },
+                        {
+                            "line": 1643,
+                            "code": "    \"prediction_max\":"
+                        },
+                        {
+                            "line": 1644,
+                            "code": ""
+                        },
+                        {
+                            "line": 1645,
+                            "code": "        1.0,"
+                        },
+                        {
+                            "line": 1646,
+                            "code": ""
+                        }
+                    ]
+                },
+                {
+                    "line_number": 1705,
+                    "matched_line": "predictions = np.clip(",
+                    "context": [
+                        {
+                            "line": 1703,
+                            "code": "# ====================================================="
+                        },
+                        {
+                            "line": 1704,
+                            "code": ""
+                        },
+                        {
+                            "line": 1705,
+                            "code": "predictions = np.clip("
+                        },
+                        {
+                            "line": 1706,
+                            "code": ""
+                        },
+                        {
+                            "line": 1707,
+                            "code": "    loaded_model.predict(X_validation),"
+                        },
+                        {
+                            "line": 1708,
+                            "code": ""
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "missing_source_files": [],
+    "source_semantic_review_completed": false,
+    "metadata_safety_flags": {
+        "is_synthetic": true,
+        "clinical_validation": false,
+        "deployment_ready": false,
+        "fresh_holdout_required": true
+    },
+    "metadata_consistency_notes": [],
+    "validation_dataset_used": false,
+    "test_dataset_used": false,
+    "model_retraining": false,
+    "prediction_test_performed": false,
+    "clinical_use_allowed": false
+}

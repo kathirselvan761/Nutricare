@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -37,15 +39,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-val DarkGreen = Color(0xFF1B3B2B)
-val LightGreenBg = Color(0xFFF7FBF7)
-val BadgeBg = Color(0xFFE8F0EA)
-
 @Composable
 fun NutriCareApp() {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = LightGreenBg
+        color = MaterialTheme.colorScheme.background
     ) {
         AppNavigation()
     }
@@ -60,7 +58,7 @@ fun AppLogo(modifier: Modifier = Modifier) {
         Text(
             text = "NutriCare AI",
             fontWeight = FontWeight.Bold,
-            color = DarkGreen,
+            color = MaterialTheme.colorScheme.primary,
             fontSize = 18.sp
         )
     }
@@ -120,7 +118,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             TextButton(onClick = onFinish) {
                 Text(
                     text = "Skip",
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -136,18 +134,19 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp)
             ) {
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // Badge
                 Surface(
-                    color = BadgeBg,
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = "PERSONAL CARE, ONE STEP AT A TIME",
-                        color = DarkGreen,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -158,19 +157,19 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
                 Text(
                     text = page.title,
-                    fontSize = 40.sp,
+                    fontSize = 36.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = DarkGreen,
-                    lineHeight = 44.sp
+                    color = MaterialTheme.colorScheme.primary,
+                    lineHeight = 42.sp
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(28.dp))
 
                 Text(
                     text = page.boldHeading,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = DarkGreen
+                    color = MaterialTheme.colorScheme.onBackground
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -178,18 +177,18 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 Text(
                     text = page.description,
                     fontSize = 16.sp,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 24.sp
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.weight(1f, fill = true))
 
                 // Footer text
                 Text(
                     text = page.footer,
                     fontSize = 14.sp,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(bottom = 32.dp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 24.dp, bottom = 24.dp)
                 )
             }
         }
@@ -207,7 +206,11 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 repeat(onboardingPages.size) { iteration ->
-                    val color = if (pagerState.currentPage == iteration) DarkGreen else Color.LightGray
+                    val color = if (pagerState.currentPage == iteration) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    }
                     val width = if (pagerState.currentPage == iteration) 24.dp else 8.dp
                     Box(
                         modifier = Modifier
@@ -229,13 +232,15 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         onFinish()
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(24.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
             ) {
                 Text(
                     text = onboardingPages[pagerState.currentPage].buttonText,
-                    color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
             }

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from uuid import UUID
@@ -14,6 +14,14 @@ router = APIRouter(
 )
 
 
+def _ensure_patient_role(user: User) -> None:
+    if user.role != "patient":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patient privileges required",
+        )
+
+
 # POST: Save dietary survey
 @router.post("/", response_model=DietSurveyResponse)
 def create_diet_survey(
@@ -21,6 +29,7 @@ def create_diet_survey(
     current_patient: User = Depends(get_current_patient),
     db: Session = Depends(get_db)
 ):
+    _ensure_patient_role(current_patient)
     survey_data = survey.dict(exclude={"patient_id"})
 
     db_survey = DietSurvey(

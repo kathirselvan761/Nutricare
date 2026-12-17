@@ -6,9 +6,15 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine, Base
+from app.routers.admin import router as admin_router
+from app.routers.ai import router as ai_router
+from app.routers.ai_prediction import router as ai_prediction_router
 from app.routers.auth import router as auth_router
 from app.routers.diet_survey import router as diet_survey_router
+from app.routers.doctor import router as doctor_router
 from app.routers.health_survey import router as health_survey_router
+from app.routers.historical import router as historical_router
+from app.routers.notification import router as notification_router
 from app.routers.patient import router as patient_router
 
 from app.models import (
@@ -17,7 +23,17 @@ from app.models import (
     HealthSurvey,
     DietSurvey,
     DoctorPatientAssignment,
-    PatientSession
+    PatientSession,
+    AiPrediction,
+    PatientPreference,
+    PatientFoodLog,
+    PatientWeeklyCompliance,
+    PatientQuarterlyHealthSnapshot,
+    Notification,
+    NotificationPreference,
+    DeviceToken,
+    DoctorDietaryRecommendation,
+    DoctorRecommendationMeal,
 )
 
 app = FastAPI(
@@ -42,9 +58,15 @@ app.add_middleware(
 )
 
 # Register existing API routers
+app.include_router(admin_router)
+app.include_router(ai_router)
+app.include_router(ai_prediction_router)
 app.include_router(auth_router)
 app.include_router(diet_survey_router)
+app.include_router(doctor_router)
 app.include_router(health_survey_router)
+app.include_router(historical_router)
+app.include_router(notification_router)
 app.include_router(patient_router)
 
 

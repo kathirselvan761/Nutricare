@@ -1,0 +1,416 @@
+{
+    "project": "NutriCare AI",
+    "step": 53,
+    "generated_at": "2026-12-16T02:29:24.325074+00:00",
+    "test_environment": "LOCAL_ONLY",
+    "base_url": "http://127.0.0.1:8001",
+    "test_mode": "enabled",
+    "status": "LOCAL_SECURITY_TESTS_FAILED",
+    "total_checks": 60,
+    "checks_passed": 35,
+    "checks_failed": 25,
+    "execution_error": null,
+    "observed_safety_status": {
+        "project": "NutriCare AI",
+        "mode": "RESEARCH_ONLY",
+        "clinical_deployment": "NOT APPROVED",
+        "clinical_use_allowed": false,
+        "patient_predictions_enabled": false,
+        "patient_consumption_allowed": false,
+        "research_predictions_enabled": true,
+        "research_authentication_required": true,
+        "nutrition_verification": "PENDING",
+        "allergen_verification": "PENDING",
+        "doctor_approval": "PENDING",
+        "clinical_validation": "PENDING",
+        "fresh_independent_holdout": "PENDING",
+        "message": "This system is a research prototype. Do not use predictions to prescribe diets or medical treatment."
+    },
+    "clinical_use_allowed": false,
+    "cloud_authorization_verified": false,
+    "distributed_rate_limit_verified": false,
+    "model_retraining": false,
+    "test_results": [
+        {
+            "test": "Integrity: model1_food/food_recommendation_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model1_food/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/dietary_compliance_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/health_trend_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Root: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Safety: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Models: HTTP 200",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "API version 1.2.0",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "API running",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Three models loaded",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Health status",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Total model input features",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Research-only mode",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Clinical deployment not approved",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "clinical_use_allowed disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "patient_predictions_enabled disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "patient_consumption_allowed disabled",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Authentication required",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Expected research configuration",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "x-content-type-options",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "x-frame-options",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "referrer-policy",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "cache-control",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Missing API key rejected",
+            "status": "PASS",
+            "details": {
+                "expected": 401,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid API key rejected",
+            "status": "PASS",
+            "details": {
+                "expected": 401,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Single request flag False",
+            "status": "FAIL",
+            "details": {
+                "expected": 403,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Single request flag 'true'",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Single request flag 1",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Combined strict Boolean validation",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "food: successful prediction",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "compliance: successful prediction",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "health: successful prediction",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "all: successful prediction",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid age=-10",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid age='35'",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid age=True",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid age=None",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid gender='__invalid__'",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid has_type2_diabetes=2",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid hour_sin=1.5",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid health_compliance_rate=1.5",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid month=13",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid week_of_year=54",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid quarter=5",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Invalid compliance_rate=-0.1",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Missing feature rejected",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Extra feature rejected",
+            "status": "FAIL",
+            "details": {
+                "expected": 422,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Supported null: has_type2_diabetes",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Supported null: previous_week_compliance",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Supported null: previous_quarter_bmi",
+            "status": "FAIL",
+            "details": {
+                "expected": 200,
+                "actual": 401
+            }
+        },
+        {
+            "test": "Integrity: model1_food/food_recommendation_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model1_food/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/dietary_compliance_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model2_compliance/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/health_trend_model.joblib",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Integrity: model3_health/model_metadata.json",
+            "status": "PASS",
+            "details": null
+        },
+        {
+            "test": "Model artifacts unchanged",
+            "status": "PASS",
+            "details": null
+        }
+    ]
+}

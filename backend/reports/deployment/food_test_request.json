@@ -1,0 +1,33 @@
+{
+    "synthetic_data": true,
+    "features": {
+        "age": 35,
+        "calculated_bmi": 26.5,
+        "recorded_condition_count": 1,
+        "condition_status_unknown": 0,
+        "has_hypertension": 1,
+        "has_type2_diabetes": 0,
+        "has_high_cholesterol": 0,
+        "has_prediabetes": 0,
+        "has_anemia": 0,
+        "has_obesity": 0,
+        "has_lactose_intolerance": 0,
+        "has_pcos": 0,
+        "has_ibs": 0,
+        "has_thyroid": 0,
+        "has_gluten_intolerance": 0,
+        "hour_sin": 0.0,
+        "hour_cos": -1.0,
+        "gender": "female",
+        "activity_level": "lightly_active",
+        "fitness_goal": "gain_muscle",
+        "dietary_restrictions": "halal",
+        "allergies": "eggs",
+        "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
+        "dish_name": "aloo gobi",
+        "cuisine_type": "ambiguous",
+        "context_time_of_day": "10",
+        "context_day": "0",
+        "context_season": "autumn"
+    }
+}
