@@ -31,9 +31,9 @@ class TestDoctorPatientResearchAndHistoryAccess:
         p_reg = client.post(
             "/api/auth/register",
             json={
-                "full_name": "V7 Patient",
+                "full_name": "Patient Seven",
                 "email": "v7_patient@example.com",
-                "password": "PatientPass123!",
+                "password": "PatPass12!",
             },
         )
         patient_id = p_reg.json()["patient_id"]
@@ -210,3 +210,104 @@ class TestDoctorPatientResearchAndHistoryAccess:
             ).status_code
             == 200
         )
+
+    def test_food_prediction_history_extracts_candidate_dish_safely(
+        self, client, db_session
+    ):
+        admin = User(
+            full_name="V12 Admin",
+            email="v12_admin@nutricare.ai",
+            password_hash=hash_password("AdminPass123!"),
+            role="admin",
+            is_active=True,
+        )
+        db_session.add(admin)
+        db_session.commit()
+        admin_headers = {
+            "Authorization": f"Bearer {client.post('/api/admin/login', json={'email': 'v12_admin@nutricare.ai', 'password': 'AdminPass123!'}).json()['access_token']}"
+        }
+
+        p_reg = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Patient Twelve",
+                "email": "v12_patient@example.com",
+                "password": "PatPass12!",
+            },
+        )
+        patient_id = p_reg.json()["patient_id"]
+        patient_uuid = UUID(patient_id)
+        patient_headers = {"Authorization": f"Bearer {p_reg.json()['access_token']}"}
+
+        d_reg = client.post(
+            "/api/doctors/register",
+            json={
+                "full_name": "Dr. V12",
+                "email": "v12_doc@example.com",
+                "password": "DoctorPass123!",
+                "qualification": "MD",
+                "specialization": "Nutrition",
+                "license_number": "LIC-V12-001",
+            },
+        )
+        doc_id = d_reg.json()["doctor_id"]
+        client.post(f"/api/admin/doctors/{doc_id}/approve", headers=admin_headers)
+        doc_headers = {
+            "Authorization": f"Bearer {client.post('/api/doctors/login', json={'email': 'v12_doc@example.com', 'password': 'DoctorPass123!'}).json()['access_token']}"
+        }
+        client.post(
+            f"/api/admin/patients/{patient_id}/assign-doctor",
+            json={"doctor_id": doc_id},
+            headers=admin_headers,
+        )
+
+        now = datetime.now(timezone.utc)
+        db_session.add_all([
+            AiPrediction(
+                patient_id=patient_uuid,
+                model_name="food_recommendation",
+                model_version="1.0",
+                input_snapshot={
+                    "dish_name": "khichdi",
+                    "cuisine_type": "north_indian",
+                    "age": 34,
+                    "has_hypertension": 1,
+                },
+                prediction_result={"prediction": 1, "class_probabilities": {"0": 0.2, "1": 0.8}},
+                prediction_status="success",
+                execution_time=0.05,
+                created_at=now,
+            ),
+            AiPrediction(
+                patient_id=patient_uuid,
+                model_name="food_recommendation",
+                model_version="1.0",
+                input_snapshot={"age": 34},
+                prediction_result={"prediction": 0, "class_probabilities": {"0": 0.7, "1": 0.3}},
+                prediction_status="success",
+                execution_time=0.05,
+                created_at=now,
+            ),
+        ])
+        db_session.commit()
+
+        for url, hdrs in [
+            (f"/api/doctors/patients/{patient_id}/ai-research/food-predictions", doc_headers),
+            ("/api/ai/research/predictions", patient_headers),
+        ]:
+            res = client.get(url, headers=hdrs)
+            assert res.status_code == 200
+            items = res.json()["items"]
+            assert len(items) == 2
+
+            with_dish = next(i for i in items if i["predicted_class"] == 1)
+            assert with_dish["dish_name"] == "khichdi"
+            assert with_dish["cuisine_type"] == "north_indian"
+            assert "input_snapshot" not in with_dish
+            assert "age" not in with_dish
+            assert "has_hypertension" not in with_dish
+
+            without_dish = next(i for i in items if i["predicted_class"] == 0)
+            assert without_dish["dish_name"] is None
+            assert without_dish["cuisine_type"] is None
+            assert "input_snapshot" not in without_dish

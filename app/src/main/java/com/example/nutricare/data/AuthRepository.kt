@@ -87,7 +87,7 @@ class AuthRepository(
                 val message = when (code) {
                     401 -> "Invalid email or password."
                     409 -> "An account with this email already exists."
-                    422 -> "Please enter a valid email and password (minimum 8 characters)."
+                    422 -> "Please check your name, email, and password (8-12 characters with uppercase, lowercase, number, and special character)."
                     else -> "Authentication failed (HTTP $code)."
                 }
                 Result.failure(ApiException(code, message))

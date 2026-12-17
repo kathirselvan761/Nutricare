@@ -11,6 +11,7 @@ import com.example.nutricare.model.HealthSurvey
 import com.example.nutricare.model.HealthSurveyCreateRequest
 import com.example.nutricare.model.HealthSurveyResponse
 import com.example.nutricare.model.HealthSurveyUpdateRequest
+import com.example.nutricare.validation.FormValidator
 import kotlinx.coroutines.launch
 
 class HealthSurveyViewModel(
@@ -57,6 +58,8 @@ class HealthSurveyViewModel(
         private set
     var submitErrorMessage by mutableStateOf<String?>(null)
         private set
+    var fieldErrors by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
 
     // Survey history states
     var surveyHistory by mutableStateOf<List<HealthSurvey>>(emptyList())
@@ -101,6 +104,15 @@ class HealthSurveyViewModel(
         submitSuccessMessage = null
         submitErrorMessage = null
     }
+
+    fun clearFieldError(fieldKey: String) {
+        if (fieldErrors.containsKey(fieldKey)) {
+            fieldErrors = fieldErrors - fieldKey
+        }
+        submitErrorMessage = null
+    }
+
+    fun computedBmi(): Double? = FormValidator.calculateBmiIfValid(heightInput, weightInput)
 
     private fun parseMedications(raw: String): List<String> {
         return raw.split(",")
@@ -181,37 +193,35 @@ class HealthSurveyViewModel(
     }
 
     fun submitSurvey(onSuccess: () -> Unit = {}) {
+        if (isSubmitting) return
         submitErrorMessage = null
         submitSuccessMessage = null
 
-        val age = ageInput.toIntOrNull()
-        if (age == null || age <= 0 || age > 120) {
-            submitErrorMessage = "Please enter a valid age (1 - 120)"
+        val validation = FormValidator.validateHealthSurvey(
+            ageInput = ageInput,
+            genderInput = genderInput,
+            genderOptions = genderOptions,
+            heightInput = heightInput,
+            weightInput = weightInput,
+            waistInput = waistInput,
+            selectedDiseases = selectedDiseases,
+            diseaseDurationInput = diseaseDurationInput,
+            diseaseDurationOptions = diseaseDurationOptions,
+            activityLevelInput = activityLevelInput,
+            activityLevelOptions = activityLevelOptions,
+            smokingStatusInput = smokingStatusInput,
+            smokingStatusOptions = smokingStatusOptions
+        )
+        fieldErrors = validation.fieldErrors
+        if (!validation.isValid) {
+            submitErrorMessage = validation.firstErrorMessage
             return
         }
 
-        val height = heightInput.toDoubleOrNull()
-        if (height == null || height <= 40.0 || height > 250.0) {
-            submitErrorMessage = "Please enter a valid height in cm (40 - 250)"
-            return
-        }
-
-        val weight = weightInput.toDoubleOrNull()
-        if (weight == null || weight <= 10.0 || weight > 300.0) {
-            submitErrorMessage = "Please enter a valid weight in kg (10 - 300)"
-            return
-        }
-
-        val waist = waistInput.toDoubleOrNull()
-        if (waistInput.isNotBlank() && (waist == null || waist <= 20.0 || waist > 200.0)) {
-            submitErrorMessage = "Please enter a valid waist measurement in cm"
-            return
-        }
-
-        if (selectedDiseases.isEmpty()) {
-            submitErrorMessage = "Please select at least one disease option or 'None'"
-            return
-        }
+        val age = validation.age!!
+        val height = validation.heightCm!!
+        val weight = validation.weightKg!!
+        val waist = validation.waistCm
 
         val sessionRepo = sessionRepository
         val surveyRepo = healthSurveyRepository

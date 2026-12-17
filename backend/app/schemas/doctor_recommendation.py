@@ -71,6 +71,7 @@ class DoctorRecommendationCreateRequest(BaseModel):
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     doctor_comments: Optional[str] = Field(default=None, max_length=4000)
+    source_analysis_id: Optional[UUID] = None
     meals: list[DoctorRecommendationMealInput] = Field(default_factory=list)
 
     @validator("title")
@@ -133,6 +134,7 @@ class DoctorRecommendationResponse(BaseModel):
     end_date: Optional[date] = None
     status: str
     doctor_comments: Optional[str] = None
+    source_analysis_id: Optional[UUID] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     submitted_at: Optional[datetime] = None

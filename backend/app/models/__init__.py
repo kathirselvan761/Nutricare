@@ -20,3 +20,9 @@ from app.models.doctor_recommendation import (
     DoctorDietaryRecommendation,
     DoctorRecommendationMeal,
 )
+from app.models.nutritional_engine import (
+    NutritionalAnalysisHistory,
+    NutritionalFood,
+    NutritionalSuggestion,
+    NutritionalSuggestionItem,
+)

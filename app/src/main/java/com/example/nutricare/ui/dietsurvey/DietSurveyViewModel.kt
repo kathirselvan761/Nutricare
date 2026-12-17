@@ -12,6 +12,7 @@ import com.example.nutricare.model.DietSurveyCreateRequest
 import com.example.nutricare.model.DietSurveyResponse
 import com.example.nutricare.model.DietSurveyUpdateRequest
 import com.example.nutricare.model.MealData
+import com.example.nutricare.validation.FormValidator
 import kotlinx.coroutines.launch
 
 class DietSurveyViewModel(
@@ -101,6 +102,8 @@ class DietSurveyViewModel(
         private set
     var submitErrorMessage by mutableStateOf<String?>(null)
         private set
+    var fieldErrors by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
     var submitSuccessMessage by mutableStateOf<String?>(null)
         private set
     var submittedSurvey by mutableStateOf<DietSurvey?>(null)
@@ -108,6 +111,13 @@ class DietSurveyViewModel(
 
     fun selectFoodPreference(preference: String) {
         foodPreference = if (foodPreference == preference) null else preference
+        clearFieldError("foodPreference")
+    }
+
+    fun clearFieldError(fieldKey: String) {
+        if (fieldErrors.containsKey(fieldKey)) {
+            fieldErrors = fieldErrors - fieldKey
+        }
         submitErrorMessage = null
     }
 
@@ -216,35 +226,26 @@ class DietSurveyViewModel(
     }
 
     fun submitSurvey(onSuccess: () -> Unit = {}) {
+        if (isSubmitting) return
         submitErrorMessage = null
         submitSuccessMessage = null
 
-        if (foodPreference.isNullOrBlank()) {
-            submitErrorMessage = "Please select your food preference."
+        val validation = FormValidator.validateDietSurvey(
+            foodPreference = foodPreference,
+            foodPreferenceOptions = foodPreferenceOptions,
+            mealsPerDayInput = mealsPerDayInput,
+            waterIntakeMlInput = waterIntakeMlInput,
+            foodConsumption = foodConsumption,
+            frequencyOptions = frequencyOptions
+        )
+        fieldErrors = validation.fieldErrors
+        if (!validation.isValid) {
+            submitErrorMessage = validation.firstErrorMessage
             return
         }
 
-        val mealsPerDay: Int? = if (mealsPerDayInput.isBlank()) {
-            null
-        } else {
-            val parsed = mealsPerDayInput.trim().toIntOrNull()
-            if (parsed == null || parsed !in 1..10) {
-                submitErrorMessage = "Meals per day must be a number between 1 and 10."
-                return
-            }
-            parsed
-        }
-
-        val waterIntakeMl: Int? = if (waterIntakeMlInput.isBlank()) {
-            null
-        } else {
-            val parsed = waterIntakeMlInput.trim().toIntOrNull()
-            if (parsed == null || parsed < 0) {
-                submitErrorMessage = "Water intake (ml) must be 0 or greater."
-                return
-            }
-            parsed
-        }
+        val mealsPerDay: Int? = validation.mealsPerDay
+        val waterIntakeMl: Int? = validation.waterIntakeMl
 
         val sessionRepo = sessionRepository
         val surveyRepo = dietSurveyRepository

@@ -14,8 +14,11 @@ from app.dependencies import (
 from app.models import (
     DietSurvey,
     Doctor,
+    DoctorDietaryRecommendation,
     DoctorPatientAssignment,
     HealthSurvey,
+    NutritionalAnalysisHistory,
+    NutritionalFood,
     PatientSession,
     User,
 )
@@ -25,15 +28,21 @@ from app.schemas import (
     AdminAssignDoctorRequest,
     AdminAssignDoctorResponse,
     AdminAuthResponse,
+    AdminEngineStatusResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
     AdminPatientDetailResponse,
     AdminPatientSummaryResponse,
     AdminProfileResponse,
+    AdminRecommendationActivityItem,
+    AdminRecommendationActivityResponse,
+    AdminRejectDoctorRequest,
     DoctorApprovalResponse,
     DoctorSummaryResponse,
     SessionRevokeResponse,
 )
+from app.services.ai_service import fetch_ai_combined_status
+from app.services.nutritional_engine import ENGINE_VERSION, ensure_verified_foods_seeded
 
 router = APIRouter(
     prefix="/api/admin",
@@ -197,11 +206,59 @@ def approve_doctor(
 
     doctor, user = row
     doctor.verification_status = "approved"
+    doctor.rejection_reason = None
     db.commit()
     db.refresh(doctor)
 
     return DoctorApprovalResponse(
         message="Doctor approved successfully",
+        doctor=build_doctor_summary(doctor, user),
+    )
+
+
+@router.get("/doctors", response_model=list[DoctorSummaryResponse])
+def list_all_doctors(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List all registered doctors across pending, approved, and rejected statuses."""
+    rows = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .order_by(Doctor.created_at.desc())
+        .all()
+    )
+    return [build_doctor_summary(doctor, user) for doctor, user in rows]
+
+
+@router.post("/doctors/{doctor_id}/reject", response_model=DoctorApprovalResponse)
+def reject_doctor(
+    doctor_id: UUID,
+    payload: AdminRejectDoctorRequest,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Reject a doctor registration with a recorded reason."""
+    row = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.id == doctor_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor not found",
+        )
+
+    doctor, user = row
+    doctor.verification_status = "rejected"
+    doctor.rejection_reason = payload.reason
+    db.commit()
+    db.refresh(doctor)
+
+    return DoctorApprovalResponse(
+        message="Doctor registration rejected",
         doctor=build_doctor_summary(doctor, user),
     )
 
@@ -342,4 +399,72 @@ def assign_doctor_to_patient(
     return AdminAssignDoctorResponse(
         message="Doctor assigned to patient successfully",
         patient=_build_admin_patient_detail(patient, db),
+    )
+
+
+@router.get("/recommendations/activity", response_model=AdminRecommendationActivityResponse)
+def get_recommendation_activity(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Monitor doctor-authored recommendation and nutritional analysis activity (read-only)."""
+    total_recs = db.query(DoctorDietaryRecommendation).count()
+    draft_count = (
+        db.query(DoctorDietaryRecommendation)
+        .filter(DoctorDietaryRecommendation.status == "DRAFT")
+        .count()
+    )
+    submitted_count = (
+        db.query(DoctorDietaryRecommendation)
+        .filter(DoctorDietaryRecommendation.status.in_(("SUBMITTED", "UPDATED")))
+        .count()
+    )
+    total_analyses = db.query(NutritionalAnalysisHistory).count()
+    recent = (
+        db.query(DoctorDietaryRecommendation)
+        .order_by(DoctorDietaryRecommendation.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    return AdminRecommendationActivityResponse(
+        total_recommendations=total_recs,
+        draft_count=draft_count,
+        submitted_count=submitted_count,
+        total_nutritional_analyses=total_analyses,
+        recent_items=[
+            AdminRecommendationActivityItem(
+                recommendation_id=r.id,
+                patient_id=r.patient_id,
+                doctor_id=r.doctor_id,
+                title=r.title,
+                status=r.status,
+                created_at=r.created_at,
+                submitted_at=r.submitted_at,
+            )
+            for r in recent
+        ],
+    )
+
+
+@router.get("/engine-status", response_model=AdminEngineStatusResponse)
+async def get_admin_engine_status(
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Return both external AI ML server status and independent Nutritional Engine status."""
+    ensure_verified_foods_seeded(db)
+    food_count = (
+        db.query(NutritionalFood)
+        .filter(NutritionalFood.verification_status == "verified")
+        .count()
+    )
+    ml_status = await fetch_ai_combined_status()
+    return AdminEngineStatusResponse(
+        ml_research_server=ml_status,
+        nutritional_engine={
+            "status": "available",
+            "engine_version": ENGINE_VERSION,
+            "verified_food_count": food_count,
+            "independent_of_ml_models": True,
+        },
     )

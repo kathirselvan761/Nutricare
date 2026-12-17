@@ -73,8 +73,12 @@ fun PatientProfileSetupScreen(
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = viewModel.healthCondition,
-            onValueChange = { viewModel.healthCondition = it },
+            onValueChange = {
+                viewModel.healthCondition = it
+                viewModel.profileSetupError = null
+            },
             placeholder = { Text("e.g. Diabetes management, Weight loss") },
+            isError = viewModel.profileSetupError != null,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = nutriCareOutlinedTextFieldColors()
@@ -91,12 +95,20 @@ fun PatientProfileSetupScreen(
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = viewModel.dietaryPreference,
-            onValueChange = { viewModel.dietaryPreference = it },
+            onValueChange = {
+                viewModel.dietaryPreference = it
+                viewModel.profileSetupError = null
+            },
             placeholder = { Text("e.g. Vegetarian, Low sodium") },
+            isError = viewModel.profileSetupError != null,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = nutriCareOutlinedTextFieldColors()
         )
+        viewModel.profileSetupError?.let { err ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        }
 
         Spacer(modifier = Modifier.weight(1f, fill = true))
         Spacer(modifier = Modifier.height(24.dp))

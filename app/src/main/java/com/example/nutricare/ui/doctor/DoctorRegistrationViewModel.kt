@@ -8,6 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.validation.EmailValidator
+import com.example.nutricare.validation.FormValidator
+import com.example.nutricare.validation.NameValidator
+import com.example.nutricare.validation.PasswordValidator
+import com.example.nutricare.validation.PhoneValidator
 import kotlinx.coroutines.launch
 
 class DoctorRegistrationViewModel(
@@ -29,6 +34,15 @@ class DoctorRegistrationViewModel(
     var password by mutableStateOf("")
     var confirmPassword by mutableStateOf("")
 
+    var nameError by mutableStateOf<String?>(null)
+    var emailError by mutableStateOf<String?>(null)
+    var phoneError by mutableStateOf<String?>(null)
+    var qualificationError by mutableStateOf<String?>(null)
+    var specializationError by mutableStateOf<String?>(null)
+    var licenseError by mutableStateOf<String?>(null)
+    var passwordErrors by mutableStateOf<List<String>>(emptyList())
+    var confirmPasswordError by mutableStateOf<String?>(null)
+
     var isLoading by mutableStateOf(false)
         private set
     var errorMessage by mutableStateOf<String?>(null)
@@ -39,25 +53,39 @@ class DoctorRegistrationViewModel(
         private set
 
     fun registerDoctor(onSuccess: () -> Unit = {}) {
+        if (isLoading) return
         errorMessage = null
         successMessage = null
 
-        if (fullName.isBlank() || email.isBlank() || qualification.isBlank() ||
-            specialization.isBlank() || licenseNumber.isBlank() || password.isBlank() || confirmPassword.isBlank()
-        ) {
-            errorMessage = "Please fill in all required fields."
-            return
-        }
-        if (!email.trim().contains("@")) {
-            errorMessage = "Please enter a valid email address."
-            return
-        }
-        if (password.length < 8) {
-            errorMessage = "Password must be at least 8 characters."
-            return
-        }
-        if (password != confirmPassword) {
-            errorMessage = "Passwords do not match."
+        val nameRes = NameValidator.validate(fullName, "Full name")
+        val emailRes = EmailValidator.validate(email)
+        val phoneRes = PhoneValidator.validateIndianMobile(phoneNumber, required = false)
+        val qualErr = FormValidator.validateRequiredText(qualification, "Qualification", minLength = 2, maxLength = 150)
+        val specErr = FormValidator.validateRequiredText(specialization, "Specialization", minLength = 2, maxLength = 150)
+        val licErr = FormValidator.validateRequiredText(licenseNumber, "Medical license number", minLength = 3, maxLength = 100)
+        val pwdRes = PasswordValidator.validateNewPassword(password)
+        val confirmErr = PasswordValidator.validateConfirmPassword(password, confirmPassword)
+
+        nameError = nameRes.errorMessage
+        emailError = emailRes.errorMessage
+        phoneError = phoneRes.errorMessage
+        qualificationError = qualErr
+        specializationError = specErr
+        licenseError = licErr
+        passwordErrors = pwdRes.errors
+        confirmPasswordError = confirmErr
+
+        val firstErr = nameRes.errorMessage
+            ?: emailRes.errorMessage
+            ?: phoneRes.errorMessage
+            ?: qualErr
+            ?: specErr
+            ?: licErr
+            ?: pwdRes.firstError
+            ?: confirmErr
+
+        if (firstErr != null) {
+            errorMessage = firstErr
             return
         }
 
@@ -67,14 +95,19 @@ class DoctorRegistrationViewModel(
             return
         }
 
+        val cleanedName = nameRes.trimmedName
+        val normalizedEmail = emailRes.normalizedEmail
+        fullName = cleanedName
+        email = normalizedEmail
+
         isLoading = true
         viewModelScope.launch {
             val result = repo.registerDoctor(
                 DoctorRegisterRequest(
-                    fullName = fullName.trim(),
-                    email = email.trim(),
+                    fullName = cleanedName,
+                    email = normalizedEmail,
                     password = password,
-                    phoneNumber = phoneNumber.trim().takeIf { it.isNotEmpty() },
+                    phoneNumber = phoneRes.normalizedPhone,
                     qualification = qualification.trim(),
                     specialization = specialization.trim(),
                     licenseNumber = licenseNumber.trim()
@@ -103,6 +136,14 @@ class DoctorRegistrationViewModel(
         licenseNumber = ""
         password = ""
         confirmPassword = ""
+        nameError = null
+        emailError = null
+        phoneError = null
+        qualificationError = null
+        specializationError = null
+        licenseError = null
+        passwordErrors = emptyList()
+        confirmPasswordError = null
         errorMessage = null
         successMessage = null
         registeredDoctor = null

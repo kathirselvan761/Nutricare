@@ -24,13 +24,13 @@ def _seed_admin_and_login(client, db_session, email: str = "v9_admin@nutricare.a
     return {"Authorization": f"Bearer {res.json()['access_token']}"}
 
 
-def _register_patient(client, email: str, name: str = "V9 Patient") -> tuple[str, dict]:
+def _register_patient(client, email: str, name: str = "Patient Nine") -> tuple[str, dict]:
     res = client.post(
         "/api/auth/register",
         json={
             "full_name": name,
             "email": email,
-            "password": "PatientPass123!",
+            "password": "PatPass12!",
         },
     )
     assert res.status_code in (200, 201)

@@ -45,9 +45,9 @@ class TestFoodRecommendationLocalE2E:
         reg_res = client.post(
             "/api/auth/register",
             json={
-                "full_name": "E2E Test Patient",
+                "full_name": "Test Patient",
                 "email": "e2e_food_patient@example.com",
-                "password": "TestPassword123!",
+                "password": "TestPass12!",
                 "phone_number": "+919876543210",
             },
         )

@@ -77,7 +77,7 @@ class TestAdminAuthentication:
             json={
                 "full_name": "Regular Patient",
                 "email": "patient@example.com",
-                "password": "PatientPassword123!",
+                "password": "PatPass12!",
                 "role": "admin",  # Attempted privilege escalation must be ignored
             },
         )
@@ -88,7 +88,7 @@ class TestAdminAuthentication:
         # Patient attempting /api/admin/login -> 403 Forbidden
         admin_login = client.post(
             "/api/admin/login",
-            json={"email": "patient@example.com", "password": "PatientPassword123!"},
+            json={"email": "patient@example.com", "password": "PatPass12!"},
         )
         assert admin_login.status_code == 403
 

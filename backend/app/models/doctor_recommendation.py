@@ -39,6 +39,11 @@ class DoctorDietaryRecommendation(Base):
     )
 
     doctor_comments = Column(Text, nullable=True)
+    source_analysis_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("nutritional_analyses.id", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     created_at = Column(
         DateTime(timezone=True),

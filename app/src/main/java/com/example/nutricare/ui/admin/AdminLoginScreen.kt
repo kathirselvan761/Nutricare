@@ -106,8 +106,15 @@ fun AdminLoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.emailInput,
-                onValueChange = { viewModel.emailInput = it },
+                onValueChange = {
+                    viewModel.emailInput = it
+                    viewModel.emailError = null
+                },
                 placeholder = { Text("Enter admin email", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                isError = viewModel.emailError != null,
+                supportingText = viewModel.emailError?.let { err ->
+                    { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = nutriCareOutlinedTextFieldColors(),
@@ -125,8 +132,15 @@ fun AdminLoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = viewModel.passwordInput,
-                onValueChange = { viewModel.passwordInput = it },
+                onValueChange = {
+                    viewModel.passwordInput = it
+                    viewModel.passwordError = null
+                },
                 placeholder = { Text("Enter admin password", color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                isError = viewModel.passwordError != null,
+                supportingText = viewModel.passwordError?.let { err ->
+                    { Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = PasswordVisualTransformation(),

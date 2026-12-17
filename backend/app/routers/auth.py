@@ -64,19 +64,26 @@ def register_patient(
         db.add(patient)
         db.flush()
         raw_token = _issue_session_for_user(patient, db)
+        profile = _build_profile_response(patient, db)
         db.commit()
         db.refresh(patient)
         return AuthResponse(
             patient_id=patient.id,
             access_token=raw_token,
             token_type="bearer",
-            profile=_build_profile_response(patient, db),
+            profile=profile,
         )
     except IntegrityError:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Unable to register patient (email may already exist)",
+        )
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to complete patient registration",
         )
 
 

@@ -18,18 +18,25 @@ from app.schemas.admin import (
     AdminAssignDoctorRequest,
     AdminAssignDoctorResponse,
     AdminAuthResponse,
+    AdminEngineStatusResponse,
     AdminLoginRequest,
     AdminOverviewResponse,
     AdminPatientDetailResponse,
     AdminPatientSummaryResponse,
-    AdminProfileResponse
+    AdminProfileResponse,
+    AdminRecommendationActivityItem,
+    AdminRecommendationActivityResponse,
+    AdminRejectDoctorRequest,
 )
 from app.schemas.ai_prediction import (
+    FoodCatalogResponse,
     FoodPredictionHistoryItem,
     FoodPredictionHistoryResponse,
     FoodPredictionResult,
     ResearchPredictionRequest,
-    ResearchPredictionResponse
+    ResearchPredictionResponse,
+    SyntheticFoodPredictionRequest,
+    SyntheticFoodPredictionResponse,
 )
 from app.schemas.auth import (
     AuthLoginRequest,

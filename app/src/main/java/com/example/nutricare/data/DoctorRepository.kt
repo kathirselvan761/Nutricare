@@ -12,14 +12,18 @@ import com.example.nutricare.data.remote.DoctorRecommendationUpdateRequest
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorRegisterResponse
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.data.remote.NutritionalAnalysisResponse
 import com.example.nutricare.data.remote.PatientFoodLogResponse
 import com.example.nutricare.data.remote.PatientPreferenceResponse
 import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
 import com.example.nutricare.data.remote.PatientWeeklyComplianceResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodCatalogResponse
 import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.HealthSurveyResponse
+import com.example.nutricare.model.SyntheticFoodPredictionRequest
+import com.example.nutricare.model.SyntheticFoodPredictionResponse
 import com.google.gson.JsonParseException
 import retrofit2.Response
 import java.io.IOException
@@ -116,6 +120,31 @@ class DoctorRepository(
         }
     }
 
+    suspend fun getSyntheticFoodCatalog(): Result<FoodCatalogResponse> {
+        return executeCall("Synthetic food research catalog") {
+            apiService.getSyntheticFoodCatalog()
+        }
+    }
+
+    suspend fun runSyntheticFoodPrediction(
+        patientId: String,
+        dishName: String,
+        cuisineType: String,
+        syntheticProfileId: String = "default_research_profile"
+    ): Result<SyntheticFoodPredictionResponse> {
+        return executeCall("Synthetic food research prediction") {
+            apiService.runSyntheticFoodPrediction(
+                SyntheticFoodPredictionRequest(
+                    patientId = patientId,
+                    syntheticData = true,
+                    dishName = dishName,
+                    cuisineType = cuisineType,
+                    syntheticProfileId = syntheticProfileId
+                )
+            )
+        }
+    }
+
     suspend fun listPatientRecommendations(
         patientId: String
     ): Result<List<DoctorRecommendationResponse>> {
@@ -158,6 +187,22 @@ class DoctorRepository(
     ): Result<DoctorRecommendationResponse> {
         return executeCall("Submit recommendation") {
             apiService.submitPatientRecommendation(patientId, recommendationId)
+        }
+    }
+
+    suspend fun runPatientNutritionalAnalysis(
+        patientId: String
+    ): Result<NutritionalAnalysisResponse> {
+        return executeCall("Run nutritional analysis") {
+            apiService.runPatientNutritionalAnalysis(patientId)
+        }
+    }
+
+    suspend fun getPatientNutritionalAnalysis(
+        patientId: String
+    ): Result<NutritionalAnalysisResponse> {
+        return executeCall("Nutritional analysis") {
+            apiService.getPatientNutritionalAnalysis(patientId)
         }
     }
 

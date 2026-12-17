@@ -102,7 +102,11 @@ class DoctorPatientDetailsIntegrationTest {
                         """[{"id":"s-1","patient_id":"pat-1","snapshot_year":2026,"quarter":4,"current_bmi":22.5,"health_trend":"stable"}]"""
                     )
                     path.startsWith("/api/doctors/patients/pat-1/ai-research/food-predictions") -> MockResponse().setResponseCode(200).setBody(
-                        """{"items":[{"prediction_id":"ai-1","model_name":"food_recommendation","prediction_status":"success","predicted_class":1,"predicted_label":"ordered","prediction_probability":0.80,"research_only":true,"clinical_use_allowed":false}],"total":1,"limit":20,"offset":0,"has_more":false,"research_only":true}"""
+                        """{"items":[{"prediction_id":"ai-1","model_name":"food_recommendation","prediction_status":"success","dish_name":"khichdi","cuisine_type":"north_indian","predicted_class":1,"predicted_label":"ordered","prediction_probability":0.80,"research_only":true,"clinical_use_allowed":false},{"prediction_id":"ai-2","model_name":"food_recommendation","prediction_status":"success","predicted_class":0,"predicted_label":"not_ordered","prediction_probability":0.30,"research_only":true,"clinical_use_allowed":false}],"total":2,"limit":20,"offset":0,"has_more":false,"research_only":true}"""
+                    )
+                    path == "/api/doctors/patients/pat-1/recommendations" -> MockResponse().setResponseCode(200).setBody("[]")
+                    path == "/api/doctors/patients/pat-1/nutritional-analysis" && request.method == "POST" -> MockResponse().setResponseCode(201).setBody(
+                        """{"analysis_id":"ana-1","suggestion_id":"sug-1","patient_id":"pat-1","engine_version":"nutri-engine-1.0.0","data_completeness":"complete","missing_fields":[],"bmi":22.1,"excluded_categories":[],"overall_review_status":"suitable_based_on_available_data","meal_groups":[{"meal_category":"Breakfast","items":[{"id":"item-1","food_id":"food-1","food_code":"IFCT-BRK-002","food_name":"Oats Vegetable Porridge","cuisine":"Pan-Indian","serving_size":"1 bowl (250 g)","meal_category":"Breakfast","calories":195.0,"protein_g":6.8,"carbs_g":33.5,"fat_g":3.5,"fibre_g":5.4,"dietary_category":"Vegan","allergens":["none"],"ingredients":["rolled oats"],"score":82.0,"review_status":"suitable_based_on_available_data","explanation":"Suggested because it matches preference.","data_source":"IFCT 2017","source_reference":"Ref"}]}]}"""
                     )
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -114,7 +118,8 @@ class DoctorPatientDetailsIntegrationTest {
             advanceUntilIdle()
             val done = !viewModel.isLoading && !viewModel.isPreferencesLoading &&
                 !viewModel.isFoodLogsLoading && !viewModel.isComplianceLoading &&
-                !viewModel.isSnapshotsLoading && !viewModel.isAiPredictionsLoading
+                !viewModel.isSnapshotsLoading && !viewModel.isAiPredictionsLoading &&
+                !viewModel.isRecommendationsLoading && !viewModel.isNutritionalAnalysisLoading
             if (done && viewModel.selectedPatientDetail != null) return@repeat
             Thread.sleep(25)
         }
@@ -125,8 +130,27 @@ class DoctorPatientDetailsIntegrationTest {
         assertEquals(1, viewModel.selectedPatientFoodLogs.size)
         assertEquals(1, viewModel.selectedPatientCompliance.size)
         assertEquals(1, viewModel.selectedPatientSnapshots.size)
-        assertEquals(1, viewModel.selectedPatientAiPredictions.size)
+        assertEquals(2, viewModel.selectedPatientAiPredictions.size)
+        assertEquals("khichdi", viewModel.selectedPatientAiPredictions[0].dishName)
+        assertEquals("north_indian", viewModel.selectedPatientAiPredictions[0].cuisineType)
+        assertNull(viewModel.selectedPatientAiPredictions[1].dishName)
+        assertNull(viewModel.selectedPatientAiPredictions[1].cuisineType)
         assertTrue(viewModel.selectedPatientAiPredictions[0].researchOnly)
         assertFalse(viewModel.selectedPatientAiPredictions[0].clinicalUseAllowed)
+
+        // Refresh Nutritional Analysis & add suggestion to draft plan
+        viewModel.refreshPatientNutritionalAnalysis("pat-1")
+        repeat(60) {
+            advanceUntilIdle()
+            if (!viewModel.isNutritionalAnalysisLoading && viewModel.selectedPatientNutritionalAnalysis != null) return@repeat
+            Thread.sleep(25)
+        }
+        val analysis = viewModel.selectedPatientNutritionalAnalysis
+        assertNotNull(analysis)
+        val item = analysis!!.mealGroups.first().items.first()
+        viewModel.startRecommendationFromSuggestion(item, analysis.analysisId)
+        assertEquals("ana-1", viewModel.editingSourceAnalysisId)
+        assertEquals(1, viewModel.recMeals.size)
+        assertEquals("Oats Vegetable Porridge", viewModel.recMeals.first().foodName)
     }
 }
