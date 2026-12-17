@@ -17,13 +17,23 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    FoodCatalogResponse,
     FoodPredictionHistoryItem,
     FoodPredictionHistoryResponse,
     FoodPredictionResult,
     ResearchPredictionRequest,
     ResearchPredictionResponse,
+    SyntheticFoodPredictionRequest,
+    SyntheticFoodPredictionResponse,
 )
 from app.services.ai_service import fetch_ai_safety
+from app.services.food_research_predictor import (
+    SYNTHETIC_FOOD_SAFETY_NOTICE,
+    FoodResearchModelError,
+    build_synthetic_food_features,
+    get_synthetic_food_catalog,
+    run_synthetic_food_model,
+)
 from app.services.feature_engineering import (
     FeatureValidationError,
     build_all_features,
@@ -338,6 +348,112 @@ async def predict_food_research(
     )
 
 
+@router.get("/food-catalog", response_model=FoodCatalogResponse)
+def get_synthetic_food_research_catalog(
+    current_user: User = Depends(get_current_patient),
+):
+    """Return verified candidate dishes, cuisines, and synthetic research profiles."""
+    if current_user.role not in ("patient", "doctor", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role is not authorized to view AI research catalog",
+        )
+    catalog = get_synthetic_food_catalog()
+    return FoodCatalogResponse(
+        dish_names=catalog["dish_names"],
+        cuisine_types=catalog["cuisine_types"],
+        synthetic_profiles=catalog["synthetic_profiles"],
+        research_only=True,
+    )
+
+
+@router.post("/food-prediction", response_model=SyntheticFoodPredictionResponse)
+def create_synthetic_food_research_prediction(
+    payload: SyntheticFoodPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Execute the trained Food Recommendation model strictly on synthetic research inputs."""
+    if not config.ML_SYNTHETIC_FOOD_RESEARCH_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Synthetic food research predictor is disabled in backend configuration.",
+        )
+
+    if not payload.synthetic_data:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Real patient predictions are disabled. Only synthetic_data=true is permitted.",
+        )
+
+    target_patient_id = _resolve_target_patient_id(current_user, payload.patient_id, db)
+    patient = (
+        db.query(User)
+        .filter(User.id == target_patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Target patient not found",
+        )
+
+    try:
+        features = build_synthetic_food_features(
+            dish_name=payload.dish_name,
+            cuisine_type=payload.cuisine_type,
+            synthetic_profile_id=payload.synthetic_profile_id,
+            feature_overrides=payload.feature_overrides,
+        )
+    except FeatureValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.detail)
+
+    started_at = time.perf_counter()
+    try:
+        result_payload = run_synthetic_food_model(features)
+    except FoodResearchModelError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elapsed = round(time.perf_counter() - started_at, 4)
+
+    record = AiPrediction(
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=str(result_payload.get("model_version", "optimized_lightgbm")),
+        input_snapshot=features,
+        prediction_result=result_payload,
+        prediction_status="success",
+        execution_time=elapsed,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    probs = result_payload["class_probabilities"]
+    predicted_class = int(result_payload["prediction"])
+
+    return SyntheticFoodPredictionResponse(
+        prediction_id=record.id,
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=record.model_version or "optimized_lightgbm",
+        dish_name=features["dish_name"],
+        cuisine_type=features["cuisine_type"],
+        predicted_class=predicted_class,
+        predicted_label=str(result_payload["predicted_label"]),
+        class_probabilities=probs,
+        prediction_probability=float(probs["1"]),
+        interpretation=str(result_payload["interpretation"]),
+        synthetic_data=True,
+        research_only=True,
+        clinical_use_allowed=False,
+        patient_consumption_allowed=False,
+        prediction_status="success",
+        execution_time=elapsed,
+        created_at=record.created_at,
+        safety_notice=SYNTHETIC_FOOD_SAFETY_NOTICE,
+    )
+
+
 @router.post("/predict/compliance", response_model=ResearchPredictionResponse)
 async def predict_compliance_research(
     payload: ResearchPredictionRequest,
@@ -354,6 +470,112 @@ async def predict_compliance_research(
     )
 
 
+@router.get("/food-catalog", response_model=FoodCatalogResponse)
+def get_synthetic_food_research_catalog(
+    current_user: User = Depends(get_current_patient),
+):
+    """Return verified candidate dishes, cuisines, and synthetic research profiles."""
+    if current_user.role not in ("patient", "doctor", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role is not authorized to view AI research catalog",
+        )
+    catalog = get_synthetic_food_catalog()
+    return FoodCatalogResponse(
+        dish_names=catalog["dish_names"],
+        cuisine_types=catalog["cuisine_types"],
+        synthetic_profiles=catalog["synthetic_profiles"],
+        research_only=True,
+    )
+
+
+@router.post("/food-prediction", response_model=SyntheticFoodPredictionResponse)
+def create_synthetic_food_research_prediction(
+    payload: SyntheticFoodPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Execute the trained Food Recommendation model strictly on synthetic research inputs."""
+    if not config.ML_SYNTHETIC_FOOD_RESEARCH_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Synthetic food research predictor is disabled in backend configuration.",
+        )
+
+    if not payload.synthetic_data:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Real patient predictions are disabled. Only synthetic_data=true is permitted.",
+        )
+
+    target_patient_id = _resolve_target_patient_id(current_user, payload.patient_id, db)
+    patient = (
+        db.query(User)
+        .filter(User.id == target_patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Target patient not found",
+        )
+
+    try:
+        features = build_synthetic_food_features(
+            dish_name=payload.dish_name,
+            cuisine_type=payload.cuisine_type,
+            synthetic_profile_id=payload.synthetic_profile_id,
+            feature_overrides=payload.feature_overrides,
+        )
+    except FeatureValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.detail)
+
+    started_at = time.perf_counter()
+    try:
+        result_payload = run_synthetic_food_model(features)
+    except FoodResearchModelError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elapsed = round(time.perf_counter() - started_at, 4)
+
+    record = AiPrediction(
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=str(result_payload.get("model_version", "optimized_lightgbm")),
+        input_snapshot=features,
+        prediction_result=result_payload,
+        prediction_status="success",
+        execution_time=elapsed,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    probs = result_payload["class_probabilities"]
+    predicted_class = int(result_payload["prediction"])
+
+    return SyntheticFoodPredictionResponse(
+        prediction_id=record.id,
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=record.model_version or "optimized_lightgbm",
+        dish_name=features["dish_name"],
+        cuisine_type=features["cuisine_type"],
+        predicted_class=predicted_class,
+        predicted_label=str(result_payload["predicted_label"]),
+        class_probabilities=probs,
+        prediction_probability=float(probs["1"]),
+        interpretation=str(result_payload["interpretation"]),
+        synthetic_data=True,
+        research_only=True,
+        clinical_use_allowed=False,
+        patient_consumption_allowed=False,
+        prediction_status="success",
+        execution_time=elapsed,
+        created_at=record.created_at,
+        safety_notice=SYNTHETIC_FOOD_SAFETY_NOTICE,
+    )
+
+
 @router.post("/predict/health", response_model=ResearchPredictionResponse)
 async def predict_health_research(
     payload: ResearchPredictionRequest,
@@ -367,6 +589,112 @@ async def predict_health_research(
         payload=payload,
         current_user=current_user,
         db=db,
+    )
+
+
+@router.get("/food-catalog", response_model=FoodCatalogResponse)
+def get_synthetic_food_research_catalog(
+    current_user: User = Depends(get_current_patient),
+):
+    """Return verified candidate dishes, cuisines, and synthetic research profiles."""
+    if current_user.role not in ("patient", "doctor", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role is not authorized to view AI research catalog",
+        )
+    catalog = get_synthetic_food_catalog()
+    return FoodCatalogResponse(
+        dish_names=catalog["dish_names"],
+        cuisine_types=catalog["cuisine_types"],
+        synthetic_profiles=catalog["synthetic_profiles"],
+        research_only=True,
+    )
+
+
+@router.post("/food-prediction", response_model=SyntheticFoodPredictionResponse)
+def create_synthetic_food_research_prediction(
+    payload: SyntheticFoodPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Execute the trained Food Recommendation model strictly on synthetic research inputs."""
+    if not config.ML_SYNTHETIC_FOOD_RESEARCH_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Synthetic food research predictor is disabled in backend configuration.",
+        )
+
+    if not payload.synthetic_data:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Real patient predictions are disabled. Only synthetic_data=true is permitted.",
+        )
+
+    target_patient_id = _resolve_target_patient_id(current_user, payload.patient_id, db)
+    patient = (
+        db.query(User)
+        .filter(User.id == target_patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Target patient not found",
+        )
+
+    try:
+        features = build_synthetic_food_features(
+            dish_name=payload.dish_name,
+            cuisine_type=payload.cuisine_type,
+            synthetic_profile_id=payload.synthetic_profile_id,
+            feature_overrides=payload.feature_overrides,
+        )
+    except FeatureValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.detail)
+
+    started_at = time.perf_counter()
+    try:
+        result_payload = run_synthetic_food_model(features)
+    except FoodResearchModelError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elapsed = round(time.perf_counter() - started_at, 4)
+
+    record = AiPrediction(
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=str(result_payload.get("model_version", "optimized_lightgbm")),
+        input_snapshot=features,
+        prediction_result=result_payload,
+        prediction_status="success",
+        execution_time=elapsed,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    probs = result_payload["class_probabilities"]
+    predicted_class = int(result_payload["prediction"])
+
+    return SyntheticFoodPredictionResponse(
+        prediction_id=record.id,
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=record.model_version or "optimized_lightgbm",
+        dish_name=features["dish_name"],
+        cuisine_type=features["cuisine_type"],
+        predicted_class=predicted_class,
+        predicted_label=str(result_payload["predicted_label"]),
+        class_probabilities=probs,
+        prediction_probability=float(probs["1"]),
+        interpretation=str(result_payload["interpretation"]),
+        synthetic_data=True,
+        research_only=True,
+        clinical_use_allowed=False,
+        patient_consumption_allowed=False,
+        prediction_status="success",
+        execution_time=elapsed,
+        created_at=record.created_at,
+        safety_notice=SYNTHETIC_FOOD_SAFETY_NOTICE,
     )
 
 
@@ -388,4 +716,110 @@ async def predict_all_research(
         payload=payload,
         current_user=current_user,
         db=db,
+    )
+
+
+@router.get("/food-catalog", response_model=FoodCatalogResponse)
+def get_synthetic_food_research_catalog(
+    current_user: User = Depends(get_current_patient),
+):
+    """Return verified candidate dishes, cuisines, and synthetic research profiles."""
+    if current_user.role not in ("patient", "doctor", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Role is not authorized to view AI research catalog",
+        )
+    catalog = get_synthetic_food_catalog()
+    return FoodCatalogResponse(
+        dish_names=catalog["dish_names"],
+        cuisine_types=catalog["cuisine_types"],
+        synthetic_profiles=catalog["synthetic_profiles"],
+        research_only=True,
+    )
+
+
+@router.post("/food-prediction", response_model=SyntheticFoodPredictionResponse)
+def create_synthetic_food_research_prediction(
+    payload: SyntheticFoodPredictionRequest,
+    current_user: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Execute the trained Food Recommendation model strictly on synthetic research inputs."""
+    if not config.ML_SYNTHETIC_FOOD_RESEARCH_ENABLED:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Synthetic food research predictor is disabled in backend configuration.",
+        )
+
+    if not payload.synthetic_data:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Real patient predictions are disabled. Only synthetic_data=true is permitted.",
+        )
+
+    target_patient_id = _resolve_target_patient_id(current_user, payload.patient_id, db)
+    patient = (
+        db.query(User)
+        .filter(User.id == target_patient_id, User.role == "patient")
+        .first()
+    )
+    if not patient:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Target patient not found",
+        )
+
+    try:
+        features = build_synthetic_food_features(
+            dish_name=payload.dish_name,
+            cuisine_type=payload.cuisine_type,
+            synthetic_profile_id=payload.synthetic_profile_id,
+            feature_overrides=payload.feature_overrides,
+        )
+    except FeatureValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.detail)
+
+    started_at = time.perf_counter()
+    try:
+        result_payload = run_synthetic_food_model(features)
+    except FoodResearchModelError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    elapsed = round(time.perf_counter() - started_at, 4)
+
+    record = AiPrediction(
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=str(result_payload.get("model_version", "optimized_lightgbm")),
+        input_snapshot=features,
+        prediction_result=result_payload,
+        prediction_status="success",
+        execution_time=elapsed,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+
+    probs = result_payload["class_probabilities"]
+    predicted_class = int(result_payload["prediction"])
+
+    return SyntheticFoodPredictionResponse(
+        prediction_id=record.id,
+        patient_id=target_patient_id,
+        model_name="food_recommendation",
+        model_version=record.model_version or "optimized_lightgbm",
+        dish_name=features["dish_name"],
+        cuisine_type=features["cuisine_type"],
+        predicted_class=predicted_class,
+        predicted_label=str(result_payload["predicted_label"]),
+        class_probabilities=probs,
+        prediction_probability=float(probs["1"]),
+        interpretation=str(result_payload["interpretation"]),
+        synthetic_data=True,
+        research_only=True,
+        clinical_use_allowed=False,
+        patient_consumption_allowed=False,
+        prediction_status="success",
+        execution_time=elapsed,
+        created_at=record.created_at,
+        safety_notice=SYNTHETIC_FOOD_SAFETY_NOTICE,
     )

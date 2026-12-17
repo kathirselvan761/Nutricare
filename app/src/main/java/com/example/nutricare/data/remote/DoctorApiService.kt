@@ -1,8 +1,11 @@
 package com.example.nutricare.data.remote
 
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodCatalogResponse
 import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.HealthSurveyResponse
+import com.example.nutricare.model.SyntheticFoodPredictionRequest
+import com.example.nutricare.model.SyntheticFoodPredictionResponse
 import com.google.gson.annotations.SerializedName
 import retrofit2.Response
 import retrofit2.http.Body
@@ -345,4 +348,12 @@ interface DoctorApiService {
     suspend fun getPatientNutritionalAnalysis(
         @Path("patient_id") patientId: String
     ): Response<NutritionalAnalysisResponse>
+
+    @GET("api/ai/research/food-catalog")
+    suspend fun getSyntheticFoodCatalog(): Response<FoodCatalogResponse>
+
+    @POST("api/ai/research/food-prediction")
+    suspend fun runSyntheticFoodPrediction(
+        @Body request: SyntheticFoodPredictionRequest
+    ): Response<SyntheticFoodPredictionResponse>
 }

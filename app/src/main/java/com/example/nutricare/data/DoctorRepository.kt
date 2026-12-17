@@ -19,8 +19,11 @@ import com.example.nutricare.data.remote.PatientQuarterlyHealthSnapshotResponse
 import com.example.nutricare.data.remote.PatientWeeklyComplianceResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.example.nutricare.model.DietSurveyResponse
+import com.example.nutricare.model.FoodCatalogResponse
 import com.example.nutricare.model.FoodPredictionHistoryResponse
 import com.example.nutricare.model.HealthSurveyResponse
+import com.example.nutricare.model.SyntheticFoodPredictionRequest
+import com.example.nutricare.model.SyntheticFoodPredictionResponse
 import com.google.gson.JsonParseException
 import retrofit2.Response
 import java.io.IOException
@@ -114,6 +117,31 @@ class DoctorRepository(
     ): Result<FoodPredictionHistoryResponse> {
         return executeCall("Patient AI research predictions") {
             apiService.getAssignedPatientFoodResearchPredictions(patientId, limit, offset)
+        }
+    }
+
+    suspend fun getSyntheticFoodCatalog(): Result<FoodCatalogResponse> {
+        return executeCall("Synthetic food research catalog") {
+            apiService.getSyntheticFoodCatalog()
+        }
+    }
+
+    suspend fun runSyntheticFoodPrediction(
+        patientId: String,
+        dishName: String,
+        cuisineType: String,
+        syntheticProfileId: String = "default_research_profile"
+    ): Result<SyntheticFoodPredictionResponse> {
+        return executeCall("Synthetic food research prediction") {
+            apiService.runSyntheticFoodPrediction(
+                SyntheticFoodPredictionRequest(
+                    patientId = patientId,
+                    syntheticData = true,
+                    dishName = dishName,
+                    cuisineType = cuisineType,
+                    syntheticProfileId = syntheticProfileId
+                )
+            )
         }
     }
 

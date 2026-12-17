@@ -29,11 +29,14 @@ from app.schemas.admin import (
     AdminRejectDoctorRequest,
 )
 from app.schemas.ai_prediction import (
+    FoodCatalogResponse,
     FoodPredictionHistoryItem,
     FoodPredictionHistoryResponse,
     FoodPredictionResult,
     ResearchPredictionRequest,
-    ResearchPredictionResponse
+    ResearchPredictionResponse,
+    SyntheticFoodPredictionRequest,
+    SyntheticFoodPredictionResponse,
 )
 from app.schemas.auth import (
     AuthLoginRequest,

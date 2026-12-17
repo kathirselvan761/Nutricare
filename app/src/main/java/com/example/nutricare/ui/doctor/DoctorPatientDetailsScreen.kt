@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.data.remote.DoctorRecommendationResponse
 import com.example.nutricare.data.remote.NutritionalSuggestionItemResponse
+import com.example.nutricare.model.FoodPredictionHistoryItem
 import com.example.nutricare.ui.dashboard.DashboardActionCard
 import com.example.nutricare.ui.healthsurvey.FormCard
 import com.example.nutricare.ui.healthsurvey.FormSectionHeader
@@ -44,6 +45,10 @@ fun DoctorPatientDetailsScreen(
     onNavigateBack: () -> Unit
 ) {
     var selectedFoodForDetails by remember { mutableStateOf<NutritionalSuggestionItemResponse?>(null) }
+    var selectedAiPredictionForDetails by remember { mutableStateOf<FoodPredictionHistoryItem?>(null) }
+    var showDishMenu by remember { mutableStateOf(false) }
+    var showCuisineMenu by remember { mutableStateOf(false) }
+    var showProfileMenu by remember { mutableStateOf(false) }
     LaunchedEffect(patientId) {
         if (!patientId.isNullOrBlank()) {
             viewModel.loadPatientDetails(patientId)
@@ -316,18 +321,202 @@ fun DoctorPatientDetailsScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION",
+                            text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION.",
                             color = semantic.onWarningContainer,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "These predictions describe synthetic ordering behaviour only. They do not establish nutritional suitability, medical safety, or dietary appropriateness.",
+                            text = "These predictions describe synthetic food-ordering behaviour only. They do not establish nutritional suitability, medical safety, or dietary appropriateness.",
                             color = semantic.onWarningContainer,
                             fontSize = 12.sp
                         )
                     }
                 }
+                if (!patientId.isNullOrBlank()) {
+                    FormCard {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "Run Synthetic Research Prediction",
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 15.sp
+                            )
+                            Text(
+                                text = "Uses documented synthetic research profiles and verified candidate dishes only. Real patient survey data is never sent to the ML model.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp
+                            )
+
+                            if (viewModel.availableSyntheticProfiles.isNotEmpty()) {
+                                val currentProfileLabel = viewModel.availableSyntheticProfiles
+                                    .firstOrNull { it.id == viewModel.selectedSyntheticProfileId }
+                                    ?.label ?: viewModel.selectedSyntheticProfileId
+                                Box {
+                                    OutlinedButton(
+                                        onClick = { showProfileMenu = true },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Text(
+                                            text = "Profile: $currentProfileLabel",
+                                            maxLines = 1
+                                        )
+                                    }
+                                    DropdownMenu(
+                                        expanded = showProfileMenu,
+                                        onDismissRequest = { showProfileMenu = false }
+                                    ) {
+                                        viewModel.availableSyntheticProfiles.forEach { profile ->
+                                            DropdownMenuItem(
+                                                text = { Text(profile.label) },
+                                                onClick = {
+                                                    viewModel.selectSyntheticProfile(profile.id)
+                                                    showProfileMenu = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Box {
+                                OutlinedButton(
+                                    onClick = { showDishMenu = true },
+                                    enabled = viewModel.availableResearchDishes.isNotEmpty(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = if (viewModel.selectedResearchDish.isNotBlank()) {
+                                            "Candidate Dish: ${viewModel.selectedResearchDish}"
+                                        } else if (viewModel.isResearchCatalogLoading) {
+                                            "Loading candidate dishes..."
+                                        } else {
+                                            "Select Candidate Dish"
+                                        }
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showDishMenu,
+                                    onDismissRequest = { showDishMenu = false }
+                                ) {
+                                    viewModel.availableResearchDishes.forEach { dish ->
+                                        DropdownMenuItem(
+                                            text = { Text(dish) },
+                                            onClick = {
+                                                viewModel.selectResearchDish(dish)
+                                                showDishMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            Box {
+                                OutlinedButton(
+                                    onClick = { showCuisineMenu = true },
+                                    enabled = viewModel.availableResearchCuisines.isNotEmpty(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(
+                                        text = if (viewModel.selectedResearchCuisine.isNotBlank()) {
+                                            "Cuisine Type: ${viewModel.selectedResearchCuisine}"
+                                        } else if (viewModel.isResearchCatalogLoading) {
+                                            "Loading cuisine types..."
+                                        } else {
+                                            "Select Cuisine Type"
+                                        }
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showCuisineMenu,
+                                    onDismissRequest = { showCuisineMenu = false }
+                                ) {
+                                    viewModel.availableResearchCuisines.forEach { cuisine ->
+                                        DropdownMenuItem(
+                                            text = { Text(cuisine) },
+                                            onClick = {
+                                                viewModel.selectResearchCuisine(cuisine)
+                                                showCuisineMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            viewModel.syntheticPredictionError?.let { err ->
+                                Text(
+                                    text = err,
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = { viewModel.runSyntheticFoodPrediction(patientId) },
+                                    enabled = !viewModel.isRunningSyntheticPrediction &&
+                                        viewModel.selectedResearchDish.isNotBlank() &&
+                                        viewModel.selectedResearchCuisine.isNotBlank(),
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    if (viewModel.isRunningSyntheticPrediction) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                    }
+                                    Text("Run Prediction", fontWeight = FontWeight.SemiBold)
+                                }
+                                OutlinedButton(
+                                    onClick = { viewModel.loadPatientAiPredictions(patientId) },
+                                    enabled = !viewModel.isAiPredictionsLoading,
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text("Refresh AI Results")
+                                }
+                            }
+
+                            viewModel.latestSyntheticPrediction?.let { latest ->
+                                HorizontalDivider()
+                                Text(
+                                    text = "Latest Prediction: ${latest.dishName} (${latest.cuisineType})",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (latest.predictedClass == 1) {
+                                        "Class 1: ORDERED (${String.format(Locale.US, "%.2f%%", latest.predictionProbability * 100.0)})"
+                                    } else {
+                                        "Class 0: NOT ORDERED (${String.format(Locale.US, "%.2f%%", latest.predictionProbability * 100.0)})"
+                                    },
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Research Prediction History",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 when {
                     viewModel.isAiPredictionsLoading -> SectionLoadingCard("Loading AI research records...")
                     viewModel.aiPredictionsError != null -> SectionErrorCard(
@@ -340,23 +529,16 @@ fun DoctorPatientDetailsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "No AI research predictions are currently available for this patient.",
+                                text = "No synthetic research predictions recorded yet.",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Predictions are unavailable because research inference is currently disabled and the model requires an approved synthetic-data inference workflow.",
+                                text = "Select a candidate dish and cuisine above, then tap 'Run Prediction' to execute the Food Recommendation research model.",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (!patientId.isNullOrBlank()) {
-                                OutlinedButton(
-                                    onClick = { viewModel.loadPatientAiPredictions(patientId) }
-                                ) {
-                                    Text("Refresh AI Results")
-                                }
-                            }
                         }
                     }
                     else -> viewModel.selectedPatientAiPredictions.forEach { pred ->
@@ -407,12 +589,12 @@ fun DoctorPatientDetailsScreen(
                                         fontSize = 12.sp
                                     )
                                 }
-                                Text(
-                                    text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                                TextButton(
+                                    onClick = { selectedAiPredictionForDetails = pred },
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text("View Prediction Details")
+                                }
                             }
                         }
                     }
@@ -630,6 +812,53 @@ fun DoctorPatientDetailsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { selectedFoodForDetails = null }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
+
+    selectedAiPredictionForDetails?.let { pred ->
+        AlertDialog(
+            onDismissRequest = { selectedAiPredictionForDetails = null },
+            title = {
+                Text(
+                    text = pred.dishName ?: "Synthetic Food Prediction",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Prediction ID: ${pred.predictionId}", fontSize = 11.sp)
+                    pred.cuisineType?.let { Text("Cuisine Type: $it", fontSize = 13.sp) }
+                    Text(
+                        text = when (pred.predictedClass) {
+                            1 -> "Predicted Class: 1 (ORDERED)"
+                            0 -> "Predicted Class: 0 (NOT ORDERED)"
+                            else -> "Status: ${pred.predictionStatus}"
+                        },
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    pred.predictionProbability?.let { prob ->
+                        Text(
+                            "Uncalibrated Order Probability: ${String.format(Locale.US, "%.2f%%", prob * 100.0)}",
+                            fontSize = 13.sp
+                        )
+                    }
+                    Text("Interpretation: ${pred.interpretation}", fontSize = 12.sp)
+                    pred.createdAt?.let { Text("Recorded: $it", fontSize = 11.sp) }
+                    Text(
+                        text = "AI RESEARCH OUTPUT – NOT A MEDICAL RECOMMENDATION. These predictions describe synthetic food-ordering behaviour only.",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = semantic.onWarningContainer
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedAiPredictionForDetails = null }) {
                     Text("Close")
                 }
             }

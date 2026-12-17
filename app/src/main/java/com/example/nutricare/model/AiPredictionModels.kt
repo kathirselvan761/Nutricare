@@ -137,5 +137,78 @@ data class AiPredictionUiState(
     val historyItems: List<FoodPredictionHistoryItem> = emptyList(),
     val historyTotal: Int = 0,
     val hasMoreHistory: Boolean = false,
+    @SerializedName("historyErrorMessage")
     val historyErrorMessage: String? = null
+)
+
+data class SyntheticProfileOption(
+    @SerializedName("id")
+    val id: String = "",
+    @SerializedName("label")
+    val label: String = ""
+)
+
+data class FoodCatalogResponse(
+    @SerializedName("dish_names")
+    val dishNames: List<String> = emptyList(),
+    @SerializedName("cuisine_types")
+    val cuisineTypes: List<String> = emptyList(),
+    @SerializedName("synthetic_profiles")
+    val syntheticProfiles: List<SyntheticProfileOption> = emptyList(),
+    @SerializedName("research_only")
+    val researchOnly: Boolean = true
+)
+
+data class SyntheticFoodPredictionRequest(
+    @SerializedName("patient_id")
+    val patientId: String? = null,
+    @SerializedName("synthetic_data")
+    val syntheticData: Boolean = true,
+    @SerializedName("dish_name")
+    val dishName: String,
+    @SerializedName("cuisine_type")
+    val cuisineType: String,
+    @SerializedName("synthetic_profile_id")
+    val syntheticProfileId: String = "default_research_profile"
+)
+
+data class SyntheticFoodPredictionResponse(
+    @SerializedName("prediction_id")
+    val predictionId: String = "",
+    @SerializedName("patient_id")
+    val patientId: String = "",
+    @SerializedName("model_name")
+    val modelName: String = "food_recommendation",
+    @SerializedName("model_version")
+    val modelVersion: String = "optimized_lightgbm",
+    @SerializedName("dish_name")
+    val dishName: String = "",
+    @SerializedName("cuisine_type")
+    val cuisineType: String = "",
+    @SerializedName("predicted_class")
+    val predictedClass: Int = 0,
+    @SerializedName("predicted_label")
+    val predictedLabel: String = "",
+    @SerializedName("class_probabilities")
+    val classProbabilities: Map<String, Double> = emptyMap(),
+    @SerializedName("prediction_probability")
+    val predictionProbability: Double = 0.0,
+    @SerializedName("interpretation")
+    val interpretation: String = "",
+    @SerializedName("synthetic_data")
+    val syntheticData: Boolean = true,
+    @SerializedName("research_only")
+    val researchOnly: Boolean = true,
+    @SerializedName("clinical_use_allowed")
+    val clinicalUseAllowed: Boolean = false,
+    @SerializedName("patient_consumption_allowed")
+    val patientConsumptionAllowed: Boolean = false,
+    @SerializedName("prediction_status")
+    val predictionStatus: String = "success",
+    @SerializedName("execution_time")
+    val executionTime: Double = 0.0,
+    @SerializedName("created_at")
+    val createdAt: String? = null,
+    @SerializedName("safety_notice")
+    val safetyNotice: String = ""
 )

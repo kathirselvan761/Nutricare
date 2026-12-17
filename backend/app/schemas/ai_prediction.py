@@ -58,3 +58,41 @@ class FoodPredictionHistoryResponse(BaseModel):
         "RESEARCH_ONLY: Predictions reflect synthetic ordering behaviour, "
         "not nutritional suitability or medical advice."
     )
+
+
+class SyntheticFoodPredictionRequest(BaseModel):
+    patient_id: Optional[UUID] = None
+    synthetic_data: bool = True
+    dish_name: str
+    cuisine_type: str
+    synthetic_profile_id: str = "default_research_profile"
+    feature_overrides: Optional[dict[str, Any]] = None
+
+
+class SyntheticFoodPredictionResponse(BaseModel):
+    prediction_id: UUID
+    patient_id: UUID
+    model_name: str = "food_recommendation"
+    model_version: str = "optimized_lightgbm"
+    dish_name: str
+    cuisine_type: str
+    predicted_class: int
+    predicted_label: str
+    class_probabilities: dict[str, float]
+    prediction_probability: float
+    interpretation: str
+    synthetic_data: bool = True
+    research_only: bool = True
+    clinical_use_allowed: bool = False
+    patient_consumption_allowed: bool = False
+    prediction_status: str = "success"
+    execution_time: float
+    created_at: Optional[datetime] = None
+    safety_notice: str
+
+
+class FoodCatalogResponse(BaseModel):
+    dish_names: list[str]
+    cuisine_types: list[str]
+    synthetic_profiles: list[dict[str, str]]
+    research_only: bool = True
