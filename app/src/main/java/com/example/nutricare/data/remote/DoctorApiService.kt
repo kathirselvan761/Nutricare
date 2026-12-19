@@ -77,6 +77,12 @@ data class AssignedPatientDetailResponse(
     @SerializedName("diet_survey") val dietSurvey: DietSurveyResponse? = null
 )
 
+data class DoctorPatientFoodAnalysisResponse(
+    @SerializedName("patient_id") val patientId: String,
+    @SerializedName("food_logs") val foodLogs: List<FoodLogResponseDto> = emptyList(),
+    @SerializedName("analyses") val analyses: List<FoodAnalysisRecordDto> = emptyList()
+)
+
 interface DoctorApiService {
     @POST("api/doctors/register")
     suspend fun registerDoctor(
@@ -111,4 +117,21 @@ interface DoctorApiService {
     suspend fun getAssignedPatientDietSurvey(
         @Path("patient_id") patientId: String
     ): Response<DietSurveyResponse>
+
+    @GET("api/doctors/patients/{patient_id}/food-analysis")
+    suspend fun getAssignedPatientFoodAnalysis(
+        @Path("patient_id") patientId: String
+    ): Response<DoctorPatientFoodAnalysisResponse>
+
+    @GET("api/doctors/reviews")
+    suspend fun listDoctorReviews(): Response<List<DoctorReviewRequestDto>>
+
+    @GET("api/doctors/reviews/history")
+    suspend fun listDoctorReviewHistory(): Response<List<DoctorReviewRequestDto>>
+
+    @POST("api/doctors/reviews/{review_id}/decision")
+    suspend fun submitReviewDecision(
+        @Path("review_id") reviewId: String,
+        @Body request: DoctorReviewDecisionCreateRequest
+    ): Response<DoctorReviewRequestDto>
 }

@@ -4,6 +4,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.nutricare.OnboardingScreen
+import com.example.nutricare.chatbot.ui.ChatHistoryScreen
+import com.example.nutricare.chatbot.ui.ChatbotScreen
+import com.example.nutricare.chatbot.ui.ChatbotViewModel
 import com.example.nutricare.data.remote.RetrofitClient
 import com.example.nutricare.ui.admin.*
 import com.example.nutricare.ui.auth.*
@@ -22,6 +25,8 @@ fun AppNavigation() {
     val dietSurveyRepository = remember(context) { RetrofitClient.getDietSurveyRepository(context) }
     val healthSurveyRepository = remember(context) { RetrofitClient.getHealthSurveyRepository(context) }
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
+    val chatbotRepository = remember(context) { RetrofitClient.getChatbotRepository(context) }
+    val nutritionRepository = remember(context) { RetrofitClient.getNutritionRepository(context) }
 
     val authViewModel: AuthViewModel = viewModel()
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
@@ -31,6 +36,10 @@ fun AppNavigation() {
     val dashboardViewModel: DashboardViewModel = viewModel()
     val healthSurveyViewModel: HealthSurveyViewModel = viewModel()
     val dietSurveyViewModel: DietSurveyViewModel = viewModel()
+    val patientCareViewModel: PatientCareViewModel = viewModel()
+    val chatbotViewModel: ChatbotViewModel = viewModel {
+        ChatbotViewModel(chatbotRepository)
+    }
 
     authViewModel.configureRepositories(authRepository, sessionRepository, patientProfileRepository)
     adminAuthViewModel.configureRepository(adminRepository)
@@ -40,6 +49,7 @@ fun AppNavigation() {
     dashboardViewModel.configureRepositories(sessionRepository, patientProfileRepository, authRepository)
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
+    patientCareViewModel.configureRepository(nutritionRepository)
 
     var selectedDoctorId by remember { mutableStateOf<String?>(null) }
     var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
@@ -62,6 +72,7 @@ fun AppNavigation() {
             dashboardViewModel.clearProfile()
             healthSurveyViewModel.resetForm()
             dietSurveyViewModel.resetForm()
+            patientCareViewModel.clearState()
             currentScreen = "ONBOARDING"
         }
     }
@@ -107,8 +118,13 @@ fun AppNavigation() {
             )
         }
         "DASHBOARD", "HOME" -> {
+            val careState by patientCareViewModel.uiState.collectAsState()
+            LaunchedEffect(Unit) {
+                patientCareViewModel.loadNotificationsAndPreferences()
+            }
             DashboardScreen(
                 dashboardViewModel = dashboardViewModel,
+                unreadNotificationCount = careState.notifications.count { !it.isRead && !it.isCancelled },
                 onNavigateToHealthSurvey = { currentScreen = "HEALTH_SURVEY" },
                 onNavigateToDietSurvey = { currentScreen = "DIET_SURVEY" },
                 onNavigateToDietPlan = { currentScreen = "MY_DIET_PLAN" },
@@ -143,13 +159,39 @@ fun AppNavigation() {
             )
         }
         "MY_DIET_PLAN" -> {
-            DietPlanPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            DietPlanAndAnalysisScreen(
+                viewModel = patientCareViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
         }
         "DAILY_TRACKING" -> {
-            DailyTrackingPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            DailyMonitoringScreen(
+                viewModel = patientCareViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
         }
         "AI_CHATBOT" -> {
-            AIChatbotPlaceholderScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            LaunchedEffect(Unit) {
+                chatbotViewModel.ensureActiveSession()
+            }
+            ChatbotScreen(
+                viewModel = chatbotViewModel,
+                onOpenHistory = {
+                    chatbotViewModel.loadSessions()
+                    currentScreen = "CHATBOT_HISTORY"
+                },
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
+        }
+        "CHATBOT_HISTORY" -> {
+            ChatHistoryScreen(
+                viewModel = chatbotViewModel,
+                onSelectSession = { sessionId ->
+                    chatbotViewModel.openSession(sessionId)
+                    currentScreen = "AI_CHATBOT"
+                },
+                onNavigateBack = { currentScreen = "AI_CHATBOT" }
+            )
         }
         "PROFILE" -> {
             ProfileScreen(
@@ -159,7 +201,10 @@ fun AppNavigation() {
             )
         }
         "NOTIFICATIONS" -> {
-            NotificationScreen(onNavigateBack = { currentScreen = "DASHBOARD" })
+            NotificationScreen(
+                viewModel = patientCareViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
+            )
         }
         "ADMIN_LOGIN" -> {
             AdminLoginScreen(
@@ -204,22 +249,59 @@ fun AppNavigation() {
         "DOCTOR_REGISTER" -> {
             DoctorRegistrationScreen(
                 viewModel = doctorRegistrationViewModel,
-                onNavigateBack = { currentScreen = "LOGIN" }
+                onNavigateBack = {
+                    doctorRegistrationViewModel.resetForm()
+                    currentScreen = "LOGIN"
+                }
             )
         }
         "DOCTOR_LOGIN" -> {
+            LaunchedEffect(doctorPortalViewModel.pendingApprovalEmail) {
+                if (!doctorPortalViewModel.pendingApprovalEmail.isNullOrBlank()) {
+                    currentScreen = "DOCTOR_PENDING_APPROVAL"
+                }
+            }
             DoctorLoginScreen(
                 viewModel = doctorPortalViewModel,
                 onLoginSuccess = { currentScreen = "DOCTOR_DASHBOARD" },
-                onNavigateToRegister = { currentScreen = "DOCTOR_REGISTER" },
-                onNavigateBack = { currentScreen = "LOGIN" }
+                onNavigateToRegister = {
+                    doctorPortalViewModel.clearPendingApprovalState()
+                    currentScreen = "DOCTOR_REGISTER"
+                },
+                onNavigateBack = {
+                    doctorPortalViewModel.clearPendingApprovalState()
+                    currentScreen = "LOGIN"
+                }
+            )
+        }
+        "DOCTOR_PENDING_APPROVAL" -> {
+            DoctorApprovalPendingScreen(
+                email = doctorPortalViewModel.pendingApprovalEmail,
+                onNavigateBack = {
+                    doctorPortalViewModel.clearPendingApprovalState()
+                    currentScreen = "DOCTOR_LOGIN"
+                }
             )
         }
         "DOCTOR_DASHBOARD" -> {
             DoctorDashboardScreen(
                 viewModel = doctorPortalViewModel,
                 onNavigateToPatients = { currentScreen = "DOCTOR_PATIENTS" },
+                onNavigateToReviews = { currentScreen = "DOCTOR_REVIEWS" },
+                onNavigateToProfile = { currentScreen = "DOCTOR_PROFILE" },
                 onLogout = { currentScreen = "LOGIN" }
+            )
+        }
+        "DOCTOR_REVIEWS" -> {
+            DoctorReviewQueueScreen(
+                viewModel = doctorPortalViewModel,
+                onNavigateBack = { currentScreen = "DOCTOR_DASHBOARD" }
+            )
+        }
+        "DOCTOR_PROFILE" -> {
+            DoctorProfileScreen(
+                viewModel = doctorPortalViewModel,
+                onNavigateBack = { currentScreen = "DOCTOR_DASHBOARD" }
             )
         }
         "DOCTOR_PATIENTS" -> {
@@ -238,7 +320,15 @@ fun AppNavigation() {
                 patientId = selectedAssignedPatientId,
                 onViewHealthSurvey = { currentScreen = "DOCTOR_PATIENT_HEALTH_SURVEY" },
                 onViewDietSurvey = { currentScreen = "DOCTOR_PATIENT_DIET_SURVEY" },
+                onViewFoodHistory = { currentScreen = "DOCTOR_PATIENT_FOOD_HISTORY" },
                 onNavigateBack = { currentScreen = "DOCTOR_PATIENTS" }
+            )
+        }
+        "DOCTOR_PATIENT_FOOD_HISTORY" -> {
+            DoctorPatientFoodHistoryScreen(
+                viewModel = doctorPortalViewModel,
+                patientId = selectedAssignedPatientId,
+                onNavigateBack = { currentScreen = "DOCTOR_PATIENT_DETAILS" }
             )
         }
         "DOCTOR_PATIENT_HEALTH_SURVEY" -> {

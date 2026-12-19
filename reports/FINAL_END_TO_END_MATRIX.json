@@ -1,0 +1,32 @@
+{
+  "device": "A001T",
+  "serial": "00257665J003095",
+  "android": "16",
+  "api_level": 36,
+  "abi": "arm64-v8a",
+  "matrix": {
+    "app_launch": "PASS",
+    "patient_synthetic_login_dashboard": "PASS",
+    "chatbot_fab": "PASS",
+    "chatbot_screen": "PASS",
+    "chatbot_proxy_session_creation": "PASS",
+    "chatbot_send_response_round_trip": "BLOCKED",
+    "english_chatbot": "NOT_TESTED_OBJECTIVELY",
+    "tamil_chatbot": "NOT_TESTED_OBJECTIVELY",
+    "tanglish_chatbot": "NOT_TESTED_OBJECTIVELY",
+    "doctor_workflow": "NOT_TESTED_OBJECTIVELY",
+    "food_analysis": "NOT_TESTED_OBJECTIVELY",
+    "meal_plan": "NOT_TESTED_OBJECTIVELY",
+    "notifications": "NOT_TESTED_OBJECTIVELY",
+    "instrumentation_smoke": "PASS",
+    "clinical_activation": "BLOCKED",
+    "production_deployment": "BLOCKED"
+  },
+  "test_results": {
+    "android_unit": {"passed": 29, "failed": 0},
+    "android_instrumentation": {"passed": 1, "failed": 0},
+    "main_backend": {"passed": 74, "failed": 0},
+    "chatbot": {"passed": 2221, "failed": 0},
+    "ml_recommendation": {"passed": 33, "failed": 0}
+  }
+}

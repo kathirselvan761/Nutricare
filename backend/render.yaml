@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nutricare-main-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DB_SSLMODE
+        value: "require"
+      - key: DATABASE_URL
+        sync: false
+      - key: CHATBOT_SERVICE_URL
+        sync: false
+      - key: CHATBOT_SERVICE_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-ai.onrender.com"

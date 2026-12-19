@@ -1,7 +1,9 @@
 package com.example.nutricare.ui.doctor
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -22,6 +24,7 @@ import com.example.nutricare.LightGreenBg
 fun DoctorLoginScreen(
     viewModel: DoctorPortalViewModel,
     onLoginSuccess: () -> Unit,
+    onPendingApproval: (String?) -> Unit = {},
     onNavigateToRegister: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
@@ -47,6 +50,8 @@ fun DoctorLoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
@@ -134,7 +139,7 @@ fun DoctorLoginScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             Button(
-                onClick = { viewModel.login(onLoginSuccess) },
+                onClick = { viewModel.login(onLoginSuccess, onPendingApproval) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

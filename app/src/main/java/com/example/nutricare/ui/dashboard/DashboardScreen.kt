@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +38,7 @@ enum class DashboardTab(val title: String, val icon: ImageVector) {
 @Composable
 fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
+    unreadNotificationCount: Int = 0,
     onNavigateToHealthSurvey: () -> Unit,
     onNavigateToDietSurvey: () -> Unit,
     onNavigateToDietPlan: () -> Unit,
@@ -60,8 +62,10 @@ fun DashboardScreen(
                     IconButton(onClick = onNavigateToNotifications) {
                         BadgedBox(
                             badge = {
-                                Badge(containerColor = Color.Red) {
-                                    Text("1", color = Color.White)
+                                if (unreadNotificationCount > 0) {
+                                    Badge(containerColor = Color.Red) {
+                                        Text("$unreadNotificationCount", color = Color.White)
+                                    }
                                 }
                             }
                         ) {
@@ -82,6 +86,22 @@ fun DashboardScreen(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onNavigateToChatbot,
+                shape = CircleShape,
+                containerColor = DarkGreen,
+                contentColor = Color.White,
+                modifier = Modifier
+                    .size(56.dp)
+                    .testTag("chatbot_fab")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Chat,
+                    contentDescription = "Open AI Nutrition Assistant"
+                )
+            }
         }
     ) { paddingValues ->
         Column(

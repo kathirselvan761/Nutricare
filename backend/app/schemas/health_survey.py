@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, ConfigDict, Field, validator
 
 
 class HealthSurveyCreate(BaseModel):
@@ -77,5 +77,4 @@ class HealthSurveyResponse(BaseModel):
     def _none_to_empty_list(cls, value):
         return [] if value is None else value
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

@@ -14,3 +14,53 @@
 .cxx
 local.properties
 .artifacts/
+
+# Secrets & environment files (never commit real credentials)
+.env
+.env.*
+!.env.example
+!.env.production.example
+!.env.local.example
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+firebase*.json
+service-account*.json
+service_account*.json
+
+# Python virtual environments, caches, and test artifacts
+venv/
+.venv/
+.venv*/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.log
+
+# Large local ML/embedding binary weights (only small deployment joblib models are tracked)
+chatbot_service/models/embeddings/**/*.safetensors
+chatbot_service/models/embeddings/**/*.bin
+chatbot_service/models/embeddings/**/*.pt
+chatbot_service/models/embeddings/**/*.pth
+chatbot_service/models/embeddings/**/*.h5
+chatbot_service/models/embeddings/**/*.onnx
+chatbot_service/models/embeddings/**/tokenizer.json
+chatbot_service/models/embeddings/**/sentencepiece.bpe.model
+
+# Android build outputs & APKs
+app/build/
+*.apk
+*.aab
+

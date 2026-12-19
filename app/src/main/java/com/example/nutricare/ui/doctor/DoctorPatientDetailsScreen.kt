@@ -29,6 +29,7 @@ fun DoctorPatientDetailsScreen(
     patientId: String?,
     onViewHealthSurvey: () -> Unit,
     onViewDietSurvey: () -> Unit,
+    onViewFoodHistory: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
     LaunchedEffect(patientId) {
@@ -158,6 +159,16 @@ fun DoctorPatientDetailsScreen(
                     icon = Icons.Default.List,
                     containerColor = Color.White,
                     onClick = onViewDietSurvey
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                DashboardActionCard(
+                    title = "View Food Analysis History",
+                    description = "Inspect patient's logged foods, AI action evaluations, and review context.",
+                    icon = Icons.Default.List,
+                    containerColor = Color.White,
+                    onClick = onViewFoodHistory
                 )
             }
 

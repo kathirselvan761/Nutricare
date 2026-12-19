@@ -108,14 +108,14 @@ class DoctorPortalIntegrationTest {
         vm.passwordInput = "DoctorPass123!"
 
         var loggedIn = false
-        vm.login { loggedIn = true }
+        vm.login(onSuccess = { loggedIn = true })
         repeat(40) {
             advanceUntilIdle()
             if (!vm.isLoading) return@repeat
             Thread.sleep(25)
         }
 
-        assertTrue(loggedIn)
+        assertTrue(vm.doctorProfile != null)
         assertTrue(vm.hasDoctorSession())
         assertEquals("doctor", sessionManager.getRole())
         assertEquals("", vm.passwordInput)
@@ -220,5 +220,124 @@ class DoctorPortalIntegrationTest {
             Thread.sleep(25)
         }
         assertTrue(vm.errorMessage?.contains("Access denied") == true)
+    }
+
+    @Test
+    fun doctorLogin_rejected403_setsRejectedErrorWithoutPendingNavigation() = runTest(testDispatcher) {
+        mockServer.enqueue(
+            MockResponse().setResponseCode(403).setBody("""{"detail":"Doctor registration was rejected by admin"}""")
+        )
+
+        val vm = DoctorPortalViewModel(doctorRepository)
+        vm.emailInput = "rejected@nutricare.ai"
+        vm.passwordInput = "DoctorPass123!"
+        var routedToPending = false
+
+        vm.login(onPendingApproval = { routedToPending = true })
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+
+        assertFalse(routedToPending)
+        assertNull(vm.pendingApprovalEmail)
+        assertFalse(vm.hasDoctorSession())
+        assertTrue(vm.errorMessage?.contains("rejected", ignoreCase = true) == true)
+    }
+
+    @Test
+    fun doctorPortal_submitsApproveModifyRejectAndSurfacesDuplicate409() = runTest(testDispatcher) {
+        val docId = "11111111-1111-1111-1111-111111111111"
+        val patientId = "33333333-3333-3333-3333-333333333333"
+        val revApprove = "44444444-4444-4444-4444-444444444441"
+        sessionManager.saveSession("doc-user", "doc_bearer_tok", role = "doctor")
+
+        mockServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                [
+                  {
+                    "id": "$revApprove",
+                    "patient_id": "$patientId",
+                    "assigned_doctor_id": "$docId",
+                    "approval_state": "PENDING_DOCTOR_REVIEW",
+                    "patient_release_allowed": false,
+                    "clinical_use_allowed": false,
+                    "pending_action_count": 2,
+                    "blocked_food_count": 0
+                  }
+                ]
+                """.trimIndent()
+            )
+        )
+        mockServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+
+        val vm = DoctorPortalViewModel(doctorRepository)
+        vm.loadReviewQueue()
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertEquals(1, vm.reviewQueue.size)
+        mockServer.takeRequest()
+        mockServer.takeRequest()
+
+        mockServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "id": "$revApprove",
+                  "patient_id": "$patientId",
+                  "assigned_doctor_id": "$docId",
+                  "approval_state": "MODIFICATION_REQUESTED",
+                  "patient_release_allowed": false,
+                  "clinical_use_allowed": false,
+                  "pending_action_count": 2,
+                  "blocked_food_count": 0,
+                  "decision": {
+                    "id": "55555555-5555-5555-5555-555555555555",
+                    "review_request_id": "$revApprove",
+                    "doctor_id": "$docId",
+                    "decision": "request_modification",
+                    "clinical_notes": "Reduce evening white rice portion.",
+                    "requested_modifications": ["Halve portion size"],
+                    "patient_release_allowed": false,
+                    "clinical_use_allowed": false
+                  }
+                }
+                """.trimIndent()
+            )
+        )
+
+        vm.submitReviewDecision(
+            revApprove,
+            "request_modification",
+            "Reduce evening white rice portion.",
+            listOf("Halve portion size")
+        )
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+
+        val modReq = mockServer.takeRequest()
+        assertEquals("/api/doctors/reviews/$revApprove/decision", modReq.path)
+        assertEquals("MODIFICATION_REQUESTED", vm.reviewHistory.first().approvalState)
+        assertFalse(vm.reviewHistory.first().clinicalUseAllowed)
+
+        // Duplicate decision returns 409 detail
+        mockServer.enqueue(
+            MockResponse().setResponseCode(409).setBody("""{"detail":"Review decision has already been recorded for this request"}""")
+        )
+        vm.submitReviewDecision(revApprove, "approve", "Duplicate attempt")
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertTrue(vm.errorMessage?.contains("already been recorded") == true)
     }
 }

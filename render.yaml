@@ -1,0 +1,111 @@
+# Render Multi-Service Blueprint for NutriCare AI Research Prototype (Staging)
+# IMPORTANT:
+# - Uses Free Tier plans where available (zero paid subscription auto-activated).
+# - Clinical safety locks remain ENFORCED (`clinical_use_allowed = false`,
+#   `patient_facing_rag_allowed = false`, `live_ml_predictions_allowed = false`).
+# - Existing live ML service (`https://nutricare-new-ml-model.onrender.com`) is NOT overwritten;
+#   `nutricare-ml-recommendation-staging` is deployed separately for safe staging verification.
+# - Set all `sync: false` secrets exclusively in the Render Dashboard. Never commit secrets.
+
+databases:
+  - name: nutricare-postgres-staging
+    databaseName: nutricare_staging
+    user: nutricare_staging_user
+    plan: free
+
+services:
+  # 1. Main FastAPI Backend (Auth, Patients, Doctors, Admin, Reviews, Notifications, Proxies)
+  - type: web
+    name: nutricare-main-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DB_SSLMODE
+        value: "require"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nutricare-postgres-staging
+          property: connectionString
+      - key: CHATBOT_SERVICE_URL
+        sync: false
+      - key: CHATBOT_SERVICE_KEY
+        sync: false
+      - key: ML_SERVICE_URL
+        sync: false
+      - key: ML_RESEARCH_API_KEY
+        sync: false
+      - key: ML_RECOMMENDATION_API_KEY
+        sync: false
+      - key: ALLOW_SYNTHETIC_ML_RESEARCH_PROXY
+        value: "false"
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-main-backend.onrender.com"
+
+  # 2. AI Chatbot Service (Lightweight BM25 Mode — fits <= 512 MB RAM Free Tier)
+  - type: web
+    name: nutricare-ai-chatbot-bm25
+    runtime: python
+    plan: free
+    rootDir: chatbot_service
+    buildCommand: pip install -r requirements-cloud-bm25.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/chatbot/ready
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: RAG_RETRIEVAL_MODE
+        value: "bm25_lightweight"
+      - key: CHATBOT_USER_AUTH_REQUIRED
+        value: "true"
+      - key: CHATBOT_RESEARCH_ENABLED
+        value: "false"
+      - key: ML_RESEARCH_ENABLED
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.1-flash-lite"
+      - key: CHATBOT_JWT_SECRET
+        sync: false
+      - key: NUTRICARE_BACKEND_SERVICE_KEY
+        sync: false
+      - key: ML_API_BASE_URL
+        sync: false
+      - key: ML_API_TIMEOUT
+        value: "60"
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-main-backend.onrender.com"
+      - key: CHATBOT_DB_PATH
+        value: "/tmp/nutricare_chatbot.sqlite3"
+
+  # 3. ML & Recommendation Engine Staging Service (3 joblib models + nutrition engine)
+  - type: web
+    name: nutricare-ml-recommendation-staging
+    runtime: python
+    plan: free
+    rootDir: ml_service/deployment
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ENABLE_RESEARCH_PREDICTIONS
+        value: "false"
+      - key: ENABLE_RECOMMENDATION_RESEARCH
+        value: "false"
+      - key: RESEARCH_API_KEY
+        sync: false
+      - key: RECOMMENDATION_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-main-backend.onrender.com"

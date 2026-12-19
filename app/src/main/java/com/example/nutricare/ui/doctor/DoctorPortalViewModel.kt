@@ -9,9 +9,12 @@ import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.remote.AssignedPatientDetailResponse
 import com.example.nutricare.data.remote.AssignedPatientResponse
+import com.example.nutricare.data.remote.DoctorPatientFoodAnalysisResponse
+import com.example.nutricare.data.remote.DoctorReviewRequestDto
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 import com.example.nutricare.model.DietSurveyResponse
 import com.example.nutricare.model.HealthSurveyResponse
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class DoctorPortalViewModel(
@@ -41,10 +44,30 @@ class DoctorPortalViewModel(
         private set
     var selectedDietSurvey by mutableStateOf<DietSurveyResponse?>(null)
         private set
+    var reviewQueue by mutableStateOf<List<DoctorReviewRequestDto>>(emptyList())
+        private set
+    var reviewHistory by mutableStateOf<List<DoctorReviewRequestDto>>(emptyList())
+        private set
+    var selectedPatientFoodAnalysis by mutableStateOf<DoctorPatientFoodAnalysisResponse?>(null)
+        private set
+    var reviewStatusMessage by mutableStateOf<String?>(null)
+        private set
+    var pendingApprovalEmail by mutableStateOf<String?>(null)
+        private set
+
+    private var dashboardJob: Job? = null
 
     fun hasDoctorSession(): Boolean = doctorRepository?.hasDoctorSession() == true
 
-    fun login(onSuccess: () -> Unit) {
+    fun clearPendingApprovalState() {
+        pendingApprovalEmail = null
+        errorMessage = null
+    }
+
+    fun login(
+        onSuccess: () -> Unit = {},
+        onPendingApproval: (String?) -> Unit = {},
+    ) {
         val trimmedEmail = emailInput.trim()
         if (trimmedEmail.isBlank() || passwordInput.isBlank()) {
             errorMessage = "Please enter both doctor email and password."
@@ -58,6 +81,7 @@ class DoctorPortalViewModel(
 
         isLoading = true
         errorMessage = null
+        pendingApprovalEmail = null
 
         viewModelScope.launch {
             val result = repo.loginDoctor(trimmedEmail, passwordInput)
@@ -65,9 +89,23 @@ class DoctorPortalViewModel(
             if (result.isSuccess) {
                 doctorProfile = result.getOrNull()?.doctor
                 passwordInput = ""
+                pendingApprovalEmail = null
                 onSuccess()
             } else {
-                errorMessage = result.exceptionOrNull()?.message ?: "Doctor login failed."
+                val ex = result.exceptionOrNull()
+                if (ex is ApiException && ex.statusCode == 403) {
+                    val msg = ex.message.orEmpty()
+                    if (msg.contains("rejected", ignoreCase = true)) {
+                        pendingApprovalEmail = null
+                        errorMessage = msg.ifBlank { "Doctor registration was rejected by admin." }
+                    } else {
+                        pendingApprovalEmail = trimmedEmail
+                        errorMessage = msg
+                        onPendingApproval(trimmedEmail)
+                    }
+                } else {
+                    errorMessage = ex?.message ?: "Doctor login failed."
+                }
             }
         }
     }
@@ -82,7 +120,8 @@ class DoctorPortalViewModel(
         isLoading = true
         errorMessage = null
 
-        viewModelScope.launch {
+        dashboardJob?.cancel()
+        dashboardJob = viewModelScope.launch {
             val profileRes = repo.getMyProfile()
             if (profileRes.isFailure) {
                 isLoading = false
@@ -90,11 +129,17 @@ class DoctorPortalViewModel(
                 errorMessage = ex?.message ?: "Failed to load doctor profile."
                 if (ex is ApiException && (ex.statusCode == 401 || ex.statusCode == 403)) {
                     repo.logoutDoctor()
+                    doctorProfile = null
+                    pendingApprovalEmail = null
                     onUnauthorized()
                 }
                 return@launch
             }
             doctorProfile = profileRes.getOrNull()
+            if (!repo.hasDoctorSession()) {
+                isLoading = false
+                return@launch
+            }
 
             val patientsRes = repo.getAssignedPatients()
             isLoading = false
@@ -102,6 +147,78 @@ class DoctorPortalViewModel(
                 assignedPatients = patientsRes.getOrNull() ?: emptyList()
             } else {
                 errorMessage = patientsRes.exceptionOrNull()?.message
+            }
+            if (!repo.hasDoctorSession()) return@launch
+            val revRes = repo.listDoctorReviews()
+            if (revRes.isSuccess) {
+                reviewQueue = revRes.getOrNull() ?: emptyList()
+            }
+            if (!repo.hasDoctorSession()) return@launch
+            val histRes = repo.listDoctorReviewHistory()
+            if (histRes.isSuccess) {
+                reviewHistory = histRes.getOrNull() ?: emptyList()
+            }
+        }
+    }
+
+    fun loadReviewQueue() {
+        val repo = doctorRepository ?: return
+        isLoading = true
+        errorMessage = null
+        viewModelScope.launch {
+            val queueRes = repo.listDoctorReviews()
+            val histRes = repo.listDoctorReviewHistory()
+            isLoading = false
+            if (queueRes.isSuccess) {
+                reviewQueue = queueRes.getOrNull() ?: emptyList()
+            } else {
+                errorMessage = queueRes.exceptionOrNull()?.message
+            }
+            if (histRes.isSuccess) {
+                reviewHistory = histRes.getOrNull() ?: emptyList()
+            }
+        }
+    }
+
+    fun loadPatientFoodAnalysis(patientId: String) {
+        val repo = doctorRepository ?: return
+        isLoading = true
+        errorMessage = null
+        viewModelScope.launch {
+            val res = repo.getPatientFoodAnalysis(patientId)
+            isLoading = false
+            if (res.isSuccess) {
+                selectedPatientFoodAnalysis = res.getOrNull()
+            } else {
+                errorMessage = res.exceptionOrNull()?.message ?: "Failed to load patient food analysis."
+            }
+        }
+    }
+
+    fun submitReviewDecision(
+        reviewId: String,
+        decision: String,
+        clinicalNotes: String,
+        modifications: List<String> = emptyList()
+    ) {
+        val repo = doctorRepository ?: return
+        if (clinicalNotes.trim().length < 3) {
+            errorMessage = "Please enter clinical review notes before submitting."
+            return
+        }
+        isLoading = true
+        errorMessage = null
+        reviewStatusMessage = null
+        viewModelScope.launch {
+            val res = repo.submitReviewDecision(reviewId, decision, clinicalNotes.trim(), modifications)
+            isLoading = false
+            if (res.isSuccess) {
+                val updated = res.getOrThrow()
+                reviewQueue = reviewQueue.map { if (it.id == updated.id) updated else it }
+                reviewHistory = listOf(updated) + reviewHistory.filterNot { it.id == updated.id }
+                reviewStatusMessage = "Recorded decision '${decision}' (clinical_use_allowed=${updated.clinicalUseAllowed})."
+            } else {
+                errorMessage = res.exceptionOrNull()?.message ?: "Failed to record review decision."
             }
         }
     }
@@ -176,6 +293,8 @@ class DoctorPortalViewModel(
     }
 
     fun logout(onComplete: () -> Unit) {
+        dashboardJob?.cancel()
+        dashboardJob = null
         val repo = doctorRepository
         if (repo == null) {
             doctorProfile = null
@@ -195,6 +314,11 @@ class DoctorPortalViewModel(
             selectedPatientDetail = null
             selectedHealthSurvey = null
             selectedDietSurvey = null
+            reviewQueue = emptyList()
+            reviewHistory = emptyList()
+            selectedPatientFoodAnalysis = null
+            reviewStatusMessage = null
+            pendingApprovalEmail = null
             passwordInput = ""
             errorMessage = null
             onComplete()

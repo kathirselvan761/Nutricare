@@ -1,0 +1,19 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_medicines",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 2,
+    "vector_row_indices": [
+        305,
+        306
+    ],
+    "embedding_ids": [
+        "medlineplus_medicines_emb_0305_eca55b98",
+        "medlineplus_medicines_emb_0306_c111157e"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

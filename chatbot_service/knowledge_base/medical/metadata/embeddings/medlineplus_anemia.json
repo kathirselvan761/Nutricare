@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_anemia",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 4,
+    "vector_row_indices": [
+        278,
+        279,
+        280,
+        281
+    ],
+    "embedding_ids": [
+        "medlineplus_anemia_emb_0278_5f3e6254",
+        "medlineplus_anemia_emb_0279_142ad23a",
+        "medlineplus_anemia_emb_0280_876781c8",
+        "medlineplus_anemia_emb_0281_668140e1"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

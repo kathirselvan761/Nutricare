@@ -17,11 +17,18 @@ from app.models import (
     DietSurvey,
     Doctor,
     DoctorPatientAssignment,
+    DoctorReviewDecision,
+    DoctorReviewRequest,
+    EducationalMealPlan,
+    FoodActionSuggestion,
+    FoodAnalysisRecord,
+    FoodLog,
     HealthSurvey,
     PatientSession,
     User,
 )
 from app.routers.auth import _issue_session_for_user
+from app.routers.notifications import create_user_notification
 from app.schemas import (
     AssignedPatientDetailResponse,
     AssignedPatientResponse,
@@ -30,7 +37,13 @@ from app.schemas import (
     DoctorLoginRequest,
     DoctorRegisterRequest,
     DoctorRegisterResponse,
+    DoctorReviewDecisionCreate,
+    DoctorReviewDecisionResponse,
+    DoctorReviewRequestResponse,
     DoctorSummaryResponse,
+    FoodActionSuggestionResponse,
+    FoodAnalysisRecordResponse,
+    FoodLogResponse,
     HealthSurveyResponse,
     SessionRevokeResponse,
 )
@@ -211,7 +224,17 @@ def login_doctor(
         )
 
     doctor = db.query(Doctor).filter(Doctor.user_id == user.id).first()
-    if not doctor or doctor.verification_status != "approved":
+    if not doctor:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor profile not found",
+        )
+    if doctor.verification_status == "rejected":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor registration was rejected by admin",
+        )
+    if doctor.verification_status != "approved":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Doctor account is pending admin approval",
@@ -350,3 +373,237 @@ def get_assigned_patient_diet_survey(
             detail="Dietary survey not found",
         )
     return survey
+
+
+def _serialize_review_request(
+    req: DoctorReviewRequest,
+    db: Session,
+) -> DoctorReviewRequestResponse:
+    decision = (
+        db.query(DoctorReviewDecision)
+        .filter(DoctorReviewDecision.review_request_id == req.id)
+        .first()
+    )
+    resp = DoctorReviewRequestResponse.model_validate(req)
+    resp.decision = DoctorReviewDecisionResponse.model_validate(decision) if decision else None
+    return resp
+
+
+@router.get("/patients/{patient_id}/food-analysis")
+def get_assigned_patient_food_analysis(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Retrieve assigned patient's food logs, analyses, and action suggestions."""
+    _, doctor = context
+    _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    logs = (
+        db.query(FoodLog)
+        .filter(FoodLog.patient_id == patient_id)
+        .order_by(FoodLog.created_at.desc())
+        .all()
+    )
+    analyses = (
+        db.query(FoodAnalysisRecord)
+        .filter(FoodAnalysisRecord.patient_id == patient_id)
+        .order_by(FoodAnalysisRecord.created_at.desc())
+        .all()
+    )
+    analysis_items = []
+    for rec in analyses:
+        actions = (
+            db.query(FoodActionSuggestion)
+            .filter(FoodActionSuggestion.analysis_id == rec.id)
+            .all()
+        )
+        analysis_items.append(
+            FoodAnalysisRecordResponse(
+                id=rec.id,
+                patient_id=rec.patient_id,
+                food_log_id=rec.food_log_id,
+                query_text=rec.query_text,
+                detected_language=rec.detected_language,
+                matched_food_id=rec.matched_food_id,
+                nutrition_summary=rec.nutrition_summary or {},
+                missing_information=rec.missing_information or [],
+                clinical_use_allowed=bool(rec.clinical_use_allowed),
+                created_at=rec.created_at,
+                actions=[FoodActionSuggestionResponse.model_validate(a) for a in actions],
+            )
+        )
+    return {
+        "patient_id": str(patient_id),
+        "food_logs": [FoodLogResponse.model_validate(l) for l in logs],
+        "analyses": analysis_items,
+    }
+
+
+@router.get("/reviews", response_model=list[DoctorReviewRequestResponse])
+def list_doctor_review_requests(
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """List review requests belonging to patients actively assigned to this doctor."""
+    _, doctor = context
+    assigned_patient_ids = [
+        row.patient_id
+        for row in db.query(DoctorPatientAssignment)
+        .filter(
+            DoctorPatientAssignment.doctor_id == doctor.id,
+            DoctorPatientAssignment.status == "active",
+        )
+        .all()
+    ]
+    if not assigned_patient_ids:
+        return []
+    requests = (
+        db.query(DoctorReviewRequest)
+        .filter(
+            DoctorReviewRequest.patient_id.in_(assigned_patient_ids),
+            (
+                (DoctorReviewRequest.assigned_doctor_id == doctor.id)
+                | (DoctorReviewRequest.assigned_doctor_id.is_(None))
+            ),
+        )
+        .order_by(DoctorReviewRequest.created_at.desc())
+        .all()
+    )
+    return [_serialize_review_request(req, db) for req in requests]
+
+
+@router.get("/reviews/history", response_model=list[DoctorReviewRequestResponse])
+def list_doctor_review_history(
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """List completed review decisions recorded by this approved doctor."""
+    _, doctor = context
+    decisions = (
+        db.query(DoctorReviewDecision)
+        .filter(DoctorReviewDecision.doctor_id == doctor.id)
+        .order_by(DoctorReviewDecision.decided_at.desc())
+        .all()
+    )
+    req_ids = [d.review_request_id for d in decisions]
+    if not req_ids:
+        return []
+    reqs = (
+        db.query(DoctorReviewRequest)
+        .filter(DoctorReviewRequest.id.in_(req_ids))
+        .order_by(DoctorReviewRequest.updated_at.desc())
+        .all()
+    )
+    return [_serialize_review_request(req, db) for req in reqs]
+
+
+@router.get("/reviews/{review_id}", response_model=DoctorReviewRequestResponse)
+def get_doctor_review_detail(
+    review_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    _, doctor = context
+    req = db.query(DoctorReviewRequest).filter(DoctorReviewRequest.id == review_id).first()
+    if req is None:
+        raise HTTPException(status_code=404, detail="Review request not found")
+    _get_assigned_patient_or_403(doctor, req.patient_id, db)
+    if req.assigned_doctor_id is not None and req.assigned_doctor_id != doctor.id:
+        raise HTTPException(status_code=403, detail="Review request assigned to another doctor")
+    return _serialize_review_request(req, db)
+
+
+@router.post("/reviews/{review_id}/decision", response_model=DoctorReviewRequestResponse)
+def submit_doctor_review_decision(
+    review_id: UUID,
+    payload: DoctorReviewDecisionCreate,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+):
+    """Submit an authorized clinician decision while preserving clinical_use_allowed=False."""
+    doctor_user, doctor = context
+    req = db.query(DoctorReviewRequest).filter(DoctorReviewRequest.id == review_id).first()
+    if req is None:
+        raise HTTPException(status_code=404, detail="Review request not found")
+
+    if req.patient_id == doctor_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Self-approval of own patient record is prohibited",
+        )
+
+    _get_assigned_patient_or_403(doctor, req.patient_id, db)
+
+    if req.assigned_doctor_id is not None and req.assigned_doctor_id != doctor.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Review request is assigned to another clinician",
+        )
+
+    existing_decision = (
+        db.query(DoctorReviewDecision)
+        .filter(DoctorReviewDecision.review_request_id == req.id)
+        .first()
+    )
+    if existing_decision is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A decision has already been recorded for this review request",
+        )
+
+    state_map = {
+        "approve": "APPROVED_FOR_EDUCATIONAL_REVIEW",
+        "reject": "REJECTED_BY_DOCTOR",
+        "request_modification": "MODIFICATION_REQUESTED",
+    }
+    req.approval_state = state_map[payload.decision]
+    req.assigned_doctor_id = doctor.id
+    # Doctor sign-off grants educational review visibility if approved,
+    # while NEVER overriding system clinical_use_allowed=False lock.
+    req.patient_release_allowed = payload.decision == "approve"
+    req.clinical_use_allowed = False
+    req.updated_at = datetime.now(timezone.utc)
+
+    decision_row = DoctorReviewDecision(
+        review_request_id=req.id,
+        doctor_id=doctor.id,
+        decision=payload.decision,
+        clinical_notes=payload.clinical_notes,
+        requested_modifications=payload.requested_modifications,
+        patient_release_allowed=payload.decision == "approve",
+        clinical_use_allowed=False,
+    )
+    db.add(decision_row)
+
+    if req.meal_plan_id is not None:
+        plan = (
+            db.query(EducationalMealPlan)
+            .filter(EducationalMealPlan.id == req.meal_plan_id)
+            .first()
+        )
+        if plan is not None:
+            plan.patient_release_allowed = payload.decision == "approve"
+            plan.clinical_use_allowed = False
+
+    notif_type = (
+        "REVIEW_MODIFICATION_REQUEST"
+        if payload.decision == "request_modification"
+        else "DOCTOR_REVIEW_DECISION"
+    )
+    create_user_notification(
+        db,
+        user_id=req.patient_id,
+        notification_type=notif_type,
+        title=f"Clinician Review Update: {req.approval_state.replace('_', ' ').title()}",
+        message=(
+            f"Dr. {doctor_user.full_name or 'Clinician'} completed review of request {str(req.id)[:8]} "
+            f"({req.approval_state}): {payload.clinical_notes}"
+        ),
+        lock_screen_safe_summary="You have a new NutriCare clinician review status update.",
+        dedup_key=f"review-decision:{req.id}",
+    )
+
+    db.commit()
+    db.refresh(req)
+    return _serialize_review_request(req, db)

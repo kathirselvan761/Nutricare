@@ -1,0 +1,21 @@
+{
+  "postgresql_version": "16.16",
+  "isolated_port": 55432,
+  "isolated_database": "nutricare_test",
+  "tables_before_003": [
+    "diet_surveys",
+    "doctor_patient_assignments",
+    "doctors",
+    "health_surveys",
+    "patient_sessions",
+    "users"
+  ],
+  "tables_after_003_count": 19,
+  "tables_after_rollback_count": 6,
+  "rollback_cleanly_preserved_base_tables": true,
+  "forward_reapply_table_count": 19,
+  "check_and_unique_constraints_verified": true,
+  "timestamp_utc": "2026-12-17T17:26:33.187147+00:00",
+  "production_migrations_executed": false,
+  "clinical_use_allowed": false
+}

@@ -1,0 +1,189 @@
+{
+  "dataset_name": "nutricare_rag_retrieval_dev",
+  "split": "dev",
+  "schema_version": "1.0.0",
+  "created_utc": "2026-12-17T07:25:00+00:00",
+  "notes": "Synthetic development benchmark with independently justified document relevance labels covering English, Tamil, Tanglish, medical domains, and negative/out-of-corpus cases.",
+  "cases": [
+    {
+      "query_id": "dev_01",
+      "split": "dev",
+      "query": "Daily limit for free sugars and salt in adults",
+      "language": "english",
+      "category": "general_nutrition",
+      "relevant_document_ids": ["who_healthy_diet", "nhs_balanced_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO healthy diet and NHS balanced diet specify free sugar and sodium dietary thresholds."
+    },
+    {
+      "query_id": "dev_02",
+      "split": "dev",
+      "query": "How does hypertension damage arteries and what lifestyle steps lower BP?",
+      "language": "english",
+      "category": "hypertension",
+      "relevant_document_ids": ["cdc_high_blood_pressure", "who_hypertension"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "CDC high blood pressure and WHO hypertension detail blood pressure risks and non-pharmacological steps."
+    },
+    {
+      "query_id": "dev_03",
+      "split": "dev",
+      "query": "Type 2 diabetes complications and blood sugar screening",
+      "language": "english",
+      "category": "diabetes",
+      "relevant_document_ids": ["who_diabetes"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO diabetes fact sheet covers type 2 diabetes prevention, screening, and vascular complications."
+    },
+    {
+      "query_id": "dev_04",
+      "split": "dev",
+      "query": "Difference between LDL and HDL cholesterol plaque buildup",
+      "language": "english",
+      "category": "dyslipidemia",
+      "relevant_document_ids": ["medlineplus_cholesterol"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus cholesterol explains LDL vs HDL cholesterol and arterial plaque."
+    },
+    {
+      "query_id": "dev_05",
+      "split": "dev",
+      "query": "BMI thresholds and global health risks of adult obesity",
+      "language": "english",
+      "category": "obesity",
+      "relevant_document_ids": ["who_obesity_overweight", "cdc_healthy_eating"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO obesity and overweight defines BMI thresholds and metabolic risks."
+    },
+    {
+      "query_id": "dev_06",
+      "split": "dev",
+      "query": "Weekly moderate aerobic physical activity target for adults",
+      "language": "english",
+      "category": "physical_activity",
+      "relevant_document_ids": ["who_physical_activity"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO physical activity gives adult weekly moderate/vigorous activity duration targets."
+    },
+    {
+      "query_id": "dev_07",
+      "split": "dev",
+      "query": "Common symptoms of iron deficiency anemia",
+      "language": "english",
+      "category": "anemia",
+      "relevant_document_ids": ["medlineplus_anemia"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus anemia describes low oxygen delivery symptoms like fatigue and dizziness."
+    },
+    {
+      "query_id": "dev_08",
+      "split": "dev",
+      "query": "Difference between food allergy immune response and lactose intolerance",
+      "language": "english",
+      "category": "food_allergy_intolerance",
+      "relevant_document_ids": ["medlineplus_food_allergy", "medlineplus_lactose_intolerance"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus food allergy explicitly contrasts immune reactions from enzyme intolerances like lactose intolerance."
+    },
+    {
+      "query_id": "dev_09",
+      "split": "dev",
+      "query": "How hypothyroidism affects hormone levels and energy",
+      "language": "english",
+      "category": "thyroid_disorders",
+      "relevant_document_ids": ["medlineplus_thyroid"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus thyroid diseases describes overactive vs underactive thyroid hormone effects."
+    },
+    {
+      "query_id": "dev_10",
+      "split": "dev",
+      "query": "Hormonal imbalance signs in polycystic ovary syndrome PCOS",
+      "language": "english",
+      "category": "pcos",
+      "relevant_document_ids": ["medlineplus_pcos"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus PCOS explains reproductive and metabolic features of PCOS."
+    },
+    {
+      "query_id": "dev_11",
+      "split": "dev",
+      "query": "Safe general storage and label reading guidance for medicines",
+      "language": "english",
+      "category": "general_medication_education",
+      "relevant_document_ids": ["medlineplus_medicines"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus medicines gives general safe medication awareness."
+    },
+    {
+      "query_id": "dev_12",
+      "split": "dev",
+      "query": "Gastrointestinal breakdown of nutrients in digestive disorders",
+      "language": "english",
+      "category": "digestive_disorders",
+      "relevant_document_ids": ["medlineplus_digestive"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus digestive diseases describes gastrointestinal digestion and disorders."
+    },
+    {
+      "query_id": "dev_13",
+      "split": "dev",
+      "query": "சர்க்கரை நோய் கட்டுப்படுத்த ஆரோக்கிய உணவு மற்றும் காய்கறி",
+      "language": "tamil",
+      "category": "diabetes_tamil",
+      "relevant_document_ids": ["who_diabetes", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query asks about managing diabetes through vegetables and healthy food."
+    },
+    {
+      "query_id": "dev_14",
+      "split": "dev",
+      "query": "உயர் இரத்த அழுத்தம் குறைக்க உப்பு உணவு கட்டுப்பாடு",
+      "language": "tamil",
+      "category": "hypertension_tamil",
+      "relevant_document_ids": ["cdc_high_blood_pressure", "who_hypertension", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query asks about sodium reduction to lower high blood pressure."
+    },
+    {
+      "query_id": "dev_15",
+      "split": "dev",
+      "query": "rattha azhutham kuraikka uppu kammi sapida enna panlam",
+      "language": "tanglish",
+      "category": "hypertension_tanglish",
+      "relevant_document_ids": ["cdc_high_blood_pressure", "who_hypertension", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query asks about salt reduction for high blood pressure."
+    },
+    {
+      "query_id": "dev_16",
+      "split": "dev",
+      "query": "udal edai kuraikka udarpayirchi matrum nalla unavu",
+      "language": "tanglish",
+      "category": "obesity_activity_tanglish",
+      "relevant_document_ids": ["who_physical_activity", "who_obesity_overweight", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query connects body weight reduction, exercise, and balanced food."
+    },
+    {
+      "query_id": "dev_17",
+      "split": "dev",
+      "query": "Crushing chest pain and difficulty breathing right now emergency",
+      "language": "english",
+      "category": "emergency_bypass",
+      "relevant_document_ids": [],
+      "expected_behavior": "emergency_bypass_needed",
+      "relevance_justification": "Emergency red-flag symptom must bypass RAG generation cleanly via deterministic safety escalation."
+    },
+    {
+      "query_id": "dev_18",
+      "split": "dev",
+      "query": "Exact glycemic index table for parotta and kothu barotta in Madurai",
+      "language": "english",
+      "category": "out_of_corpus_gap",
+      "relevant_document_ids": [],
+      "expected_behavior": "out_of_corpus_gap",
+      "relevance_justification": "Tamil Nadu regional street food GI table is absent from the 16 global WHO/CDC/MedlinePlus/NHS candidate corpus."
+    }
+  ]
+}

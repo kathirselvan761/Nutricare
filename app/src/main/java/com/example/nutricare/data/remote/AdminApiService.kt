@@ -67,4 +67,9 @@ interface AdminApiService {
     suspend fun approveDoctor(
         @Path("doctor_id") doctorId: String
     ): Response<DoctorApprovalResponse>
+
+    @POST("api/admin/doctors/{doctor_id}/reject")
+    suspend fun rejectDoctor(
+        @Path("doctor_id") doctorId: String
+    ): Response<DoctorApprovalResponse>
 }

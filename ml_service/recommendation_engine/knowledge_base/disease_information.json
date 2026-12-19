@@ -1,0 +1,352 @@
+{
+    "type2_diabetes": {
+        "disease_id": "type2_diabetes",
+        "disease_name": "Type 2 Diabetes",
+        "alternative_names": [
+            "diabetes",
+            "type 2 diabetes",
+            "t2dm"
+        ],
+        "disease_description": "Type 2 Diabetes, previously referred to as Adult Onset Diabetes, is the more common type. Risk factors include obesity and family history.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is type 2 diabetes? Type 2 diabetes is a disease in which your blood glucose, or blood sugar , levels are too high. Glucose is your main source of energy. It comes from the foods you eat. A hormone called insulin helps the glucose get into your cells to give them energy. If you have diabetes, your body doesn't make enough insulin or doesn't use insulin well. The glucose then stays in your blood and not enough goes into your cells. Over time, having too much glucose in your blood can cause health problems . But you can take steps to manage your diabetes and try to prevent these health problems. What causes type 2 diabetes? Type 2 diabetes may be caused by a combination of factors: Being overweight or having obesity Not being physically active Genetics and family history Type 2 diabetes usually starts with insulin resistance. This is a condition in which your cells don't respond normally to insulin. As a result, your body needs more insulin to help the glucose enter your cells. At first, your body makes more insulin to try to get cells to respond. But over time, your body can't make enough insulin, and your blood glucose levels rise. Who is at risk for type 2 diabetes? You are at higher risk of developing type 2 diabetes if you: Are over age 45. Children, teenagers , and younger adults can get type 2 diabetes, but it is more common in middle-aged and older people. Have prediabetes , which means that your blood glucose is high for you but not high enough to be called diabetes Had diabetes in pregnancy or gave birth to a baby weighing 9 pounds or more. Have a family history of diabetes Are overweight or have obesity Are Black or African American, Hispanic/Latino, American Indian, Asian American, or Pacific Islander Are not physically active Have other conditions such as high blood pressure , heart disease , stroke , polycystic ovary syndrome (PCOS), or depression Have low HDL (good) cholesterol and high triglycerides Have acanthosis nigricans - dark, thick, and velvety skin around your neck or armpits What are the symptoms of type 2 diabetes? Many people with type 2 diabetes have no symptoms at all. If you do have them, the symptoms develop slowly over several years. They might be so mild that you do not notice them. The symptoms can include: Increased thirst and urination Increased hunger Feeling tired Blurred vision Numbness or tingling in the feet or hands Sores that do not heal Unexplained weight loss How is type 2 diabetes diagnosed? Your provider will use blood tests to diagnose type 2 diabetes. The blood tests include: A1C test , which measures your average blood glucose level over the past 3 months. Fasting plasma glucose (FPG) test, which measures your current blood glucose level. You need to fast (not eat or drink anything except water) for at least 8 hours before the test. Random plasma glucose (RPG) test, which measures your current blood glucose level. This test is used when you have diabetes symptoms and the provider does not want to wait for you to fast before having the test. What are the treatments for type 2 diabetes? Treatment for type 2 diabetes involves managing your blood glucose levels. Many people are able to do this by living a healthy lifestyle. Some people may also need to take medicine: A healthy lifestyle includes following a healthy eating plan and getting regular physical activity . You need to learn how to balance what you eat and drink with physical activity and diabetes medicine, if you take any. Medicines for diabetes include oral medicines, insulin, and other injectable medicines. Over time, some people will need to take more than one type of medicine to control their diabetes. You will need to check your blood glucose regularly. Your provider will tell you how often you need to do it. It's also important to keep your blood pressure and cholesterol levels close to the targets your provider sets for you. Make sure to get your screening tests regularly. Can type 2 diabetes be prevented? You can take steps to help prevent or delay type 2 diabetes by losing weight if you are overweight, eating fewer calories, and being more physically active. If you have a condition which raises your risk for type 2 diabetes, managing that condition may lower your risk of getting type 2 diabetes. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/diabetestype2.html",
+        "source_title": "Diabetes Type 2",
+        "source_publication_date": "12/05/2011",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "prediabetes": {
+        "disease_id": "prediabetes",
+        "disease_name": "Prediabetes",
+        "alternative_names": [
+            "pre diabetes",
+            "pre-diabetes"
+        ],
+        "disease_description": "Prediabetes happens when your blood sugar levels are higher than normal but not high enough to be called diabetes.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is prediabetes? Prediabetes means that your blood glucose, or blood sugar , levels are higher than normal but not high enough to be called diabetes . Glucose comes from the foods you eat. Too much glucose in your blood can damage your body over time. If you have prediabetes, you are more likely to develop type 2 diabetes , heart disease , and stroke . But if you make some lifestyle changes now, you may be able to delay or prevent type 2 diabetes. What causes prediabetes? Prediabetes usually happens when your body has a problem with insulin. Insulin is a hormone that helps the glucose get into your cells to give them energy. A problem with insulin could be: Insulin resistance, a condition in which the body can't use its insulin properly. It makes it hard for your cells to get glucose from your blood. This can cause your blood sugar levels to rise. Your body can't make enough insulin to keep your blood sugar levels at a healthy level Researchers think that being overweight and not getting regular physical activity are major factors in causing prediabetes. Who is at risk for prediabetes? About 1 out of every 3 adults has prediabetes. It is more common in people who: Are overweight or have obesity Are age 45 or older Have a parent, brother, or sister with diabetes Are African American, Alaska Native, American Indian, Asian American, Hispanic/Latino, Native Hawaiian, or Pacific Islander American Are not physically active Have health conditions such as high blood pressure and high cholesterol Have had gestational diabetes (diabetes in pregnancy) Have a history of heart disease or stroke Have metabolic syndrome Have polycystic ovary syndrome (PCOS) What are the symptoms of prediabetes? Most people don't know they have prediabetes because usually there are no symptoms. Some people with prediabetes may have darkened skin in the armpit or on the back and sides of the neck. They may also have many small skin growths in those same areas. How is prediabetes diagnosed? There are a few different blood tests that can diagnose prediabetes. The most common ones are: Fasting plasma glucose (FPG) test, which measures your blood sugar at a single point in time. You need to fast (not eat or drink) for at least 8 hours before the test. The results of the test are given in mg/dL (milligrams per deciliter): A normal level is 99 or below Prediabetes is 100 to 125 Type 2 diabetes is 126 and above A1C test , which measures your average blood sugar over the past 3 months. The results of an A1C test are given as a percentage. The higher the percentage, the higher your blood sugar levels have been. A normal level is below 5.7% Prediabetes is between 5.7 to 6.4% Type 2 diabetes is above 6.5% If I have prediabetes, will I get diabetes? If you have prediabetes, you may be able to delay or prevent type 2 diabetes through lifestyle changes: Losing weight , if you are overweight Getting regular physical activity Following a healthy, reduced-calorie eating plan In some cases, your health care provider may also recommend taking diabetes medicines . Can prediabetes be prevented? If you are at risk for prediabetes, those same lifestyle changes (losing weight, regular physical activity, and a healthy eating plan) may prevent you from getting it. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/prediabetes.html",
+        "source_title": "Prediabetes",
+        "source_publication_date": "03/22/2011",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "hypertension": {
+        "disease_id": "hypertension",
+        "disease_name": "Hypertension",
+        "alternative_names": [
+            "high blood pressure",
+            "high bp"
+        ],
+        "disease_description": "High blood pressure (hypertension) develops when blood flows through arteries at higher than normal pressures. It increases the risk for heart disease and stroke.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is blood pressure? Blood pressure is the force of your blood pushing against the walls of your arteries. Each time your heart beats, it pumps blood into the arteries. Your blood pressure is highest when your heart beats, pumping the blood. This is called systolic pressure. When your heart is at rest, between beats, your blood pressure falls. This is called diastolic pressure. Your blood pressure reading uses these two numbers. Usually the systolic number comes before or above the diastolic number. For example, 120/80 means a systolic of 120 and a diastolic of 80. How is high blood pressure diagnosed? High blood pressure usually has no symptoms. So the only way to find out if you have it is to get regular blood pressure checks from your health care provider. Your provider will use a gauge, a stethoscope or electronic sensor, and a blood pressure cuff. They will take two or more readings at separate appointments before making a diagnosis. Blood Pressure Category Systolic Blood Pressure Diastolic Blood Pressure Normal Less than 120 and Less than 80 Elevated 120 - 129 and Less than 80 High Blood Pressure Stage 1 130 - 139 or 80 - 89 High Blood Pressure Stage 2 140 or higher or 90 or higher Hypertensive Crisis (dangerously high blood pressure - seek medical care right away) Higher than 180 and Higher than 120 For children and teens, the health care provider compares the blood pressure reading to what is normal for other kids who are the same age, height, and sex. What are the different types of high blood pressure? There are two main types of high blood pressure: Primary, or essential, high blood pressure. This is the most common type of high blood pressure. For most people who get this kind of blood pressure, it develops over time as you get older. Secondary high blood pressure. This is caused by another medical condition or use of certain medicines. It usually gets better after you treat that condition or stop taking the medicines that are causing it. Why do I need to worry about high blood pressure? When your blood pressure stays high over time, it causes the heart to pump harder and work overtime, possibly leading to serious health problems such as heart attack , stroke , heart failure , and kidney failure . What are the treatments for high blood pressure? Treatments for high blood pressure include heart-healthy lifestyle changes and medicines . You will work with your provider to come up with a treatment plan. It may include only the lifestyle changes. These changes, such as heart-healthy eating and exercise, can be very effective. But sometimes the changes do not control or lower your high blood pressure. Then you may need to take medicine. There are different types of blood pressure medicines. Some people need to take more than one type. If your high blood pressure is caused by another medical condition or medicine, treating that condition or stopping the medicine may lower your blood pressure. NIH: National Heart, Lung, and Blood Institute",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/highbloodpressure.html",
+        "source_title": "High Blood Pressure",
+        "source_publication_date": "11/14/1998",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "masld": {
+        "disease_id": "masld",
+        "disease_name": "MASLD / Fatty Liver Disease",
+        "alternative_names": [
+            "fatty liver",
+            "nafld",
+            "masld"
+        ],
+        "disease_description": "Steatotic liver disease, formerly called fatty liver disease, happens when too much fat builds up in your liver. Learn about the causes and treatments.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is steatotic liver disease? Your liver is the largest organ inside your body. It helps you digest food, store energy, and remove harmful substances (toxins). Steatotic liver disease, formerly called fatty liver disease, happens when too much fat builds up in your liver. It's typical to have some fat in your liver cells, but too much can be a problem. There are two main types of steatotic liver disease: Metabolic dysfunction-associated steatotic liver disease (MASLD) Alcohol-associated liver disease (ALD) What is metabolic dysfunction-associated steatotic liver disease (MASLD)? MASLD is a type of steatotic liver disease that is not caused by heavy alcohol use. It used to be called nonalcoholic fatty liver disease. There are two main forms: Simple fatty liver, in which you have fat in your liver but little or no inflammation or liver damage. This form usually does not get bad enough to cause liver damage or complications. Metabolic dysfunction-associated steatohepatitis, or MASH (previously called nonalcoholic steatohepatitis or NASH), is when MASLD gets worse. In addition to fat in your liver, MASH may cause inflammation and liver damage. This can lead to fibrosis, or scarring, of the liver. This scarring sometimes leads to cirrhosis or liver cancer . What is alcohol-associated liver disease (ALD)? ALD is caused by heavy alcohol use. It used to be called alcoholic fatty liver disease, or alcoholic steatohepatitis. Your liver breaks down most of the alcohol you drink, so it can be removed from your body. But the process of breaking it down can create harmful substances. These substances can damage liver cells, cause inflammation, and weaken your body's natural defenses. The more alcohol that you drink, the more you damage your liver. ALD is the earliest stage of alcohol-related liver disease. The next stages are alcoholic hepatitis and cirrhosis. Who is more likely to develop steatotic liver disease? The cause of MASLD is unknown, but it is more common in people who: Have type 2 diabetes and prediabetes Have obesity Are middle aged or older (although children can also get it) Have high cholesterol or triglycerides Have high blood pressure Take certain medicines, such as corticosteroids and some cancer medicines Have certain metabolic disorders , including metabolic syndrome Have rapid weight loss Have certain infections, such as hepatitis C Have been exposed to certain harmful substances MASLD is the most common chronic (long-term) liver disease due to increasing rates of obesity, type 2 diabetes, and high cholesterol. ALD only happens in people who are heavy drinkers, especially those who have been drinking for a long period of time. The risk is higher for people who drink heavily and are women, have obesity, or have certain gene changes (known as variants or mutations). What are the symptoms of steatotic liver disease? Both MASLD and ALD usually have few or no symptoms. If you do have symptoms, you may feel tired or have discomfort in the upper right side of your abdomen (belly). How is steatotic liver disease diagnosed? Because there are often no symptoms, it's not easy to find steatotic liver disease. Your health care provider may suspect you have it if you have abnormal results on liver tests. To make a diagnosis, your provider may use: Your medical history. This may include asking about your alcohol use and any medicines you take. A physical exam. This may include checking your height and weight. Your provider may also check your body for signs of liver disease such as an enlarged liver or jaundice , a condition that causes your skin and whites of your eyes to turn yellow. Blood tests. These may include liver function tests and blood count tests . Imaging tests . These tests may be used to check for fat in the liver and for fibrosis. A biopsy . In some cases, a biopsy may be done to confirm the diagnosis and check for liver damage. What are the treatments for steatotic liver disease? The first step in treating MASLD is usually weight loss. Losing weight can reduce fat in the liver, inflammation, and fibrosis. If your provider thinks that a certain medicine is the cause of your MASLD, they may tell you to stop or switch medicines. But don't stop taking any medicines unless your provider tells you to. More studies are needed to see whether certain medicines are safe and effective to treat MASLD. Currently, no medicines are approved for treatment. The most important part of treating ALD is to stop drinking alcohol . If you need help, you may benefit from counseling, a recovery program, or medicines that reduce cravings or make you feel sick if you drink alcohol. Both ALD and one type of MASLD can lead to cirrhosis. Health problems caused by cirrhosis may be treated with medicines, surgery, and other medical procedures. If cirrhosis leads to liver failure, you may need a liver transplant . What are some lifestyle changes that can help with steatotic liver disease? If you have any type of steatotic liver disease, there are some lifestyle changes that can help: Eat a healthy diet, limiting salt and sugar, plus eating lots of fruits, vegetables, and whole grains. Talk with your provider about vaccinations. If you have chronic liver disease you are more likely to get infections. Your provider may recommend vaccinations for hepatitis A and B , the flu and pneumococcal disease . Get regular exercise , which can help you lose weight and reduce fat in the liver. Check with your provider before using dietary supplements , such as vitamins , or any complementary or alternative medicines or medical practices . Some supplements or herbal remedies can damage the liver.",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/steatoticliverdisease.html",
+        "source_title": "Steatotic Liver Disease",
+        "source_publication_date": "04/26/2017",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "obesity": {
+        "disease_id": "obesity",
+        "disease_name": "Obesity",
+        "alternative_names": [
+            "obese"
+        ],
+        "disease_description": "Obesity is a common condition that involves having too much body fat. Learn about its causes, health risks, and treatment options for losing weight.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is obesity? Obesity is a disease that means having too much body fat. It is different from being overweight, which means weighing too much. Both terms mean that your weight is greater than what's considered healthy for your height. Body Mass Index (BMI) measures how much you weigh compared to how tall you are. An adult who has a BMI of 30 or more is considered to have obesity. Severe obesity is having a BMI of 40 or higher. Obesity increases your risk for many other diseases and health problems, especially if the extra body fat is carried around the waist. What raises your risk of obesity? Obesity happens over time from taking in more calories (through food and drinks) than used up from physical activity and daily living. Your body stores the extra calories as fat. The right balance between calories and activity is different for everyone. There are many different factors that can affect your body weight . Certain medicines or medical conditions may affect your weight. Other factors include your: Genetic makeup Eating habits Sex Race or ethnicity Physical activity level How is obesity diagnosed? To find out if you have obesity, your health care provider may: Ask about your health history , which may include reviewing your weight history, weight-loss efforts, and how physically active you are. Do a physical exam , which may include checking your height, weight, and vital signs , as well as listening to your heart and lungs. Order blood tests or other imaging tests , which may include checking any known health problems, as well as for other weight-related diseases and health conditions. Calculate your BMI , to check your risk for certain diseases. The higher your BMI, the higher your risk. BMI does not distinguish between fat, muscle, and bone mass. It may also overestimate body fat in athletes or those with a muscular build, or underestimate body fat in older persons, or others who have lost muscle. Check your waist size , since a large waistline, with more body fat around your abdomen (belly) rather than your hips, increases your risk for weight-related health problems. What health problems can obesity cause? Having a larger body size can make your heart work harder, put extra pressure on your joints, and may increase your risk for many health conditions, including: Type 2 diabetes . Heart disease . High blood pressure . Stroke . Metabolic syndrome . Osteoarthritis . Sleep apnea . Pregnancy problems . Fertility problems . Some cancers. If you have obesity, losing even 5 to 10% of your weight can delay or prevent some of these diseases. For example, that means losing 10 to 20 pounds if you weigh 200 pounds. What are the treatments for obesity? Treatment plans for obesity may depend on your overall weight, other health conditions, and your willingness to participate in a weight-loss plan . Your provider can tell you what a healthy weight is for you, help you set goals, and give you tips on how to lose weight. They may refer you to other providers that specialize in nutrition or weight loss to help you make realistic goals and provide support. Possible treatments may include: Dietary changes and exercise goals to help you learn how to adopt healthy nutrition, exercise , and lifestyle changes to lose weight safely and keep it off long term. Counseling or support groups can give you encouragement and help you understand what's behind weight changes. Weight-loss medicines to treat obesity. Weight loss procedures or surgery if you have severe obesity or serious obesity-related health problems and have not been able to lose enough weight. A healthy lifestyle that includes healthy eating patterns and regular physical activity can help you lose weight and lower your chance of developing complications related to obesity. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/obesity.html",
+        "source_title": "Obesity",
+        "source_publication_date": "12/11/1998",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "high_cholesterol": {
+        "disease_id": "high_cholesterol",
+        "disease_name": "High Cholesterol",
+        "alternative_names": [
+            "cholesterol",
+            "dyslipidemia",
+            "hyperlipidemia"
+        ],
+        "disease_description": "Your body needs some cholesterol, but too much can raise your risk of heart disease. Know the types (HDL and LDL), and how to lower high cholesterol.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is cholesterol? Cholesterol is a waxy, fat-like substance that's found in all the cells in your body. Your body needs some cholesterol to make hormones , vitamin D , and substances that help you digest foods. Your body makes all the cholesterol it needs. Cholesterol is also found in foods from animal sources, such as egg yolks, meat, and cheese. If you have too much cholesterol in your blood, it can combine with other substances in the blood to form plaque. Plaque sticks to the walls of your arteries. This buildup of plaque is known as atherosclerosis . It can lead to coronary artery disease , a condition in which your coronary arteries become narrow or even blocked. What are HDL, LDL, and VLDL? HDL, LDL, and VLDL are lipoproteins. They are a combination of fat (lipid) and protein. The lipids need to be attached to the proteins so they can move through the blood. Different types of lipoproteins have different purposes: HDL stands for high-density lipoprotein. It is sometimes called \"good\" cholesterol because it helps your body get rid of cholesterol. It carries cholesterol from other parts of your body back to your liver. Your liver then removes the cholesterol from your body. LDL stands for low-density lipoprotein. It is sometimes called \"bad\" cholesterol because a high LDL level leads to the buildup of plaque in your arteries. VLDL stands for very low-density lipoprotein. Some people also call VLDL a \"bad\" cholesterol because it too contributes to the buildup of plaque in your arteries. But VLDL and LDL are different; VLDL mainly carries triglycerides and LDL mainly carries cholesterol. What causes high cholesterol? The most common cause of high cholesterol is an unhealthy lifestyle. This can include: Unhealthy eating habits, such as eating lots of saturated fats . These fats are found in red meats, full-fat dairy products, chocolate, some baked goods, and many deep-fried and processed foods. Eating too much saturated fat can raise your LDL (bad) cholesterol. Lack of physical activity , with lots of sitting and little exercise. This lowers your HDL (good) cholesterol. Smoking , which lowers HDL cholesterol, especially in women. It also raises your LDL cholesterol. Stress , which may raise levels of certain hormones such as corticosteroids. These can cause your body to make more cholesterol. Drinking too much alcohol , which can raise your total cholesterol level. Genetics may also cause people to have high cholesterol. For example, familial hypercholesterolemia (FH) is an inherited condition that causes very high levels of cholesterol in the blood. Other medical conditions and certain medicines may also raise LDL cholesterol levels or lower HDL cholesterol levels. What can raise my risk of high cholesterol? A variety of things can raise your risk of high cholesterol: Age. Your cholesterol levels tend to rise as you get older. Even though it is less common, younger people, including children and teens , can also have high cholesterol. Sex. Between ages 20 and 39, men have a greater risk of high total cholesterol than women. But after menopause , a woman's risk goes up. This happens because menopause lowers levels of female hormones that may protect against high blood cholesterol. Family history. High blood cholesterol can run in families. Other health conditions. Conditions such as diabetes , chronic kidney disease , HIV , and lupus can raise your risk of high cholesterol. Medicines. Certain medicines can raise your level of LDL cholesterol or lower your level of HDL cholesterol, including: Steroids Some chemotherapy medicines Medicines taken after an organ transplant Medicines for certain heart conditions Certain acne medicines Race or ethnicity. People from certain racial or ethnic groups may have an increased risk of high cholesterol. For example, Asian Americans are more likely to have high levels of LDL cholesterol than other groups. And non-Hispanic White people are more likely than other groups to have high levels of total cholesterol. Weight. Being overweight or having obesity raises your cholesterol level. What other health problems can high cholesterol cause? Undiagnosed or untreated high blood cholesterol can lead to serious health problems: If you have large deposits of plaque in your arteries, an area of plaque can rupture (break open). This can cause a blood clot to form on the surface of the plaque. If the clot becomes large enough, it can mostly or completely block blood flow in a coronary artery. If the flow of oxygen-rich blood to your heart muscle is reduced or blocked, it can cause angina (chest pain) or a heart attack . Plaque also can build up in other arteries in your body, including the arteries that bring oxygen-rich blood to your brain and limbs. This can lead to problems such as carotid artery disease , stroke , and peripheral arterial disease . How is high cholesterol diagnosed? There are usually no signs or symptoms that you have high cholesterol. A blood test can measure your cholesterol levels . When and how often you should get this test depends on your age, risk factors, and family history. The general recommendations are: For people who are age 19 or younger: The first test should be between ages 9 to 11 Children should have the test again every 5 years Some children may have this test starting at age 2 if there is a family history of high blood cholesterol, heart attack, or stroke For people who are ages 20 to 65: Younger adults should have the test every 5 years Men ages 45 to 65 and women ages 55 to 65 should have it every 1 to 2 years For people over age 65: They should be tested every year How can I lower my cholesterol? You can lower your cholesterol through heart-healthy lifestyle changes. They include a heart-healthy eating plan , weight management , and regular physical activity . If the lifestyle changes alone do not lower your cholesterol enough, you may also need to take medicines. There are several types of cholesterol-lowering medicines available, including statins . If you take medicines to lower your cholesterol, you still should continue with the lifestyle changes. Some people with familial hypercholesterolemia (FH) may receive a treatment called lipoprotein apheresis. This treatment uses a filtering machine to remove LDL cholesterol from the blood. Then the machine returns the rest of the blood back to the person. NIH: National Heart, Lung, and Blood Institute",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/cholesterol.html",
+        "source_title": "Cholesterol",
+        "source_publication_date": "10/22/1998",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "cardiovascular_disease": {
+        "disease_id": "cardiovascular_disease",
+        "disease_name": "Cardiovascular Disease",
+        "alternative_names": [
+            "heart disease",
+            "cardiac disease"
+        ],
+        "disease_description": "Heart disease is the leading cause of death in the U.S. Learn about the different types of heart diseases, and what you can do to try to prevent them.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is heart disease? Heart disease is a general term that includes many types of heart problems. It's a type of cardiovascular disease, which means heart and blood vessel disease. Heart disease is the leading cause of death in the United States, but there are ways to prevent and manage many types of heart disease. What are the types of heart disease? There are many different types of heart disease. Some you may be born with, called congenital heart disease . Other types develop during your lifetime. Coronary artery disease (also called coronary heart disease) is the most common type of heart disease. It happens slowly over time when a sticky substance called plaque builds up in the arteries that supply your heart muscle with blood. The plaque narrows or blocks blood flow to the heart muscle and can lead to other heart problems: Angina - chest pain from lack of blood flow Heart attacks - when part of the heart muscle dies from loss of blood flow Heart failure - when your heart can't pump enough blood to meet your body's needs Arrhythmia - a problem with the rate or rhythm of your heartbeat Other types of heart diseases may affect your heart valves or heart muscle ( cardiomyopathy ). What causes heart diseases? The causes of heart disease depend on the type of disease. Some possible causes include lifestyle, genetics, infections, medicines, and other diseases. Who is more likely to develop heart diseases? There are many different factors that can make you more likely to develop heart disease. Some of these factors you can change, but others you cannot. Age. Your risk of heart disease goes up as you get older. Sex. Some factors may affect heart disease risk differently in women than in men. Family history and genetics. A family history of early heart disease raises your risk. And research has shown that some genes are linked to a higher risk of certain heart diseases. Race/ethnicity. Heart disease is the leading cause of death in most racial and ethnic groups in the United States. However, certain groups have higher risks than others. This includes Black people, White people, and American Indian/Alaska Native people. Lifestyle habits. Over time, unhealthy lifestyle habits can raise your risk of heart disease. These can include: Eating a diet high in saturated fats , refined carbohydrates, and salt . Not getting enough physical activity . Drinking too much alcohol . Smoking and exposure to secondhand smoke . Too much stress . Having other medical conditions can raise your risk of heart diseases. These conditions include: High blood pressure . High cholesterol levels . Diabetes . Obesity . Autoimmune and inflammatory diseases. Chronic kidney disease . Metabolic syndrome . What are the symptoms of heart disease? Your symptoms will depend on the type of heart disease you have. You may not have symptoms at first. In some cases, you may not know you have heart disease until you have a complication such as a heart attack. How are heart diseases diagnosed? To find out if you have heart disease, your health care provider will: Ask about your medical history , including your symptoms Ask about your family health history , including relatives who have had heart disease Do a physical exam Likely run heart tests and blood tests In some cases, your provider may refer you to a cardiologist (a doctor who specializes in heart diseases) for tests, diagnosis, and care. What are the treatments for heart disease? Treatment plans for heart disease depend on the type of heart disease you have, how serious your symptoms are, and what other health conditions you have. Possible treatments may include: Heart-healthy lifestyle changes Medicines Procedures or surgeries Cardiac rehabilitation Can heart diseases be prevented? You may be able to lower your risk of certain heart diseases by making heart-healthy lifestyle changes and managing any other medical conditions you have. NIH: National Heart, Lung, and Blood Institute",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/heartdiseases.html",
+        "source_title": "Heart Diseases",
+        "source_publication_date": "06/28/1999",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "anemia": {
+        "disease_id": "anemia",
+        "disease_name": "Anemia",
+        "alternative_names": [
+            "low hemoglobin"
+        ],
+        "disease_description": "Anemia occurs when your blood doesn't carry enough oxygen to the rest of your body. Read about conditions that lead to it and treatments available.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "If you have anemia, your blood does not carry enough oxygen to the rest of your body. The most common cause of anemia is not having enough iron . Your body needs iron to make hemoglobin. Hemoglobin is an iron-rich protein that gives the red color to blood. It carries oxygen from the lungs to the rest of the body. Anemia has three main causes: blood loss, lack of red blood cell production, and high rates of red blood cell destruction. Conditions that may lead to anemia include: Heavy periods Pregnancy Ulcers Colon polyps or colon cancer Inherited disorders A diet that does not have enough iron, folic acid or vitamin B12 Blood disorders such as sickle cell anemia and thalassemia , or cancer Aplastic anemia , a condition that can be inherited or acquired G6PD deficiency , a metabolic disorder Anemia can make you feel tired, cold, dizzy, and irritable. You may be short of breath or have a headache. Your doctor will diagnose anemia with a physical exam and blood tests. Treatment depends on the kind of anemia you have. NIH: National Heart, Lung, and Blood Institute",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/anemia.html",
+        "source_title": "Anemia",
+        "source_publication_date": "09/02/1999",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "hypothyroidism": {
+        "disease_id": "hypothyroidism",
+        "disease_name": "Hypothyroidism",
+        "alternative_names": [
+            "underactive thyroid"
+        ],
+        "disease_description": "Hypothyroidism happens when your thyroid gland does not make enough thyroid hormone to meet your body's needs. Hypothyroidism is more common in women.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is hypothyroidism? Hypothyroidism, or underactive thyroid, happens when your thyroid gland doesn't make enough thyroid hormones to meet your body's needs. Your thyroid is a small, butterfly-shaped gland in the front of your neck. It makes hormones that control the way the body uses energy. These hormones affect nearly every organ in your body and control many of your body's most important functions. For example, they affect your breathing, heart rate, weight, digestion, and moods. Without enough thyroid hormones, many of your body's functions slow down. But there are treatments that can help. What causes hypothyroidism? Hypothyroidism has several causes. They include: Hashimoto's disease, an autoimmune disorder where your immune system attacks your thyroid. This is the most common cause. Thyroiditis, inflammation of the thyroid Congenital hypothyroidism, hypothyroidism that is present at birth Surgical removal of part or all of the thyroid Radiation treatment of the thyroid Certain medicines In rare cases, a pituitary disease or too much or too little iodine in your diet Who is at risk for hypothyroidism? You are at higher risk for hypothyroidism if you: Are a woman Are older than age 60 Have had a thyroid problem before, such as a goiter Have had surgery to correct a thyroid problem Have received radiation treatment to the thyroid, neck, or chest Have a family history of thyroid disease Were pregnant or had a baby in the past 6 months Have Turner syndrome , a genetic disorder that affects females Have pernicious anemia , in which the body cannot make enough healthy red blood cells because it does not have enough vitamin B12 Have Sjögren's disease , a disease that causes dry eyes and mouth Have type 1 diabetes Have rheumatoid arthritis , an autoimmune disease that affects the joints Have lupus , a chronic autoimmune disease What are the symptoms of hypothyroidism? The symptoms of hypothyroidism can vary from person to person and may include: Fatigue Weight gain A puffy face Trouble tolerating cold Joint and muscle pain Constipation Dry skin Dry, thinning hair Decreased sweating Heavy or irregular menstrual periods Fertility problems in women Depression Slowed heart rate Goiter, an enlarged thyroid that may cause your neck to look swollen. Sometimes it can cause trouble with breathing or swallowing. Because hypothyroidism develops slowly, many people don't notice symptoms of the disease for months or even years. What other problems can hypothyroidism cause? Hypothyroidism can contribute to high cholesterol . In rare cases, untreated hypothyroidism can cause myxedema coma. This is a condition in which your body's functions slow down to the point that it becomes life-threatening. During pregnancy, hypothyroidism can cause complications , such as premature birth , high blood pressure in pregnancy , and miscarriage . It can also slow the baby's growth and development . How is hypothyroidism diagnosed? Your health care provider may use many tools to make a diagnosis: A medical history, which includes asking about your symptoms A physical exam Thyroid tests , such as TSH , T3 , T4 , and thyroid antibody blood tests . Imaging tests , such as a thyroid scan, ultrasound , or radioactive iodine uptake test. A radioactive iodine uptake test measures how much radioactive iodine your thyroid takes up from your blood after you swallow a small amount of it. What are the treatments for hypothyroidism? The treatment for hypothyroidism is medicine to replace the hormone that your own thyroid can no longer make. About 6 to 8 weeks after you start taking the medicine, you will get a blood test to check your thyroid hormone level. Your health care provider will adjust your dose if needed. Each time your dose is adjusted, you'll have another blood test. Once you find the right dose, you will probably get a blood test in 6 months. After that, you will need the test once a year. If you take your medicine according to the instructions, you usually should be able to control the hypothyroidism. You should never stop taking your medicine without talking with your health care provider first. If you have Hashimoto's disease or another type of autoimmune thyroid disorder, you may be sensitive to harmful side effects from iodine. Talk to your health care provider about which foods, supplements, and medicines you need to avoid. Women need more iodine when they are pregnant because the baby gets iodine from the mother's diet. If you are pregnant, talk with your health care provider about how much iodine you need. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/hypothyroidism.html",
+        "source_title": "Hypothyroidism",
+        "source_publication_date": "12/23/2013",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "hyperthyroidism": {
+        "disease_id": "hyperthyroidism",
+        "disease_name": "Hyperthyroidism",
+        "alternative_names": [
+            "overactive thyroid"
+        ],
+        "disease_description": "Thyroid hormones control the rate of many activities in your body. Hyperthyroidism means the thyroid makes more thyroid hormones than the body needs.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is hyperthyroidism? Hyperthyroidism, or overactive thyroid, happens when your thyroid gland makes more thyroid hormones than your body needs. Your thyroid is a small, butterfly-shaped gland in the front of your neck. It makes hormones that control the way the body uses energy. These hormones affect nearly every organ in your body and control many of your body's most important functions. For example, they affect your breathing, heart rate, weight, digestion, and moods. If not treated, hyperthyroidism can cause serious problems with your heart, bones, muscles, menstrual cycle, and fertility. But there are treatments that can help. What causes hyperthyroidism? Hyperthyroidism has several causes. They include: Graves' disease, an autoimmune disorder in which your immune system attacks your thyroid and causes it to make too much hormone. This is the most common cause. Thyroid nodules, which are growths on your thyroid. They are usually benign (not cancer). But they may become overactive and make too much thyroid hormone. Thyroid nodules are more common in older adults. Thyroiditis, inflammation of the thyroid. It causes stored thyroid hormone to leak out of your thyroid gland. Too much iodine. Iodine is found in some medicines, cough syrups, seaweed and seaweed-based supplements. Taking too much of them can cause your thyroid to make too much thyroid hormone. Too much thyroid medicine. This can happen if people who take thyroid hormone medicine for hypothyroidism (underactive thyroid) take too much of it. Who is at risk for hyperthyroidism? You are at higher risk for hyperthyroidism if you: Are a woman Are older than age 60 Have been pregnant or had a baby within the past 6 months Have had thyroid surgery or a thyroid problem, such as goiter Have a family history of thyroid disease Have pernicious anemia , in which the body cannot make enough healthy red blood cells because it does not have enough vitamin B12 Have type 1 diabetes or primary adrenal insufficiency, a hormonal disorder Get too much iodine, from eating large amounts of foods containing iodine or using iodine-containing medicines or supplements What are the symptoms of hyperthyroidism? The symptoms of hyperthyroidism can vary from person to person and may include: Nervousness or irritability Fatigue Muscle weakness Trouble tolerating heat Trouble sleeping Tremor , usually in your hands Rapid and irregular heartbeat Frequent bowel movements or diarrhea Weight loss Mood swings Goiter, an enlarged thyroid that may cause your neck to look swollen. Sometimes it can cause trouble with breathing or swallowing. Adults over age 60 may have different symptoms than younger adults. For example, they may lose their appetite or withdraw from other people. Sometimes this can be mistaken for depression or dementia . What other problems can hyperthyroidism cause? If hyperthyroidism isn't treated, it can cause some serious health problems, including: An irregular heartbeat that can lead to blood clots , stroke , heart failure , and other heart problems An eye disease called Graves' ophthalmopathy. It can cause double vision, light sensitivity, and eye pain. In rare cases, it can lead to vision loss . Thinning bones and osteoporosis Fertility problems in women Complications in pregnancy, such as premature birth , low birth weight , high blood pressure in pregnancy , and miscarriage How is hyperthyroidism diagnosed? Your health care provider may use many tools to make a diagnosis: A medical history, including asking about symptoms A physical exam Thyroid tests , such as TSH , T3 , T4 , and thyroid antibody blood tests Imaging tests , such as a thyroid scan, ultrasound , or radioactive iodine uptake test. A radioactive iodine uptake test measures how much radioactive iodine your thyroid takes up from your blood after you swallow a small amount of it. What are the treatments for hyperthyroidism? The treatments for hyperthyroidism include medicines, radioiodine therapy, and thyroid surgery: Medicines for hyperthyroidism include Antithyroid medicines, which cause your thyroid to make less thyroid hormone. You probably need to take the medicines for 1 to 2 years. In some cases, you might need to take the medicines for several years. This is the simplest treatment, but it is often not a permanent cure. Beta blocker medicines, which can reduce symptoms such as tremors, rapid heartbeat, and nervousness. They work quickly and can help you feel better until other treatments take effect. Radioiodine therapy is a common and effective treatment for hyperthyroidism. It involves taking radioactive iodine by mouth as a capsule or liquid. This slowly destroys the cells of the thyroid gland that produce thyroid hormone. It does not affect other body tissues. Almost everyone who has radioactive iodine treatment later develops hypothyroidism. This is because the thyroid hormone-producing cells have been destroyed. But hypothyroidism is easier to treat and causes fewer long-term health problems than hyperthyroidism. Surgery to remove part or most of the thyroid gland is done in rare cases. It might be an option for people with large goiters or pregnant women who cannot take antithyroid medicines. If you have all of your thyroid removed, you will need to take thyroid medicines for the rest of your life. Some people who have part of their thyroid removed also need to take medicines. If you have hyperthyroidism, it's important not to get too much iodine. Talk to your health care provider about which foods, supplements, and medicines you need to avoid. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/hyperthyroidism.html",
+        "source_title": "Hyperthyroidism",
+        "source_publication_date": "12/23/2013",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "pcos": {
+        "disease_id": "pcos",
+        "disease_name": "Polycystic Ovary Syndrome",
+        "alternative_names": [
+            "pcos",
+            "polycystic ovarian syndrome"
+        ],
+        "disease_description": "Polycystic ovary syndrome (PCOS) happens when a woman's ovaries or adrenal glands produce more male hormones than normal. Learn the symptoms of PCOS and treatments.",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "What is polycystic ovary syndrome (PCOS)? Polycystic ovary syndrome (PCOS), also known as polyendocrine metabolic ovary syndrome (PMOS), is the name of a hormonal disorder . PCOS affects the ovaries, as well as many other parts of the body. If you have PCOS, you usually have at least two of these problems: Not ovulating. Normally, your ovaries make the egg that is released each month as part of a healthy menstrual cycle . This is called ovulation. But with PCOS, the egg may not develop as it should, or it may not be released during ovulation. Your periods may be irregular, or you may not have them at all. High levels of androgens. Androgens are hormones that are important for normal male sexual development. Women normally make smaller amounts of androgens. Having higher levels of androgens can cause you to have extra body or facial hair (called hirsutism). Growths in one or both ovaries . These growths are often clumps of ovarian follicles that have stopped developing. They may appear as cysts , which are small fluid-filled sacs Although it's less common, you may not have growths in your ovaries. You may only have symptoms of PCOS, not ovulate, and have high levels of androgens. What causes polycystic ovary syndrome (PCOS)? The exact cause of PCOS is unknown. Research has shown that different factors may play a role, including: Genetics . PCOS tends to run in families. Imbalances in androgen levels. Insulin resistance. This is a condition in which your body can't use insulin properly. Insulin is a hormone that helps move blood glucose (also called blood sugar) into your cells to give them energy. Insulin resistance can lead to high blood glucose levels. What are the symptoms of polycystic ovary syndrome (PCOS)? PCOS often develops as young as age 11 or 12, around the time of your first period. But you can develop it later. The symptoms can vary from person to person. Some women have few or even no symptoms. They may not realize they have PCOS until they have trouble getting pregnant. Other women may have more severe symptoms. The symptoms of PCOS may include: Irregular or missed menstrual periods. Too much hair on the face, chest, stomach, or thighs. Obesity , weight gain, or trouble losing weight. Severe acne which may be hard to treat. Oily skin. Patches of thickened dark skin (called acanthosis nigricans). Infertility . PCOS is one of the most common causes of infertility. But many women with PCOS can still get pregnant. What other health problems are linked to polycystic ovary syndrome (PCOS)? PCOS is linked to many other health problems, including: Insulin resistance, which can lead to prediabetes and type 2 diabetes . Heart disease . Having PCOS increases your risk, and this risk goes up as you age. High blood pressure . High LDL (\"bad\") cholesterol and low HDL (\"good\") cholesterol . This increases your risk of heart disease . Endometrial hyperplasia, a condition in which the lining of your uterus, or womb, becomes too thick. This can increase your risk for endometrial cancer, also called uterine cancer . Sleep apnea , a disorder that causes you to repeatedly stop breathing during sleep. Depression and anxiety . Although there are links between PCOS and these conditions, researchers do not know whether: PCOS causes some of these problems Some of these problems cause PCOS, OR There are other conditions that cause both PCOS and these other health problems Not everyone who has PCOS will have all these problems. However, you and your health care provider may want to monitor your health for signs of them, so they can be treated early. How is polycystic ovary syndrome (PCOS) diagnosed? There is no specific test for PCOS. To find out if you have PCOS, your provider: Will do a physical exam, which will include looking for the physical signs of PCOS. Will ask about your medical history and family health history. May do a pelvic exam to check for signs of extra male hormones and to see if your ovaries are enlarged or swollen. May order a pelvic ultrasound to look for growths on your ovaries and check the thickness of your endometrium (the lining of your uterus, or womb). May order blood tests, including tests to check your hormone levels. What are the treatments for polycystic ovary syndrome (PCOS)? Treatments for PCOS can help you manage your symptoms. The treatments may include: Lifestyle changes, which can help reduce many symptoms. They can also lower your risk for or help manage related health problems. These changes include: Maintaining a healthy weight Getting regular physical activity Eating healthy foods Medicines: Hormonal birth control , such as pills, shots, and IUDs, can make your period more regular. They may also help remove acne and extra facial and body hair. But it's only an option if you're not currently trying to get pregnant. Anti-androgen medicines, which block the effect of androgens. This can help reduce hair loss on your head, the growth of facial and body hair, and acne. Providers do use them to help with these symptoms, but anti-androgen medicines are not approved by the U.S. Food and Drug Administration (FDA) to treat PCOS. These medicines can cause problems during pregnancy. Your provider may have you take them with birth control (to prevent pregnancy). Insulin-sensitizing medicines, which are medicines that are used to treat type 2 diabetes. They improve insulin resistance and keep your blood glucose levels steady. They may also lower your androgen levels. They are not approved by the FDA to treat PCOS. But they may help with your symptoms. Medicines for acne. These medicines come in pills, creams, or gels. Treatments for hair removal, such as facial hair removal creams, laser hair removal, and electrolysis. Fertility treatments if you are having trouble getting pregnant. They include medicines and procedures such as in vitro fertilization (IVF) .",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/polycysticovarysyndrome.html",
+        "source_title": "Polycystic Ovary Syndrome",
+        "source_publication_date": "11/02/2011",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "ibs": {
+        "disease_id": "ibs",
+        "disease_name": "Irritable Bowel Syndrome",
+        "alternative_names": [
+            "ibs",
+            "irritable bowel"
+        ],
+        "disease_description": "Irritable bowel syndrome (IBS) can cause a great deal of discomfort. Learn about the symptoms, causes, and treatments of IBS. ",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "Irritable bowel syndrome (IBS) is a problem that affects the large intestine. It can cause abdominal cramping, bloating, and a change in bowel habits. Some people with the disorder have constipation. Some have diarrhea. Others go back and forth between the two. Although IBS can cause a great deal of discomfort, it does not harm the intestines. IBS is common. It affects about twice as many women as men and is most often found in people younger than 45 years. No one knows the exact cause of IBS. There is no specific test for it. Your doctor may run tests to be sure you don't have other diseases. These tests may include stool sampling tests, blood tests, and x-rays. Your doctor may also do a test called a sigmoidoscopy or colonoscopy . Most people diagnosed with IBS can control their symptoms with diet, stress management, probiotics, and medicine. NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/irritablebowelsyndrome.html",
+        "source_title": "Irritable Bowel Syndrome",
+        "source_publication_date": "09/09/1999",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    },
+    "chronic_kidney_disease": {
+        "disease_id": "chronic_kidney_disease",
+        "disease_name": "Chronic Kidney Disease",
+        "alternative_names": [
+            "ckd",
+            "kidney disease"
+        ],
+        "disease_description": "If your kidneys are damaged and can't filter blood easily, then you may suffer from chronic kidney disease (CKD). Read about the treatments available",
+        "general_causes": [],
+        "risk_factors": [],
+        "common_symptoms": [],
+        "source_summary": "You have two kidneys, each about the size of your fist. Their main job is to filter your blood. They remove wastes and extra water, which become urine. They also keep the body's chemicals balanced, help control blood pressure, and make hormones. Chronic kidney disease (CKD) means that your kidneys are damaged and can't filter blood as they should. This damage can cause wastes to build up in your body. It can also cause other problems that can harm your health. Diabetes and high blood pressure are the most common causes of CKD. The kidney damage occurs slowly over many years. Many people don't have any symptoms until their kidney disease is very advanced. Blood and urine tests are the only way to know if you have kidney disease. Treatments cannot cure kidney disease, but they may slow kidney disease. They include medicines to lower blood pressure , control blood sugar , and lower cholesterol . CKD may still get worse over time. Sometimes it can lead to kidney failure . If your kidneys fail, you will need dialysis or a kidney transplantation . You can take steps to keep your kidneys healthier longer: Choose foods with less salt (sodium) Control your blood pressure ; your health care provider can tell you what your blood pressure should be Keep your blood sugar in the target range, if you have diabetes Limit the amount of alcohol you drink Choose foods that are healthy for your heart: fruits, vegetables, whole grains, and low-fat dairy foods Lose weight if you are overweight Be physically active Don't smoke NIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+        "nutrition_considerations": [],
+        "medical_review_requirements": [
+            "Individualized nutrition and medical interpretation require qualified review."
+        ],
+        "source_reference": "https://medlineplus.gov/chronickidneydisease.html",
+        "source_title": "Chronic Kidney Disease",
+        "source_publication_date": "02/14/2012",
+        "evidence_status": "MEDLINEPLUS_GENERAL_INFORMATION_ONLY",
+        "review_status": "REQUIRES_CLINICAL_REVIEW",
+        "structured_cause_status": "NOT_EXTRACTED",
+        "structured_risk_factor_status": "NOT_EXTRACTED",
+        "structured_symptom_status": "NOT_EXTRACTED",
+        "nutrition_consideration_status": "NO_VERIFIED_GUIDELINE_ADDED",
+        "individual_causation_notice": "Do not infer an individual patient's disease cause from dietary habits alone."
+    }
+}

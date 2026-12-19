@@ -1,0 +1,39 @@
+# Render Web Service Blueprint for NutriCare AI Chatbot (Research Prototype)
+# Do NOT auto-deploy or enable clinical/patient-facing RAG without human review.
+
+services:
+  - type: web
+    name: nutricare-ai-chatbot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/chatbot/ready
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.1-flash-lite"
+      - key: ML_API_BASE_URL
+        value: "https://nutricare-new-ml-model.onrender.com"
+      - key: ML_API_TIMEOUT
+        value: "60"
+      - key: ML_RESEARCH_ENABLED
+        value: "false"
+      - key: ML_RESEARCH_API_KEY
+        sync: false
+      - key: CHATBOT_RESEARCH_ENABLED
+        value: "false"
+      - key: CHATBOT_RESEARCH_ACCESS_TOKEN
+        sync: false
+      - key: CHATBOT_JWT_SECRET
+        sync: false
+      - key: NUTRICARE_BACKEND_SERVICE_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-ai.onrender.com,http://localhost:3000"
+      - key: CHATBOT_DB_PATH
+        value: "data/nutricare_chatbot.sqlite3"

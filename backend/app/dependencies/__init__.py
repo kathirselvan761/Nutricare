@@ -6,5 +6,6 @@ from app.dependencies.auth import (
     hash_token,
     require_admin,
     require_approved_doctor,
+    require_patient,
     verify_password,
 )

@@ -1,0 +1,309 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_lactose_intolerance",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "effective_model_seq_length": 128,
+    "recalibrated_chunk_count": 4,
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "chunks": [
+        {
+            "recalibrated_chunk_id": "medlineplus_lactose_intolerance_rchk_0000_26473abf",
+            "parent_chunk_id": "medlineplus_lactose_intolerance_chk_0000_492053d3",
+            "recalibration_part_index": 0,
+            "recalibration_part_total": 4,
+            "source_id": "medlineplus_lactose_intolerance",
+            "organization_id": "medlineplus",
+            "document_title": "Lactose Intolerance",
+            "source_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "official_document_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-11-23",
+            "last_updated_date": "2024-12-03",
+            "language": "en",
+            "medical_domains": [
+                "food_intolerances"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_lactose_intolerance_sec_0000_207b4cab",
+            "heading_path": [
+                "Lactose Intolerance"
+            ],
+            "chunk_index": 0,
+            "original_block_ids": [
+                "medlineplus_lactose_intolerance_blk_0000",
+                "medlineplus_lactose_intolerance_blk_0001",
+                "medlineplus_lactose_intolerance_blk_0002",
+                "medlineplus_lactose_intolerance_blk_0003",
+                "medlineplus_lactose_intolerance_blk_0004",
+                "medlineplus_lactose_intolerance_blk_0005",
+                "medlineplus_lactose_intolerance_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:ul[2]",
+                "html:p[3]",
+                "html:p[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Lactose Intolerance]\nAlso called: Dairy product intolerance, Lactase deficiency, Milk intolerance",
+            "character_count": 98,
+            "word_count": 11,
+            "original_estimated_token_count": 213,
+            "exact_content_token_count": 26,
+            "special_token_count": 2,
+            "exact_total_token_count": 28,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Dairy product intolerance, Lactase deficiency, Milk intolerance"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "f633da5cf58d1ac8c7f4664d0d49363a7e31bb8f415e382737eed2e4dc01b6f5",
+            "extracted_document_sha256": "38464871ae0b67545f456c894db2a19358c18513fbb7055c6194c930a453086f",
+            "original_chunk_sha256": "bac28fb7ac006a862deb240504d2a5689d1d862aa9e4c20680af0393a09cfc3f",
+            "recalibrated_chunk_sha256": "bb572f307c92a5bc63da0725e7e18c47b644067224511c192bd1bccd9aa4f746",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_sentence_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        },
+        {
+            "recalibrated_chunk_id": "medlineplus_lactose_intolerance_rchk_0001_446756ae",
+            "parent_chunk_id": "medlineplus_lactose_intolerance_chk_0000_492053d3",
+            "recalibration_part_index": 1,
+            "recalibration_part_total": 4,
+            "source_id": "medlineplus_lactose_intolerance",
+            "organization_id": "medlineplus",
+            "document_title": "Lactose Intolerance",
+            "source_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "official_document_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-11-23",
+            "last_updated_date": "2024-12-03",
+            "language": "en",
+            "medical_domains": [
+                "food_intolerances"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_lactose_intolerance_sec_0000_207b4cab",
+            "heading_path": [
+                "Lactose Intolerance"
+            ],
+            "chunk_index": 1,
+            "original_block_ids": [
+                "medlineplus_lactose_intolerance_blk_0000",
+                "medlineplus_lactose_intolerance_blk_0001",
+                "medlineplus_lactose_intolerance_blk_0002",
+                "medlineplus_lactose_intolerance_blk_0003",
+                "medlineplus_lactose_intolerance_blk_0004",
+                "medlineplus_lactose_intolerance_blk_0005",
+                "medlineplus_lactose_intolerance_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:ul[2]",
+                "html:p[3]",
+                "html:p[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Lactose Intolerance]\nLactose intolerance means that you cannot digest foods with lactose in them. Lactose is the sugar found in milk and foods made with milk. After eating foods with lactose in them, you may feel sick to your stomach. You may also have:\n- Gas\n- Diarrhea\n- Swelling in your stomach",
+            "character_count": 298,
+            "word_count": 53,
+            "original_estimated_token_count": 213,
+            "exact_content_token_count": 79,
+            "special_token_count": 2,
+            "exact_total_token_count": 81,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Dairy product intolerance, Lactase deficiency, Milk intolerance"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "f633da5cf58d1ac8c7f4664d0d49363a7e31bb8f415e382737eed2e4dc01b6f5",
+            "extracted_document_sha256": "38464871ae0b67545f456c894db2a19358c18513fbb7055c6194c930a453086f",
+            "original_chunk_sha256": "bac28fb7ac006a862deb240504d2a5689d1d862aa9e4c20680af0393a09cfc3f",
+            "recalibrated_chunk_sha256": "77f7865c8f514c664266dbd04f179b8f6dfbca4a1638a8d489a953d814ab76a3",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_list_item_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        },
+        {
+            "recalibrated_chunk_id": "medlineplus_lactose_intolerance_rchk_0002_17df49b9",
+            "parent_chunk_id": "medlineplus_lactose_intolerance_chk_0000_492053d3",
+            "recalibration_part_index": 2,
+            "recalibration_part_total": 4,
+            "source_id": "medlineplus_lactose_intolerance",
+            "organization_id": "medlineplus",
+            "document_title": "Lactose Intolerance",
+            "source_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "official_document_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-11-23",
+            "last_updated_date": "2024-12-03",
+            "language": "en",
+            "medical_domains": [
+                "food_intolerances"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_lactose_intolerance_sec_0000_207b4cab",
+            "heading_path": [
+                "Lactose Intolerance"
+            ],
+            "chunk_index": 2,
+            "original_block_ids": [
+                "medlineplus_lactose_intolerance_blk_0000",
+                "medlineplus_lactose_intolerance_blk_0001",
+                "medlineplus_lactose_intolerance_blk_0002",
+                "medlineplus_lactose_intolerance_blk_0003",
+                "medlineplus_lactose_intolerance_blk_0004",
+                "medlineplus_lactose_intolerance_blk_0005",
+                "medlineplus_lactose_intolerance_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:ul[2]",
+                "html:p[3]",
+                "html:p[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Lactose Intolerance]\nYour doctor may do a blood, breath or stool test to find out if your problems are due to lactose intolerance. Lactose intolerance is not serious. Eating less food with lactose, or using pills or drops to help you digest lactose usually helps. You may need to take a calcium supplement if you don't get enough of it from your diet, since milk and foods made with milk are the most common source of calcium for most people.",
+            "character_count": 443,
+            "word_count": 80,
+            "original_estimated_token_count": 213,
+            "exact_content_token_count": 113,
+            "special_token_count": 2,
+            "exact_total_token_count": 115,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Dairy product intolerance, Lactase deficiency, Milk intolerance"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "f633da5cf58d1ac8c7f4664d0d49363a7e31bb8f415e382737eed2e4dc01b6f5",
+            "extracted_document_sha256": "38464871ae0b67545f456c894db2a19358c18513fbb7055c6194c930a453086f",
+            "original_chunk_sha256": "bac28fb7ac006a862deb240504d2a5689d1d862aa9e4c20680af0393a09cfc3f",
+            "recalibrated_chunk_sha256": "3e7bbc9d8d883d532b61e7723d8423ef2e74e97fd361e938a9c3ffd744571a61",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_sentence_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        },
+        {
+            "recalibrated_chunk_id": "medlineplus_lactose_intolerance_rchk_0003_4a19a043",
+            "parent_chunk_id": "medlineplus_lactose_intolerance_chk_0000_492053d3",
+            "recalibration_part_index": 3,
+            "recalibration_part_total": 4,
+            "source_id": "medlineplus_lactose_intolerance",
+            "organization_id": "medlineplus",
+            "document_title": "Lactose Intolerance",
+            "source_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "official_document_url": "https://medlineplus.gov/lactoseintolerance.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-11-23",
+            "last_updated_date": "2024-12-03",
+            "language": "en",
+            "medical_domains": [
+                "food_intolerances"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_lactose_intolerance_sec_0000_207b4cab",
+            "heading_path": [
+                "Lactose Intolerance"
+            ],
+            "chunk_index": 3,
+            "original_block_ids": [
+                "medlineplus_lactose_intolerance_blk_0000",
+                "medlineplus_lactose_intolerance_blk_0001",
+                "medlineplus_lactose_intolerance_blk_0002",
+                "medlineplus_lactose_intolerance_blk_0003",
+                "medlineplus_lactose_intolerance_blk_0004",
+                "medlineplus_lactose_intolerance_blk_0005",
+                "medlineplus_lactose_intolerance_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:ul[2]",
+                "html:p[3]",
+                "html:p[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Lactose Intolerance]\nNIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+            "character_count": 91,
+            "word_count": 12,
+            "original_estimated_token_count": 213,
+            "exact_content_token_count": 23,
+            "special_token_count": 2,
+            "exact_total_token_count": 25,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Dairy product intolerance, Lactase deficiency, Milk intolerance"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "f633da5cf58d1ac8c7f4664d0d49363a7e31bb8f415e382737eed2e4dc01b6f5",
+            "extracted_document_sha256": "38464871ae0b67545f456c894db2a19358c18513fbb7055c6194c930a453086f",
+            "original_chunk_sha256": "bac28fb7ac006a862deb240504d2a5689d1d862aa9e4c20680af0393a09cfc3f",
+            "recalibrated_chunk_sha256": "bc8cc25491c5cb1a8fabc9a8effdc19c66cc2fea10799d9b8e68267cbda7286e",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_sentence_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        }
+    ]
+}

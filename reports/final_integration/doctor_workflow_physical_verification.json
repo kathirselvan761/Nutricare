@@ -1,0 +1,120 @@
+{
+  "executed_at_utc": "2026-12-18T17:25:53.248925+00:00",
+  "device_serial": "d30b08750bd7",
+  "tag": "dw14753",
+  "adb_reverse": "UsbFfs tcp:8011 tcp:8011",
+  "steps": {
+    "phase1_register_pending_admin_ui": {
+      "passed": true,
+      "output": "INSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\ncom.example.nutricare.DoctorWorkflowPhysicalDeviceTest:\nINSTRUMENTATION_STATUS: test=test1_doctorRegister_pendingLoginBlock_andAdminApproveRejectUi\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=test1_doctorRegister_pendingLoginBlock_andAdminApproveRejectUi\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 23.652\n\nOK (1 test)\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+    },
+    "phase2_doctor_login_review_patient_ui": {
+      "passed": true,
+      "output": "INSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\ncom.example.nutricare.DoctorWorkflowPhysicalDeviceTest:\nINSTRUMENTATION_STATUS: test=test2_rejectedAndApprovedDoctorLogin_restart_patientDetails_andReviewDecisionsUi\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=test2_rejectedAndApprovedDoctorLogin_restart_patientDetails_andReviewDecisionsUi\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 17.21\n\nOK (1 test)\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+    },
+    "phase3_network_failure_recovery": {
+      "passed": true,
+      "output": "INSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\ncom.example.nutricare.DoctorWorkflowPhysicalDeviceTest:\nINSTRUMENTATION_STATUS: test=test3_adminNetworkFailureDuringApproval_showsErrorAndRetryRecovery\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=test3_adminNetworkFailureDuringApproval_showsErrorAndRetryRecovery\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 13.133\n\nOK (1 test)\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+    },
+    "phase4_revoked_doctor_restart_guard": {
+      "passed": true,
+      "output": "INSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=\ncom.example.nutricare.DoctorWorkflowPhysicalDeviceTest:\nINSTRUMENTATION_STATUS: test=test4_revokedOrRejectedDoctorSessionOnRestart_redirectsOutOfDashboard\nINSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS: class=com.example.nutricare.DoctorWorkflowPhysicalDeviceTest\nINSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=.\nINSTRUMENTATION_STATUS: test=test4_revokedOrRejectedDoctorSessionOnRestart_redirectsOutOfDashboard\nINSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: 5.792\n\nOK (1 test)\n\n\nINSTRUMENTATION_CODE: -1\n\n"
+    }
+  },
+  "database_checks": {
+    "phase1_doctors_persisted": {
+      "doc1_id": "24ea4653-4b4a-47a6-abfa-9fb123240424",
+      "doc1_status": "approved",
+      "doc2_id": "e92aaa11-5c1f-4ccf-8927-5c3c05fb60ec",
+      "doc2_status": "rejected"
+    },
+    "phase2_reviews_and_notifications": {
+      "review_states": [
+        "APPROVED_FOR_EDUCATIONAL_REVIEW",
+        "MODIFICATION_REQUESTED",
+        "REJECTED_BY_DOCTOR"
+      ],
+      "decisions_recorded": [
+        "approve",
+        "reject",
+        "request_modification"
+      ],
+      "all_clinical_use_allowed_false": true,
+      "patient_clinician_notifications_count": 3
+    }
+  },
+  "api_negative_checks": {
+    "duplicate_approve_409": 409,
+    "duplicate_reject_409": 409,
+    "reject_already_approved_409": 409,
+    "patient_unauthorized_approve_403": 403,
+    "patient_unauthorized_reject_403": 403,
+    "unauthenticated_approve_401": 401,
+    "rejected_doctor_login_403": 403
+  },
+  "safety_checks": {
+    "clinical_use_allowed": false,
+    "lock_screen_omits_medical_condition": true
+  },
+  "screenshots": [
+    "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\reports\\final_integration\\mobile_doctor_screenshots\\dw14753_after_phase1.png",
+    "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\reports\\final_integration\\mobile_doctor_screenshots\\dw14753_after_phase2.png"
+  ],
+  "logcat_highlights": [
+    "--------- beginning of main",
+    "12-18 22:57:07.418  1557  1590 I NUTRICARE_SYNC: DOCTOR4_LOGGED_IN_READY_TO_REVOKE",
+    "12-18 22:57:08.437  1557  1590 I NUTRICARE_DOC_E2E: Revoked doctor redirected out of Dashboard cleanly on restart!"
+  ],
+  "backend_log_tail": [
+    "INFO:     127.0.0.1:60068 - \"GET /api/doctors/patients HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60069 - \"GET /api/doctors/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60070 - \"GET /api/doctors/patients HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60071 - \"GET /api/doctors/reviews HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60072 - \"GET /api/doctors/reviews HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60073 - \"GET /api/doctors/reviews/history HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60074 - \"GET /api/doctors/reviews/history HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60075 - \"POST /api/doctors/reviews/3b671449-f6e6-400b-a422-010d0f03f9b6/decision HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60076 - \"POST /api/doctors/reviews/3e8559e8-f7e2-4fd9-a17c-06a870f9dcfd/decision HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60077 - \"POST /api/doctors/reviews/dd0a9db7-7e18-4d0f-a300-29d86e8ed87c/decision HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60078 - \"GET /api/doctors/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60080 - \"POST /api/doctors/logout HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60081 - \"POST /api/auth/login HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60082 - \"GET /api/patients/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60083 - \"GET /api/notifications HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60084 - \"GET /api/patients/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60085 - \"GET /api/notifications/preferences HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60086 - \"GET /api/notifications HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60087 - \"GET /api/notifications/preferences HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60088 - \"GET /api/notifications HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60089 - \"GET /api/patients/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60090 - \"GET /api/notifications/preferences HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60091 - \"GET /api/nutrition/food-logs HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60093 - \"GET /api/nutrition/analysis HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60095 - \"GET /api/nutrition/meal-plans HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60092 - \"GET /api/ml/status HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60098 - \"GET /api/nutrition/reviews HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60099 - \"GET /api/notifications HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60100 - \"GET /api/patients/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60101 - \"GET /api/notifications/preferences HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60102 - \"POST /api/patients/session/revoke HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60116 - \"POST /api/admin/login HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60118 - \"GET /api/admin/overview HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60119 - \"GET /api/admin/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60120 - \"GET /api/admin/doctors/pending HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60121 - \"GET /api/admin/overview HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60122 - \"GET /api/admin/doctors/c4652d1c-7ff7-4fb2-bd01-4d92c17e8a28 HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60123 - \"GET /health HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60130 - \"GET /health HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60131 - \"GET /health HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60132 - \"GET /api/admin/doctors/c4652d1c-7ff7-4fb2-bd01-4d92c17e8a28 HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60133 - \"POST /api/admin/doctors/c4652d1c-7ff7-4fb2-bd01-4d92c17e8a28/approve HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60148 - \"POST /api/doctors/login HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60150 - \"GET /api/doctors/me HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60151 - \"GET /api/doctors/patients HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60152 - \"GET /api/doctors/reviews HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60153 - \"GET /api/doctors/reviews/history HTTP/1.1\" 200 OK",
+    "INFO:     127.0.0.1:60154 - \"GET /api/doctors/me HTTP/1.1\" 401 Unauthorized",
+    "INFO:     127.0.0.1:60155 - \"GET /api/patients/me HTTP/1.1\" 401 Unauthorized",
+    "INFO:     127.0.0.1:60156 - \"GET /api/doctors/me HTTP/1.1\" 401 Unauthorized"
+  ]
+}

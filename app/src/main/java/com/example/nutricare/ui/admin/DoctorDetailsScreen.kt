@@ -7,6 +7,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.nutricare.BadgeBg
 import com.example.nutricare.DarkGreen
 import com.example.nutricare.LightGreenBg
 import com.example.nutricare.ui.healthsurvey.FormCard
@@ -29,6 +30,7 @@ fun DoctorDetailsScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showConfirmDialog by remember { mutableStateOf(false) }
+    var showRejectDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(doctorId) {
         if (!doctorId.isNullOrBlank()) {
@@ -79,6 +81,40 @@ fun DoctorDetailsScreen(
         )
     }
 
+    if (showRejectDialog && doctor != null) {
+        AlertDialog(
+            onDismissRequest = { showRejectDialog = false },
+            title = {
+                Text(
+                    text = "Confirm Doctor Rejection",
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFC62828)
+                )
+            },
+            text = {
+                Text(
+                    text = "Reject ${doctor.fullName ?: "this doctor"} (License: ${doctor.licenseNumber ?: "N/A"})? Rejected doctors cannot access the NutriCare Doctor Portal."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRejectDialog = false
+                        viewModel.rejectDoctor(doctor.doctorId)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828))
+                ) {
+                    Text("Confirm Rejection", color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRejectDialog = false }) {
+                    Text("Cancel", color = Color.Gray)
+                }
+            }
+        )
+    }
+
     Scaffold(
         containerColor = LightGreenBg,
         topBar = {
@@ -91,6 +127,17 @@ fun DoctorDetailsScreen(
                             contentDescription = "Back",
                             tint = DarkGreen
                         )
+                    }
+                },
+                actions = {
+                    if (!doctorId.isNullOrBlank()) {
+                        IconButton(onClick = { viewModel.loadDoctorDetails(doctorId) }) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refresh",
+                                tint = DarkGreen
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -116,25 +163,45 @@ fun DoctorDetailsScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(
-                        text = err,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(14.dp)
-                    )
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = err,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            fontSize = 14.sp
+                        )
+                        if (!doctorId.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            TextButton(onClick = { viewModel.loadDoctorDetails(doctorId) }) {
+                                Text("Retry", color = DarkGreen, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             if (doctor != null) {
-                val isApproved = doctor.verificationStatus.equals("approved", ignoreCase = true)
+                val statusLower = doctor.verificationStatus.lowercase()
+                val isApproved = statusLower == "approved"
+                val isRejected = statusLower == "rejected"
+                val isPending = statusLower == "pending"
+                val statusBg = when {
+                    isApproved -> Color(0xFFE8F5E9)
+                    isRejected -> Color(0xFFFFEBEE)
+                    else -> Color(0xFFFFF3E0)
+                }
+                val statusFg = when {
+                    isApproved -> Color(0xFF2E7D32)
+                    isRejected -> Color(0xFFC62828)
+                    else -> Color(0xFFE65100)
+                }
                 Surface(
-                    color = if (isApproved) Color(0xFFE8F5E9) else BadgeBg,
+                    color = statusBg,
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = "STATUS: ${doctor.verificationStatus.uppercase()}",
-                        color = if (isApproved) Color(0xFF2E7D32) else DarkGreen,
+                        color = statusFg,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -174,7 +241,7 @@ fun DoctorDetailsScreen(
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                if (!isApproved) {
+                if (isPending) {
                     Button(
                         onClick = { showConfirmDialog = true },
                         modifier = Modifier
@@ -206,7 +273,35 @@ fun DoctorDetailsScreen(
                             }
                         }
                     }
-                } else {
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedButton(
+                        onClick = { showRejectDialog = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFC62828)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFC62828)),
+                        enabled = !viewModel.isApproving
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = null,
+                                tint = Color(0xFFC62828)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Reject Doctor",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFC62828)
+                            )
+                        }
+                    }
+                } else if (isApproved) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -215,6 +310,20 @@ fun DoctorDetailsScreen(
                         Text(
                             text = "This doctor is approved and can access protected Doctor Portal endpoints.",
                             color = Color(0xFF2E7D32),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                } else {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE))
+                    ) {
+                        Text(
+                            text = "This doctor registration was rejected and cannot access the Doctor Portal.",
+                            color = Color(0xFFC62828),
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(16.dp)

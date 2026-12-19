@@ -29,6 +29,7 @@ fun SignupScreen(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding()
+            .imePadding()
             .verticalScroll(scrollState)
             .padding(horizontal = 24.dp)
     ) {

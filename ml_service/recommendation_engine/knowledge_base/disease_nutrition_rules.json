@@ -1,0 +1,453 @@
+{
+    "metadata": {
+        "generated_at": "2026-12-17T04:29:03.358321+00:00",
+        "evidence_status": "SYNTHETIC_TEST_RULES",
+        "clinical_review_status": "REQUIRED",
+        "clinical_use_allowed": false,
+        "notice": "Prototype rules have no verified clinical thresholds and must not be presented as clinical guidance."
+    },
+    "rules": [
+        {
+            "rule_id": "type2_diabetes_prototype_review",
+            "disease_id": "type2_diabetes",
+            "rule_description": "Prototype review rule for Type 2 Diabetes.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "carbs_g",
+                "fiber_g",
+                "added_sugar_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review carbohydrate quantity and portion size.",
+                "Review dietary fiber and added sugar.",
+                "Consider medication and hypoglycemia risk."
+            ]
+        },
+        {
+            "rule_id": "prediabetes_prototype_review",
+            "disease_id": "prediabetes",
+            "rule_description": "Prototype review rule for Prediabetes.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "carbs_g",
+                "fiber_g",
+                "added_sugar_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review carbohydrate quality and quantity.",
+                "Review dietary fiber."
+            ]
+        },
+        {
+            "rule_id": "hypertension_prototype_review",
+            "disease_id": "hypertension",
+            "rule_description": "Prototype review rule for Hypertension.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "sodium_mg",
+                "potassium_mg"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review sodium intake.",
+                "Potassium suitability depends on kidney function and medications."
+            ]
+        },
+        {
+            "rule_id": "high_cholesterol_prototype_review",
+            "disease_id": "high_cholesterol",
+            "rule_description": "Prototype review rule for High Cholesterol.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "saturated_fat_g",
+                "fiber_g",
+                "fat_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review saturated fat and dietary fiber.",
+                "Consider overall dietary fat quality."
+            ]
+        },
+        {
+            "rule_id": "obesity_prototype_review",
+            "disease_id": "obesity",
+            "rule_description": "Prototype review rule for Obesity.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "calories_kcal",
+                "protein_g",
+                "fiber_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review individualized energy requirements.",
+                "Review portion size and nutritional adequacy.",
+                "Avoid automatic calorie restriction."
+            ]
+        },
+        {
+            "rule_id": "masld_prototype_review",
+            "disease_id": "masld",
+            "rule_description": "Prototype review rule for Metabolic Dysfunction-Associated Steatotic Liver Disease.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "calories_kcal",
+                "added_sugar_g",
+                "saturated_fat_g",
+                "fiber_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review overall dietary pattern.",
+                "Review added sugar and saturated fat.",
+                "Consider liver disease severity."
+            ]
+        },
+        {
+            "rule_id": "chronic_kidney_disease_prototype_review",
+            "disease_id": "chronic_kidney_disease",
+            "rule_description": "Prototype review rule for Chronic Kidney Disease.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "protein_g",
+                "sodium_mg",
+                "potassium_mg",
+                "phosphorus_mg"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Kidney disease stage must be reviewed.",
+                "Review laboratory results and medications.",
+                "Protein and mineral limits require individualized clinical guidance.",
+                "Do not automatically restrict potassium."
+            ]
+        },
+        {
+            "rule_id": "anemia_prototype_review",
+            "disease_id": "anemia",
+            "rule_description": "Prototype review rule for Anemia.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "iron_mg",
+                "vitamin_c_mg"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Determine the cause of anemia.",
+                "Review iron and vitamin C where appropriate.",
+                "Do not assume all anemia is iron deficiency."
+            ]
+        },
+        {
+            "rule_id": "pcos_prototype_review",
+            "disease_id": "pcos",
+            "rule_description": "Prototype review rule for Polycystic Ovary Syndrome.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "calories_kcal",
+                "carbs_g",
+                "fiber_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review overall dietary quality.",
+                "Consider metabolic health and preferences.",
+                "Avoid universal restrictive diet plans."
+            ]
+        },
+        {
+            "rule_id": "thyroid_disorder_prototype_review",
+            "disease_id": "thyroid_disorder",
+            "rule_description": "Prototype review rule for Thyroid Disorder.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Identify the thyroid disorder subtype.",
+                "Review medication and food interactions.",
+                "Do not apply automatic iodine restrictions."
+            ]
+        },
+        {
+            "rule_id": "ibs_prototype_review",
+            "disease_id": "ibs",
+            "rule_description": "Prototype review rule for Irritable Bowel Syndrome.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "fiber_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review individual food triggers.",
+                "Review ingredients and portion sizes.",
+                "Restrictive diets require professional review."
+            ]
+        },
+        {
+            "rule_id": "celiac_disease_prototype_review",
+            "disease_id": "celiac_disease",
+            "rule_description": "Prototype review rule for Celiac Disease.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Verified gluten status is required.",
+                "Review ingredient and cross-contact evidence."
+            ]
+        },
+        {
+            "rule_id": "gluten_intolerance_prototype_review",
+            "disease_id": "gluten_intolerance",
+            "rule_description": "Prototype review rule for Gluten Intolerance.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review the confirmed dietary restriction.",
+                "Do not assume a diagnosis of celiac disease."
+            ]
+        },
+        {
+            "rule_id": "lactose_intolerance_prototype_review",
+            "disease_id": "lactose_intolerance",
+            "rule_description": "Prototype review rule for Lactose Intolerance.",
+            "applicable_population": "ALL",
+            "required_patient_information": [
+                "diagnosed_conditions",
+                "disease_severity_or_stage",
+                "laboratory_values",
+                "current_medications",
+                "allergies"
+            ],
+            "food_or_nutrient_condition": [
+                "lactose_g"
+            ],
+            "recommendation_action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "The existing prototype identifies nutrients that require review, but no verified clinical threshold or source-grounded action is available.",
+            "source_url": "",
+            "source_document": "config/disease_nutrition_rules.json",
+            "source_publication_date": null,
+            "evidence_status": "SYNTHETIC_TEST_RULE",
+            "clinical_review_status": "REQUIRED",
+            "rule_status": "PROTOTYPE_ONLY",
+            "clinical_thresholds": {},
+            "review_notes": [
+                "Review lactose content.",
+                "Consider individual tolerance.",
+                "Dairy presence does not establish lactose amount."
+            ]
+        }
+    ]
+}

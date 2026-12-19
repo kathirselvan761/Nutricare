@@ -1,0 +1,30 @@
+{
+    "metadata": {
+        "evidence_status": "SYNTHETIC_TEST_ONLY",
+        "clinical_review_status": "REQUIRED",
+        "notice": "These alternatives are software test fixtures, not verified clinical recommendations."
+    },
+    "alternatives": {
+        "sugar": [
+            {
+                "alternative": "unsweetened beverage",
+                "status": "REVIEW_REQUIRED",
+                "evidence_status": "SYNTHETIC_TEST_ONLY"
+            }
+        ],
+        "white rice": [
+            {
+                "alternative": "brown rice",
+                "status": "REVIEW_REQUIRED",
+                "evidence_status": "SYNTHETIC_TEST_ONLY"
+            }
+        ],
+        "parotta": [
+            {
+                "alternative": "whole-wheat roti",
+                "status": "REVIEW_REQUIRED",
+                "evidence_status": "SYNTHETIC_TEST_ONLY"
+            }
+        ]
+    }
+}

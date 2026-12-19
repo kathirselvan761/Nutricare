@@ -1,0 +1,37 @@
+{
+  "generated_at_utc": "2026-12-18T16:59:45.647885+00:00",
+  "apks": {
+    "app_debug_apk": {
+      "path": "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+      "size_bytes": 20612634,
+      "sha256": "6012BB008727B451D32A7842B9210CAEB4CD73E847F54AAF0263B240504A320A"
+    },
+    "app_debug_androidTest_apk": {
+      "path": "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk",
+      "size_bytes": 1127954,
+      "sha256": "6A92F3FF3B9A44CA157B8B1D21E57D55610A335CF70336C516FE4D99DBDA903C"
+    }
+  },
+  "models": {
+    "model1_food": {
+      "path": "deployment\\models\\model1_food\\food_recommendation_model.joblib",
+      "expected_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+      "current_sha256": "452c7edd9b31ccbdb6c3fb5ca1d810c9152734b626e49161fcec6ca9b1d6d048",
+      "matches_expected": true
+    },
+    "model2_compliance": {
+      "path": "deployment\\models\\model2_compliance\\dietary_compliance_model.joblib",
+      "expected_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+      "current_sha256": "a46d3459e540a2478fed0ce9df4f889417b6a6184f9e28853b012f438f59f022",
+      "matches_expected": true
+    },
+    "model3_health": {
+      "path": "deployment\\models\\model3_health\\health_trend_model.joblib",
+      "expected_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+      "current_sha256": "b549e356077a9364211d9a38c9ab3ccc7c5d000182860644ffbb6ea34be177c4",
+      "matches_expected": true
+    }
+  },
+  "model_retraining": false,
+  "model_artifacts_modified": false
+}

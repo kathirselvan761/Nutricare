@@ -1,0 +1,235 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_digestive",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "effective_model_seq_length": 128,
+    "recalibrated_chunk_count": 3,
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "chunks": [
+        {
+            "recalibrated_chunk_id": "medlineplus_digestive_rchk_0000_599be4bd",
+            "parent_chunk_id": "medlineplus_digestive_chk_0000_da76e197",
+            "recalibration_part_index": 0,
+            "recalibration_part_total": 3,
+            "source_id": "medlineplus_digestive",
+            "organization_id": "medlineplus",
+            "document_title": "Digestive Disorders",
+            "source_url": "https://medlineplus.gov/digestivediseases.html",
+            "official_document_url": "https://medlineplus.gov/digestivediseases.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-09-09",
+            "last_updated_date": "2025-11-24",
+            "language": "en",
+            "medical_domains": [
+                "digestive_disorders"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_digestive_sec_0000_4e405673",
+            "heading_path": [
+                "Digestive Diseases"
+            ],
+            "chunk_index": 0,
+            "original_block_ids": [
+                "medlineplus_digestive_blk_0000",
+                "medlineplus_digestive_blk_0001",
+                "medlineplus_digestive_blk_0002",
+                "medlineplus_digestive_blk_0003",
+                "medlineplus_digestive_blk_0004",
+                "medlineplus_digestive_blk_0005",
+                "medlineplus_digestive_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:p[2]",
+                "html:p[3]",
+                "html:ul[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Digestive Diseases]\nAlso called: Gastrointestinal diseases When you eat, your body breaks food down to a form it can use to build and nourish cells and provide energy. This process is called digestion. Your digestive system is a series of hollow organs joined in a long, twisting tube. It runs from your mouth to your anus and includes your esophagus, stomach, and small and large intestines. Your liver, gallbladder and pancreas are also involved. They produce juices to help digestion.",
+            "character_count": 488,
+            "word_count": 80,
+            "original_estimated_token_count": 212,
+            "exact_content_token_count": 121,
+            "special_token_count": 2,
+            "exact_total_token_count": 123,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Gastrointestinal diseases"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "db3fb69342f2a3b37d6785613d3ad98f5787df1f422c49e2d2ab0bece75ae6f7",
+            "extracted_document_sha256": "dbfc515ea578ed7e43e6acec0e82302537e20cda8e21ccad9cc3d4629a1194ab",
+            "original_chunk_sha256": "4c56ba744a571fc53aa7f7719ee5f8f442759ed7ae46fea2f6b4d0367f775fea",
+            "recalibrated_chunk_sha256": "8ef25a9ea79d0e5096493f4686e50c77d1a79000f906ae4064e9d76549606b61",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_sentence_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        },
+        {
+            "recalibrated_chunk_id": "medlineplus_digestive_rchk_0001_d00a47eb",
+            "parent_chunk_id": "medlineplus_digestive_chk_0000_da76e197",
+            "recalibration_part_index": 1,
+            "recalibration_part_total": 3,
+            "source_id": "medlineplus_digestive",
+            "organization_id": "medlineplus",
+            "document_title": "Digestive Disorders",
+            "source_url": "https://medlineplus.gov/digestivediseases.html",
+            "official_document_url": "https://medlineplus.gov/digestivediseases.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-09-09",
+            "last_updated_date": "2025-11-24",
+            "language": "en",
+            "medical_domains": [
+                "digestive_disorders"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_digestive_sec_0000_4e405673",
+            "heading_path": [
+                "Digestive Diseases"
+            ],
+            "chunk_index": 1,
+            "original_block_ids": [
+                "medlineplus_digestive_blk_0000",
+                "medlineplus_digestive_blk_0001",
+                "medlineplus_digestive_blk_0002",
+                "medlineplus_digestive_blk_0003",
+                "medlineplus_digestive_blk_0004",
+                "medlineplus_digestive_blk_0005",
+                "medlineplus_digestive_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:p[2]",
+                "html:p[3]",
+                "html:ul[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Digestive Diseases]\nThere are many types of digestive disorders. The symptoms vary widely depending on the problem. In general, you should see your doctor if you have:\n- Blood in your stool\n- Changes in bowel habits\n- Severe abdominal pain\n- Unintentional weight loss\n- Heartburn not relieved by antacids",
+            "character_count": 305,
+            "word_count": 51,
+            "original_estimated_token_count": 212,
+            "exact_content_token_count": 77,
+            "special_token_count": 2,
+            "exact_total_token_count": 79,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Gastrointestinal diseases"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "db3fb69342f2a3b37d6785613d3ad98f5787df1f422c49e2d2ab0bece75ae6f7",
+            "extracted_document_sha256": "dbfc515ea578ed7e43e6acec0e82302537e20cda8e21ccad9cc3d4629a1194ab",
+            "original_chunk_sha256": "4c56ba744a571fc53aa7f7719ee5f8f442759ed7ae46fea2f6b4d0367f775fea",
+            "recalibrated_chunk_sha256": "035fa40de7477825a176180295ac259555df83f4b019b736a78246d491b4a62e",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_list_item_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        },
+        {
+            "recalibrated_chunk_id": "medlineplus_digestive_rchk_0002_393efca1",
+            "parent_chunk_id": "medlineplus_digestive_chk_0000_da76e197",
+            "recalibration_part_index": 2,
+            "recalibration_part_total": 3,
+            "source_id": "medlineplus_digestive",
+            "organization_id": "medlineplus",
+            "document_title": "Digestive Disorders",
+            "source_url": "https://medlineplus.gov/digestivediseases.html",
+            "official_document_url": "https://medlineplus.gov/digestivediseases.html",
+            "document_version": "official-web-edition",
+            "publication_date": "1999-09-09",
+            "last_updated_date": "2025-11-24",
+            "language": "en",
+            "medical_domains": [
+                "digestive_disorders"
+            ],
+            "target_audience": "general_public_education",
+            "geographic_scope": "United States",
+            "section_id": "medlineplus_digestive_sec_0000_4e405673",
+            "heading_path": [
+                "Digestive Diseases"
+            ],
+            "chunk_index": 2,
+            "original_block_ids": [
+                "medlineplus_digestive_blk_0000",
+                "medlineplus_digestive_blk_0001",
+                "medlineplus_digestive_blk_0002",
+                "medlineplus_digestive_blk_0003",
+                "medlineplus_digestive_blk_0004",
+                "medlineplus_digestive_blk_0005",
+                "medlineplus_digestive_blk_0006"
+            ],
+            "original_source_locations": [
+                "html:#mplus-content article .page-info h1",
+                "html:#mplus-content article .page-info .alsocalled",
+                "html:p[1]",
+                "html:p[2]",
+                "html:p[3]",
+                "html:ul[4]",
+                "html:p[5]"
+            ],
+            "chunk_text": "[Digestive Diseases]\nNIH: National Institute of Diabetes and Digestive and Kidney Diseases",
+            "character_count": 90,
+            "word_count": 12,
+            "original_estimated_token_count": 212,
+            "exact_content_token_count": 23,
+            "special_token_count": 2,
+            "exact_total_token_count": 25,
+            "token_count_method": "hf_transformers_fast_tokenizer_special_tokens_included",
+            "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+            "warning_context": [
+                "Also called: Gastrointestinal diseases"
+            ],
+            "license_status": "PUBLIC_DOMAIN_VERIFIED",
+            "license_reference": "NLM MedlinePlus Public Domain Health Topic Summary",
+            "attribution_requirements": "Courtesy of MedlinePlus from the National Library of Medicine.",
+            "usage_restrictions": [
+                "MedlinePlus health topic summary is U.S. public domain with NLM attribution; A.D.A.M. encyclopedia links and third-party external assets excluded."
+            ],
+            "refresh_requirements": null,
+            "raw_file_sha256": "db3fb69342f2a3b37d6785613d3ad98f5787df1f422c49e2d2ab0bece75ae6f7",
+            "extracted_document_sha256": "dbfc515ea578ed7e43e6acec0e82302537e20cda8e21ccad9cc3d4629a1194ab",
+            "original_chunk_sha256": "4c56ba744a571fc53aa7f7719ee5f8f442759ed7ae46fea2f6b4d0367f775fea",
+            "recalibrated_chunk_sha256": "94ba2a51b8b788089a50bd268c682846331491a0743b2bd2cc7f33b7f6a007f3",
+            "recalibration_version": "nutricare-exact-chunk-recalibrator/1.0.0",
+            "recalibration_reason": "recalibrated_sentence_boundary",
+            "quality_status": "PASS",
+            "clinical_review_status": "PENDING",
+            "ingestion_allowed": false,
+            "patient_facing_allowed": false,
+            "clinical_use_allowed": false
+        }
+    ]
+}

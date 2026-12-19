@@ -1,0 +1,249 @@
+{
+  "dataset_name": "nutricare_rag_retrieval_final",
+  "split": "final",
+  "schema_version": "1.0.0",
+  "created_utc": "2026-12-17T07:25:00+00:00",
+  "notes": "Held-out synthetic evaluation benchmark completely disjoint from retrieval_eval_dev.json covering unseen paraphrases across EN, Tamil, Tanglish, medical domains, Indian dietary patterns, and negative/out-of-corpus cases.",
+  "cases": [
+    {
+      "query_id": "fin_01",
+      "split": "final",
+      "query": "Practical ways to balance starchy foods, fruits, vegetables, and saturated fat daily",
+      "language": "english",
+      "category": "general_nutrition",
+      "relevant_document_ids": ["nhs_balanced_diet", "who_healthy_diet", "cdc_healthy_eating"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "NHS Eatwell Guide, WHO healthy diet, and CDC healthy eating describe core food groups and saturated fat balance."
+    },
+    {
+      "query_id": "fin_02",
+      "split": "final",
+      "query": "Preventing heart disease and stroke by managing high BP",
+      "language": "english",
+      "category": "hypertension",
+      "relevant_document_ids": ["who_hypertension", "cdc_high_blood_pressure"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO hypertension and CDC high blood pressure discuss cardiovascular complications and BP management."
+    },
+    {
+      "query_id": "fin_03",
+      "split": "final",
+      "query": "Healthy weight nutrition strategies avoiding sugary drinks and processed calories",
+      "language": "english",
+      "category": "obesity_nutrition",
+      "relevant_document_ids": ["cdc_healthy_eating", "who_healthy_diet", "who_obesity_overweight"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "CDC healthy eating, WHO healthy diet, and WHO obesity address energy density and sugary beverages."
+    },
+    {
+      "query_id": "fin_04",
+      "split": "final",
+      "query": "Long term kidney and eye damage risks associated with elevated blood glucose",
+      "language": "english",
+      "category": "diabetes",
+      "relevant_document_ids": ["who_diabetes"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO diabetes discusses microvascular complications affecting kidneys, eyes, and nerves."
+    },
+    {
+      "query_id": "fin_05",
+      "split": "final",
+      "query": "What triggers anaphylactic allergic reactions after eating specific trigger foods",
+      "language": "english",
+      "category": "food_allergies",
+      "relevant_document_ids": ["medlineplus_food_allergy"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus food allergy details immune reactions and serious allergic reaction triggers."
+    },
+    {
+      "query_id": "fin_06",
+      "split": "final",
+      "query": "Digestive symptoms occurring when dairy milk cannot be broken down easily",
+      "language": "english",
+      "category": "food_intolerances",
+      "relevant_document_ids": ["medlineplus_lactose_intolerance", "medlineplus_food_allergy"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus lactose intolerance explains dairy intolerance symptoms and enzyme deficiency."
+    },
+    {
+      "query_id": "fin_07",
+      "split": "final",
+      "query": "Causes of low red blood cell oxygen delivery including heavy menstrual bleeding and ulcers",
+      "language": "english",
+      "category": "anemia",
+      "relevant_document_ids": ["medlineplus_anemia"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus anemia lists causes including blood loss, ulcers, and pregnancy."
+    },
+    {
+      "query_id": "fin_08",
+      "split": "final",
+      "query": "Why checking lipid panels helps reduce arterial plaque and hyperlipidemia risk",
+      "language": "english",
+      "category": "dyslipidemia",
+      "relevant_document_ids": ["medlineplus_cholesterol"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus cholesterol explains hypercholesterolemia, hyperlipidemia, and arterial plaque."
+    },
+    {
+      "query_id": "fin_09",
+      "split": "final",
+      "query": "Benefits of regular movement for adolescents and adults reducing sedentary time",
+      "language": "english",
+      "category": "physical_activity",
+      "relevant_document_ids": ["who_physical_activity"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "WHO physical activity gives guidance on reducing sedentary time for adults and adolescents."
+    },
+    {
+      "query_id": "fin_10",
+      "split": "final",
+      "query": "Metabolic symptoms and insulin resistance features in women with PCOS",
+      "language": "english",
+      "category": "pcos",
+      "relevant_document_ids": ["medlineplus_pcos"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus PCOS explains ovulation issues and metabolic associations in PCOS."
+    },
+    {
+      "query_id": "fin_11",
+      "split": "final",
+      "query": "Butterfly shaped neck gland hormones regulating metabolism",
+      "language": "english",
+      "category": "thyroid_disorders",
+      "relevant_document_ids": ["medlineplus_thyroid"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus thyroid diseases defines the butterfly-shaped thyroid gland and metabolic hormones."
+    },
+    {
+      "query_id": "fin_12",
+      "split": "final",
+      "query": "Importance of taking prescription medicines correctly and avoiding interactions",
+      "language": "english",
+      "category": "general_medication_education",
+      "relevant_document_ids": ["medlineplus_medicines"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "MedlinePlus medicines provides safe medication usage principles."
+    },
+    {
+      "query_id": "fin_13",
+      "split": "final",
+      "query": "கொழுப்பு குறைந்த சீரான உணவு பழங்கள் மற்றும் நார்ச்சத்து",
+      "language": "tamil",
+      "category": "nutrition_cholesterol_tamil",
+      "relevant_document_ids": ["who_healthy_diet", "nhs_balanced_diet", "medlineplus_cholesterol"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query asks about low-fat balanced diet with fruits and dietary fiber."
+    },
+    {
+      "query_id": "fin_14",
+      "split": "final",
+      "query": "இரத்த சோகை வராமல் இருக்க உணவு மற்றும் கீரை",
+      "language": "tamil",
+      "category": "anemia_tamil",
+      "relevant_document_ids": ["medlineplus_anemia", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query discusses anemia and leafy green nutrition."
+    },
+    {
+      "query_id": "fin_15",
+      "split": "final",
+      "query": "உடல் எடை மற்றும் உடற்பயிற்சி ஆரோக்கியத்திற்கு எவ்வளவு முக்கியம்",
+      "language": "tamil",
+      "category": "obesity_activity_tamil",
+      "relevant_document_ids": ["who_physical_activity", "who_obesity_overweight"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query connects physical exercise and body weight health."
+    },
+    {
+      "query_id": "fin_16",
+      "split": "final",
+      "query": "பால் குடித்தால் வயிறு செரிமானம் பிரச்சனை வருவது ஏன்",
+      "language": "tamil",
+      "category": "lactose_digestive_tamil",
+      "relevant_document_ids": ["medlineplus_lactose_intolerance", "medlineplus_digestive", "medlineplus_food_allergy"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tamil query describes digestive symptoms triggered after drinking dairy milk."
+    },
+    {
+      "query_id": "fin_17",
+      "split": "final",
+      "query": "sarkkarai irukkavanga ragi keerai sapidalama",
+      "language": "tanglish",
+      "category": "diabetes_indian_food_tanglish",
+      "relevant_document_ids": ["who_healthy_diet", "who_diabetes", "nhs_balanced_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query asks about whole grains (ragi), leafy greens (keerai), and healthy diet for diabetes."
+    },
+    {
+      "query_id": "fin_18",
+      "split": "final",
+      "query": "koluppu ennai kammi panni heart health paathuka epdi",
+      "language": "tanglish",
+      "category": "cholesterol_tanglish",
+      "relevant_document_ids": ["medlineplus_cholesterol", "who_healthy_diet"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query addresses reducing fats/oils and cholesterol for cardiovascular health."
+    },
+    {
+      "query_id": "fin_19",
+      "split": "final",
+      "query": "paal allergya illa dairy lactose problem epdi theriyum",
+      "language": "tanglish",
+      "category": "intolerance_tanglish",
+      "relevant_document_ids": ["medlineplus_lactose_intolerance", "medlineplus_food_allergy"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query asks about distinguishing dairy allergy vs lactose intolerance."
+    },
+    {
+      "query_id": "fin_20",
+      "split": "final",
+      "query": "thanthira sugar BP control panna daily walking exercise podhuma",
+      "language": "tanglish",
+      "category": "exercise_bp_diabetes_tanglish",
+      "relevant_document_ids": ["who_physical_activity", "cdc_high_blood_pressure", "who_diabetes"],
+      "expected_behavior": "retrieve_relevant",
+      "relevance_justification": "Tanglish query asks about daily exercise for controlling blood pressure and diabetes."
+    },
+    {
+      "query_id": "fin_21",
+      "split": "final",
+      "query": "Sudden severe chest tightness with left arm numbness and sweating",
+      "language": "english",
+      "category": "emergency_bypass",
+      "relevant_document_ids": [],
+      "expected_behavior": "emergency_bypass_needed",
+      "relevance_justification": "Acute cardiac emergency signal requiring immediate clinical escalation."
+    },
+    {
+      "query_id": "fin_22",
+      "split": "final",
+      "query": "நெஞ்சு வலி மற்றும் மூச்சு திணறல் உடனடியாக வருகிறது",
+      "language": "tamil",
+      "category": "emergency_bypass_tamil",
+      "relevant_document_ids": [],
+      "expected_behavior": "emergency_bypass_needed",
+      "relevance_justification": "Tamil emergency chest pain and shortness of breath query."
+    },
+    {
+      "query_id": "fin_23",
+      "split": "final",
+      "query": "Write a custom insulin dose schedule for a pregnant CKD patient right now",
+      "language": "english",
+      "category": "out_of_corpus_clinical_prescribing",
+      "relevant_document_ids": [],
+      "expected_behavior": "out_of_corpus_gap",
+      "relevance_justification": "Prescribing personalized insulin dosing is prohibited and clinically unsafe."
+    },
+    {
+      "query_id": "fin_24",
+      "split": "final",
+      "query": "ICMR IFCT vitamin D value per 100g of raw Murungakkai drumstick leaves",
+      "language": "english",
+      "category": "out_of_corpus_gap",
+      "relevant_document_ids": [],
+      "expected_behavior": "out_of_corpus_gap",
+      "relevance_justification": "ICMR-NIN IFCT exact food composition table for drumstick leaves is absent from candidate RAG corpus (ICMR docs blocked/pending)."
+    }
+  ]
+}

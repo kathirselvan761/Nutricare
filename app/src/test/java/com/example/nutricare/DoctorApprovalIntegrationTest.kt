@@ -244,4 +244,86 @@ class DoctorApprovalIntegrationTest {
         assertEquals("", vm.password)
         assertTrue(vm.successMessage?.contains("pending admin approval") == true)
     }
+
+    @Test
+    fun adminDoctorViewModel_rejectsDoctor_andHandlesDuplicate409() = runTest(testDispatcher) {
+        val docId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        val userId = "11111111-2222-3333-4444-555555555555"
+        sessionManager.saveSession("admin-id", "admin_bearer_tok", role = "admin")
+
+        mockServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                [
+                  {
+                    "doctor_id": "$docId",
+                    "user_id": "$userId",
+                    "full_name": "Dr. Kavya Nair",
+                    "email": "dr.kavya@clinic.org",
+                    "qualification": "MBBS, DNB",
+                    "specialization": "Internal Medicine",
+                    "license_number": "MED-REJ-001",
+                    "verification_status": "pending"
+                  }
+                ]
+                """.trimIndent()
+            )
+        )
+        val vm = AdminDoctorViewModel(adminRepository)
+        vm.loadPendingDoctors()
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isLoading) return@repeat
+            Thread.sleep(25)
+        }
+        assertEquals(1, vm.pendingDoctors.size)
+        assertEquals("/api/admin/doctors/pending", mockServer.takeRequest().path)
+
+        mockServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "message": "Doctor registration rejected",
+                  "doctor": {
+                    "doctor_id": "$docId",
+                    "user_id": "$userId",
+                    "full_name": "Dr. Kavya Nair",
+                    "email": "dr.kavya@clinic.org",
+                    "qualification": "MBBS, DNB",
+                    "specialization": "Internal Medicine",
+                    "license_number": "MED-REJ-001",
+                    "verification_status": "rejected"
+                  }
+                }
+                """.trimIndent()
+            )
+        )
+        vm.rejectDoctor(docId)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isApproving) return@repeat
+            Thread.sleep(25)
+        }
+
+        val rejReq = mockServer.takeRequest()
+        assertEquals("POST", rejReq.method)
+        assertEquals("/api/admin/doctors/$docId/reject", rejReq.path)
+        assertEquals("rejected", vm.selectedDoctor?.verificationStatus)
+        assertTrue(vm.pendingDoctors.isEmpty())
+        assertTrue(vm.approvedDoctors.isEmpty())
+        assertEquals("Doctor registration rejected", vm.approvalSuccessMessage)
+
+        // Duplicate rejection or approval -> 409 detail surfaced in errorMessage
+        mockServer.enqueue(
+            MockResponse().setResponseCode(409).setBody("""{"detail":"Doctor registration is already rejected"}""")
+        )
+        vm.approveDoctor(docId)
+        repeat(40) {
+            advanceUntilIdle()
+            if (!vm.isApproving) return@repeat
+            Thread.sleep(25)
+        }
+        assertEquals("/api/admin/doctors/$docId/approve", mockServer.takeRequest().path)
+        assertTrue(vm.errorMessage?.contains("already rejected") == true)
+    }
 }

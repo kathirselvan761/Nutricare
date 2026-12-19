@@ -1,10 +1,13 @@
 package com.example.nutricare.ui.doctor
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +27,8 @@ import com.example.nutricare.ui.dashboard.DashboardActionCard
 fun DoctorDashboardScreen(
     viewModel: DoctorPortalViewModel,
     onNavigateToPatients: () -> Unit,
+    onNavigateToReviews: () -> Unit,
+    onNavigateToProfile: () -> Unit,
     onLogout: () -> Unit
 ) {
     LaunchedEffect(Unit) {
@@ -38,6 +43,13 @@ fun DoctorDashboardScreen(
             TopAppBar(
                 title = { AppLogo() },
                 actions = {
+                    IconButton(onClick = { viewModel.loadDashboard(onUnauthorized = onLogout) }) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh",
+                            tint = DarkGreen
+                        )
+                    }
                     IconButton(onClick = { viewModel.logout(onLogout) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
@@ -54,13 +66,14 @@ fun DoctorDashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
             Surface(color = BadgeBg, shape = RoundedCornerShape(16.dp)) {
                 Text(
-                    text = "DOCTOR DASHBOARD",
+                    text = "DOCTOR DASHBOARD • ${(doctor?.verificationStatus ?: "PENDING").uppercase()}",
                     color = DarkGreen,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -139,6 +152,28 @@ fun DoctorDashboardScreen(
                 containerColor = Color.White,
                 onClick = onNavigateToPatients
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            DashboardActionCard(
+                title = "Recommendation Review Queue (${viewModel.reviewQueue.size})",
+                description = "Approve, reject, or request modifications for assigned patient plans.",
+                icon = Icons.Default.Person,
+                containerColor = Color.White,
+                onClick = onNavigateToReviews
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            DashboardActionCard(
+                title = "Doctor Profile",
+                description = "View license verification details and clinician credentials.",
+                icon = Icons.Default.Person,
+                containerColor = Color.White,
+                onClick = onNavigateToProfile
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

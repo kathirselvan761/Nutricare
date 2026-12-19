@@ -64,6 +64,7 @@ fun DoctorRegistrationScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .imePadding()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp)
         ) {

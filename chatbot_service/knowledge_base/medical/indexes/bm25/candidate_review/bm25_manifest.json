@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0.0",
+    "index_version": "nutricare-bm25-lucene-idf/1.0.0",
+    "tokenizer_version": "nutricare-medical-tokenizer/1.0.0",
+    "generated_at_utc": "2026-12-17T07:18:36.898301+00:00",
+    "index_filename": "candidate_bm25.json",
+    "metadata_filename": "candidate_bm25_metadata.jsonl",
+    "index_sha256": "2280f73ccb9a09d27572a91511c035bac957bb3469de87e24d8b34c3abd0757c",
+    "metadata_sha256": "de781cb440e55add48f40dd1f041d85d0ccb1b88d753e97f54091e8ea8d47907",
+    "index_file_size_bytes": 390701,
+    "metadata_file_size_bytes": 641650,
+    "document_count": 331,
+    "source_document_count": 16,
+    "vocabulary_size": 2755,
+    "avgdl": 40.996978851963746,
+    "k1": 1.5,
+    "b": 0.75,
+    "serialization_format": "json_no_pickle",
+    "candidate_review_only": true,
+    "clinical_use_allowed": false,
+    "patient_facing_allowed": false,
+    "ingestion_allowed": false
+}

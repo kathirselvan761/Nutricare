@@ -20,7 +20,27 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User  # noqa: E402
+from app.models import (  # noqa: E402
+    ChatMessage,
+    ChatSession,
+    DietaryMonitoringLog,
+    DietSurvey,
+    Doctor,
+    DoctorPatientAssignment,
+    DoctorReviewDecision,
+    DoctorReviewRequest,
+    EducationalMealPlan,
+    FeedbackRecord,
+    FoodActionSuggestion,
+    FoodAnalysisRecord,
+    FoodLog,
+    HealthSurvey,
+    MealPlanItem,
+    Notification,
+    NotificationPreference,
+    PatientSession,
+    User,
+)
 
 # ---------------------------------------------------------------------------
 # SQLite compatibility hooks for PostgreSQL-specific column types & defaults.
@@ -70,6 +90,8 @@ def _compile_create_column_sqlite(element, compiler, **kw):
     text_sql = compiler.visit_create_column(element, **kw)
     text_sql = text_sql.replace("DEFAULT gen_random_uuid()", "DEFAULT (gen_random_uuid())")
     text_sql = text_sql.replace("DEFAULT NOW()", "DEFAULT CURRENT_TIMESTAMP")
+    text_sql = text_sql.replace("DEFAULT '{}'::jsonb", "DEFAULT '{}'")
+    text_sql = text_sql.replace("DEFAULT '[]'::jsonb", "DEFAULT '[]'")
     return text_sql
 
 
@@ -122,6 +144,36 @@ def _on_assignment_before_insert(mapper, connection, target):
         target.id = uuid.uuid4()
     if target.assigned_at is None:
         target.assigned_at = datetime.now(timezone.utc)
+
+
+def _attach_uuid_timestamps(model_cls, *, created_attr="created_at", updated_attr=None):
+    @event.listens_for(model_cls, "before_insert")
+    def _listener(mapper, connection, target):
+        now = datetime.now(timezone.utc)
+        if hasattr(target, "id") and getattr(target, "id") is None:
+            setattr(target, "id", uuid.uuid4())
+        if created_attr and hasattr(target, created_attr) and getattr(target, created_attr) is None:
+            setattr(target, created_attr, now)
+        if updated_attr and hasattr(target, updated_attr) and getattr(target, updated_attr) is None:
+            setattr(target, updated_attr, now)
+
+
+for _cls, _c_attr, _u_attr in [
+    (FoodLog, "created_at", None),
+    (FoodAnalysisRecord, "created_at", None),
+    (FoodActionSuggestion, "created_at", None),
+    (EducationalMealPlan, "created_at", None),
+    (MealPlanItem, None, None),
+    (DietaryMonitoringLog, "created_at", None),
+    (DoctorReviewRequest, "created_at", "updated_at"),
+    (DoctorReviewDecision, "decided_at", None),
+    (ChatSession, "created_at_utc", "updated_at_utc"),
+    (ChatMessage, "created_at_utc", None),
+    (Notification, "created_at", None),
+    (NotificationPreference, None, "updated_at"),
+    (FeedbackRecord, "created_at_utc", None),
+]:
+    _attach_uuid_timestamps(_cls, created_attr=_c_attr, updated_attr=_u_attr)
 
 
 # ---------------------------------------------------------------------------

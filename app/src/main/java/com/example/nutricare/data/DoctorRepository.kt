@@ -6,8 +6,11 @@ import com.example.nutricare.data.remote.AssignedPatientResponse
 import com.example.nutricare.data.remote.DoctorApiService
 import com.example.nutricare.data.remote.DoctorAuthResponse
 import com.example.nutricare.data.remote.DoctorLoginRequest
+import com.example.nutricare.data.remote.DoctorPatientFoodAnalysisResponse
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorRegisterResponse
+import com.example.nutricare.data.remote.DoctorReviewDecisionCreateRequest
+import com.example.nutricare.data.remote.DoctorReviewRequestDto
 import com.example.nutricare.data.remote.DoctorSummaryResponse
 import com.example.nutricare.data.remote.SafeLogger
 import com.example.nutricare.model.DietSurveyResponse
@@ -78,6 +81,36 @@ class DoctorRepository(
         return executeCall("Patient diet survey") { apiService.getAssignedPatientDietSurvey(patientId) }
     }
 
+    suspend fun getPatientFoodAnalysis(patientId: String): Result<DoctorPatientFoodAnalysisResponse> {
+        return executeCall("Patient food analysis") { apiService.getAssignedPatientFoodAnalysis(patientId) }
+    }
+
+    suspend fun listDoctorReviews(): Result<List<DoctorReviewRequestDto>> {
+        return executeCall("Doctor review queue") { apiService.listDoctorReviews() }
+    }
+
+    suspend fun listDoctorReviewHistory(): Result<List<DoctorReviewRequestDto>> {
+        return executeCall("Doctor review history") { apiService.listDoctorReviewHistory() }
+    }
+
+    suspend fun submitReviewDecision(
+        reviewId: String,
+        decision: String,
+        clinicalNotes: String,
+        modifications: List<String> = emptyList()
+    ): Result<DoctorReviewRequestDto> {
+        return executeCall("Submit review decision") {
+            apiService.submitReviewDecision(
+                reviewId = reviewId,
+                request = DoctorReviewDecisionCreateRequest(
+                    decision = decision,
+                    clinicalNotes = clinicalNotes,
+                    requestedModifications = modifications
+                )
+            )
+        }
+    }
+
     private suspend fun <T> executeCall(
         label: String,
         call: suspend () -> Response<T>
@@ -96,13 +129,27 @@ class DoctorRepository(
             } else {
                 val code = response.code()
                 SafeLogger.e("$label HTTP error | url=$url | status=$code | reachedServer=true")
+                val rawBody = try {
+                    response.errorBody()?.string()
+                } catch (_: Exception) {
+                    null
+                }
+                val serverDetail = try {
+                    if (!rawBody.isNullOrBlank()) {
+                        val obj = com.google.gson.JsonParser.parseString(rawBody).asJsonObject
+                        val d = obj.get("detail")
+                        if (d != null && !d.isJsonNull && d.isJsonPrimitive) d.asString else null
+                    } else null
+                } catch (_: Exception) {
+                    null
+                }
                 val msg = when (code) {
-                    401 -> "Invalid credentials or expired doctor session."
-                    403 -> "Access denied: Approved doctor privileges or patient assignment required."
-                    404 -> "Requested record was not found."
-                    409 -> "Email or medical license number is already registered."
-                    422 -> "Please check your input details."
-                    else -> "$label failed (HTTP $code)."
+                    401 -> serverDetail ?: "Invalid credentials or expired doctor session."
+                    403 -> serverDetail ?: "Access denied: Approved doctor privileges or patient assignment required."
+                    404 -> serverDetail ?: "Requested record was not found."
+                    409 -> serverDetail ?: "Email or medical license number is already registered."
+                    422 -> serverDetail ?: "Please check your input details."
+                    else -> serverDetail ?: "$label failed (HTTP $code)."
                 }
                 Result.failure(ApiException(code, msg))
             }

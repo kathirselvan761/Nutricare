@@ -11,7 +11,7 @@ from app.dependencies import (
     require_admin,
     verify_password,
 )
-from app.models import DietSurvey, Doctor, HealthSurvey, PatientSession, User
+from app.models import DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User
 from app.routers.auth import _issue_session_for_user
 from app.routers.doctor import build_doctor_summary
 from app.schemas import (
@@ -20,6 +20,7 @@ from app.schemas import (
     AdminOverviewResponse,
     AdminProfileResponse,
     DoctorApprovalResponse,
+    DoctorPatientAssignmentCreate,
     DoctorSummaryResponse,
     SessionRevokeResponse,
 )
@@ -185,6 +186,18 @@ def approve_doctor(
         )
 
     doctor, user = row
+    current_status = (doctor.verification_status or "pending").lower()
+    if current_status == "approved":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Doctor registration is already approved",
+        )
+    if current_status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Doctor registration is already {current_status}",
+        )
+
     doctor.verification_status = "approved"
     db.commit()
     db.refresh(doctor)
@@ -193,3 +206,106 @@ def approve_doctor(
         message="Doctor approved successfully",
         doctor=build_doctor_summary(doctor, user),
     )
+
+
+@router.post("/doctors/{doctor_id}/reject", response_model=DoctorApprovalResponse)
+def reject_doctor(
+    doctor_id: UUID,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Reject a pending doctor registration and revoke active sessions."""
+    from datetime import datetime, timezone
+    from app.models import PatientSession
+
+    row = (
+        db.query(Doctor, User)
+        .join(User, Doctor.user_id == User.id)
+        .filter(Doctor.id == doctor_id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor not found",
+        )
+
+    doctor, user = row
+    current_status = (doctor.verification_status or "pending").lower()
+    if current_status == "rejected":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Doctor registration is already rejected",
+        )
+    if current_status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Doctor registration is already {current_status}",
+        )
+
+    doctor.verification_status = "rejected"
+    db.query(PatientSession).filter(
+        PatientSession.patient_id == user.id,
+        PatientSession.revoked_at.is_(None),
+    ).update({"revoked_at": datetime.now(timezone.utc)})
+    db.commit()
+    db.refresh(doctor)
+
+    return DoctorApprovalResponse(
+        message="Doctor registration rejected",
+        doctor=build_doctor_summary(doctor, user),
+    )
+
+
+@router.post("/assignments")
+def assign_patient_to_doctor(
+    payload: DoctorPatientAssignmentCreate,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Assign an active patient to an admin-approved doctor."""
+    doctor = db.query(Doctor).filter(Doctor.id == payload.doctor_id).first()
+    if doctor is None:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    if doctor.verification_status != "approved":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only approved doctors can receive patient assignments",
+        )
+    patient = db.query(User).filter(User.id == payload.patient_id).first()
+    if patient is None or patient.role != "patient" or not patient.is_active:
+        raise HTTPException(status_code=404, detail="Active patient account not found")
+    if doctor.user_id == patient.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Self-assignment between same user account is prohibited",
+        )
+
+    existing = (
+        db.query(DoctorPatientAssignment)
+        .filter(
+            DoctorPatientAssignment.doctor_id == doctor.id,
+            DoctorPatientAssignment.patient_id == patient.id,
+        )
+        .first()
+    )
+    if existing is None:
+        assignment = DoctorPatientAssignment(
+            doctor_id=doctor.id,
+            patient_id=patient.id,
+            status="active",
+        )
+        db.add(assignment)
+        db.flush()
+    else:
+        existing.status = "active"
+        assignment = existing
+
+    db.commit()
+    db.refresh(assignment)
+    return {
+        "assignment_id": str(assignment.id),
+        "doctor_id": str(assignment.doctor_id),
+        "patient_id": str(assignment.patient_id),
+        "status": assignment.status,
+    }

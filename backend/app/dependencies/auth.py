@@ -91,8 +91,20 @@ def _get_authenticated_context(
 def get_current_patient(
     context: tuple[User, PatientSession] = Depends(_get_authenticated_context),
 ) -> User:
-    """Return the authenticated active patient User record."""
+    """Return the authenticated active User record."""
     return context[0]
+
+
+def require_patient(
+    current_user: User = Depends(get_current_patient),
+) -> User:
+    """Verify the authenticated user has patient role."""
+    if current_user.role != "patient":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patient privileges required",
+        )
+    return current_user
 
 
 def get_current_session(
@@ -126,7 +138,17 @@ def require_approved_doctor(
         )
 
     doctor = db.query(Doctor).filter(Doctor.user_id == current_user.id).first()
-    if not doctor or doctor.verification_status != "approved":
+    if not doctor:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor profile not found",
+        )
+    if doctor.verification_status == "rejected":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Doctor registration was rejected by admin",
+        )
+    if doctor.verification_status != "approved":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Doctor account is pending admin approval",

@@ -1,0 +1,39 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "cdc_healthy_eating",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 12,
+    "vector_row_indices": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203
+    ],
+    "embedding_ids": [
+        "cdc_healthy_eating_emb_0192_6b64326a",
+        "cdc_healthy_eating_emb_0193_c4cd409e",
+        "cdc_healthy_eating_emb_0194_d3431f1e",
+        "cdc_healthy_eating_emb_0195_8f6957f4",
+        "cdc_healthy_eating_emb_0196_0b1b681b",
+        "cdc_healthy_eating_emb_0197_f747c5c1",
+        "cdc_healthy_eating_emb_0198_7d074986",
+        "cdc_healthy_eating_emb_0199_00e5b4bc",
+        "cdc_healthy_eating_emb_0200_217c3a12",
+        "cdc_healthy_eating_emb_0201_ae288089",
+        "cdc_healthy_eating_emb_0202_ae77a4fd",
+        "cdc_healthy_eating_emb_0203_d9cf2d1a"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

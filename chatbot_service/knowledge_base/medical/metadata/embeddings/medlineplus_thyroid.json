@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_thyroid",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 4,
+    "vector_row_indices": [
+        251,
+        252,
+        253,
+        254
+    ],
+    "embedding_ids": [
+        "medlineplus_thyroid_emb_0251_b454c472",
+        "medlineplus_thyroid_emb_0252_9253a491",
+        "medlineplus_thyroid_emb_0253_1869698a",
+        "medlineplus_thyroid_emb_0254_8766aa6f"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

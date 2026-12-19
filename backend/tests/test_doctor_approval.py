@@ -159,4 +159,136 @@ class TestDoctorRegistrationAndAdminApproval:
         assert client.get("/api/admin/doctors/approved").status_code == 401
         assert client.get(f"/api/admin/doctors/{fake_id}").status_code == 401
         assert client.post(f"/api/admin/doctors/{fake_id}/approve").status_code == 401
+        assert client.post(f"/api/admin/doctors/{fake_id}/reject").status_code == 401
         assert client.get("/api/doctors/me").status_code == 401
+
+    def test_admin_reject_doctor_blocks_login_and_duplicate_transitions_return_409(
+        self, client, db_session
+    ):
+        admin_email = "admin-reject@nutricare.ai"
+        admin_pw = "AdminSecret123!"
+        admin = User(
+            id=uuid.uuid4(),
+            full_name="Reject Admin",
+            email=admin_email,
+            password_hash=hash_password(admin_pw),
+            role="admin",
+            is_active=True,
+        )
+        db_session.add(admin)
+        db_session.commit()
+
+        reg_res = client.post(
+            "/api/doctors/register",
+            json={
+                "full_name": "Dr. Kavya Nair",
+                "email": "dr.kavya@clinic.org",
+                "password": "DoctorPassword123!",
+                "qualification": "MBBS, DNB",
+                "specialization": "Internal Medicine",
+                "license_number": "MED-REJ-2026",
+            },
+        )
+        assert reg_res.status_code == 200
+        doctor_id = reg_res.json()["doctor_id"]
+        prior_doctor_token = reg_res.json()["access_token"]
+        doc_headers = {"Authorization": f"Bearer {prior_doctor_token}"}
+
+        admin_login = client.post(
+            "/api/admin/login",
+            json={"email": admin_email, "password": admin_pw},
+        )
+        assert admin_login.status_code == 200
+        admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+
+        # Reject pending doctor
+        reject_res = client.post(
+            f"/api/admin/doctors/{doctor_id}/reject",
+            headers=admin_headers,
+        )
+        assert reject_res.status_code == 200
+        assert reject_res.json()["doctor"]["verification_status"] == "rejected"
+
+        # Persisted in database and removed from pending & approved lists
+        db_session.expire_all()
+        doc_row = db_session.query(Doctor).filter(Doctor.id == uuid.UUID(doctor_id)).first()
+        assert doc_row is not None
+        assert doc_row.verification_status == "rejected"
+
+        pending_ids = [d["doctor_id"] for d in client.get("/api/admin/doctors/pending", headers=admin_headers).json()]
+        approved_ids = [d["doctor_id"] for d in client.get("/api/admin/doctors/approved", headers=admin_headers).json()]
+        assert doctor_id not in pending_ids
+        assert doctor_id not in approved_ids
+
+        # Duplicate reject -> 409, approving an already rejected doctor -> 409
+        dup_reject = client.post(f"/api/admin/doctors/{doctor_id}/reject", headers=admin_headers)
+        assert dup_reject.status_code == 409
+        assert "rejected" in dup_reject.json()["detail"].lower()
+
+        approve_rejected = client.post(f"/api/admin/doctors/{doctor_id}/approve", headers=admin_headers)
+        assert approve_rejected.status_code == 409
+
+        # Rejected doctor login must fail with 403 and distinct rejected message (not pending)
+        rej_login = client.post(
+            "/api/doctors/login",
+            json={"email": "dr.kavya@clinic.org", "password": "DoctorPassword123!"},
+        )
+        assert rej_login.status_code == 403
+        assert "rejected" in rej_login.json()["detail"].lower()
+
+        # Previously issued token must no longer grant /api/doctors/me access (revoked -> 401 or rejected -> 403)
+        me_after_reject = client.get("/api/doctors/me", headers=doc_headers)
+        assert me_after_reject.status_code in (401, 403)
+
+    def test_duplicate_approve_returns_409_and_patient_cannot_reject_403(self, client, db_session):
+        admin = User(
+            id=uuid.uuid4(),
+            full_name="Approval Admin",
+            email="admin-dup@nutricare.ai",
+            password_hash=hash_password("AdminSecret123!"),
+            role="admin",
+            is_active=True,
+        )
+        db_session.add(admin)
+        db_session.commit()
+
+        reg_res = client.post(
+            "/api/doctors/register",
+            json={
+                "full_name": "Dr.Arjun Rao",
+                "email": "dr.arjun@clinic.org",
+                "password": "DoctorPassword123!",
+                "qualification": "MBBS, MD",
+                "specialization": "Dietetics",
+                "license_number": "MED-DUP-2026",
+            },
+        )
+        doctor_id = reg_res.json()["doctor_id"]
+
+        patient_reg = client.post(
+            "/api/auth/register",
+            json={
+                "full_name": "Normal Patient",
+                "email": "normal.pat@example.com",
+                "password": "PatientPassword123!",
+            },
+        )
+        patient_headers = {"Authorization": f"Bearer {patient_reg.json()['access_token']}"}
+        assert client.post(f"/api/admin/doctors/{doctor_id}/reject", headers=patient_headers).status_code == 403
+
+        admin_login = client.post(
+            "/api/admin/login",
+            json={"email": "admin-dup@nutricare.ai", "password": "AdminSecret123!"},
+        )
+        admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+
+        first_approve = client.post(f"/api/admin/doctors/{doctor_id}/approve", headers=admin_headers)
+        assert first_approve.status_code == 200
+        assert first_approve.json()["doctor"]["verification_status"] == "approved"
+
+        dup_approve = client.post(f"/api/admin/doctors/{doctor_id}/approve", headers=admin_headers)
+        assert dup_approve.status_code == 409
+        assert "approved" in dup_approve.json()["detail"].lower()
+
+        reject_after_approve = client.post(f"/api/admin/doctors/{doctor_id}/reject", headers=admin_headers)
+        assert reject_after_approve.status_code == 409

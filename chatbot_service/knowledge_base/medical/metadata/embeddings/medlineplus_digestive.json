@@ -1,0 +1,21 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_digestive",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 3,
+    "vector_row_indices": [
+        282,
+        283,
+        284
+    ],
+    "embedding_ids": [
+        "medlineplus_digestive_emb_0282_4a43832f",
+        "medlineplus_digestive_emb_0283_f70b7aed",
+        "medlineplus_digestive_emb_0284_2af8ed8a"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

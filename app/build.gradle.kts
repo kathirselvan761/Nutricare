@@ -16,6 +16,11 @@ val configuredBaseUrl =
         ?: localProperties.getProperty("nutricare.baseUrl")?.trim()
         ?: error("NutriCare base URL is missing. Configure nutricare.baseUrl in local.properties")
 
+val configuredCloudBaseUrl =
+    (project.findProperty("NUTRICARE_CLOUD_BASE_URL") as? String)?.trim()
+        ?: localProperties.getProperty("nutricare.cloudBaseUrl")?.trim()
+        ?: "https://nutricare-main-backend.onrender.com/"
+
 android {
     namespace = "com.example.nutricare"
     compileSdk {
@@ -34,6 +39,15 @@ android {
     }
 
     buildTypes {
+        create("cloudStaging") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-cloud-staging"
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "BASE_URL", "\"$configuredCloudBaseUrl\"")
+            matchingFallbacks += listOf("release")
+        }
         release {
             optimization {
                 enable = true

@@ -1,0 +1,23 @@
+{
+    "schema_version": "1.0.0",
+    "source_id": "medlineplus_lactose_intolerance",
+    "model_repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "vector_count": 4,
+    "vector_row_indices": [
+        301,
+        302,
+        303,
+        304
+    ],
+    "embedding_ids": [
+        "medlineplus_lactose_intolerance_emb_0301_da8a4a2a",
+        "medlineplus_lactose_intolerance_emb_0302_46dc135f",
+        "medlineplus_lactose_intolerance_emb_0303_a76c5646",
+        "medlineplus_lactose_intolerance_emb_0304_9c1ae9f1"
+    ],
+    "clinical_review_status": "PENDING",
+    "ingestion_allowed": false,
+    "patient_facing_allowed": false,
+    "clinical_use_allowed": false
+}

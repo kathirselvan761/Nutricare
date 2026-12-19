@@ -73,6 +73,10 @@ class AdminRepository(
         return executeGet { apiService.approveDoctor(doctorId) }
     }
 
+    suspend fun rejectDoctor(doctorId: String): Result<DoctorApprovalResponse> {
+        return executeGet { apiService.rejectDoctor(doctorId) }
+    }
+
     suspend fun logout(): Result<Unit> {
         return try {
             if (sessionManager.hasValidSession()) {
@@ -127,11 +131,27 @@ class AdminRepository(
         val code = response.code()
         val url = response.raw().request.url.toString()
         SafeLogger.e("Admin HTTP error | url=$url | status=$code | reachedServer=true")
+        val rawBody = try {
+            response.errorBody()?.string()
+        } catch (_: Exception) {
+            null
+        }
+        val serverDetail = try {
+            if (!rawBody.isNullOrBlank()) {
+                val obj = com.google.gson.JsonParser.parseString(rawBody).asJsonObject
+                val d = obj.get("detail")
+                if (d != null && !d.isJsonNull && d.isJsonPrimitive) d.asString else null
+            } else null
+        } catch (_: Exception) {
+            null
+        }
         val message = when (code) {
-            401 -> "Invalid admin credentials or expired session."
-            403 -> "Access denied: Admin privileges required."
-            422 -> "Please enter a valid admin email and password."
-            else -> "Admin request failed (HTTP $code)."
+            401 -> serverDetail ?: "Invalid admin credentials or expired session."
+            403 -> serverDetail ?: "Access denied: Admin privileges required."
+            404 -> serverDetail ?: "Requested record was not found."
+            409 -> serverDetail ?: "Conflict: Doctor action has already been processed."
+            422 -> serverDetail ?: "Please enter a valid admin email and password."
+            else -> serverDetail ?: "Admin request failed (HTTP $code)."
         }
         return ApiException(code, message)
     }

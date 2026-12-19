@@ -2,11 +2,14 @@ package com.example.nutricare.data.remote
 
 import android.content.Context
 import com.example.nutricare.BuildConfig
+import com.example.nutricare.chatbot.api.ChatbotApi
+import com.example.nutricare.chatbot.repository.ChatbotRepository
 import com.example.nutricare.data.AdminRepository
 import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.HealthSurveyRepository
+import com.example.nutricare.data.NutritionRepository
 import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.local.SessionManager
@@ -45,6 +48,12 @@ object RetrofitClient {
     @Volatile
     private var doctorRepositoryInstance: DoctorRepository? = null
 
+    @Volatile
+    private var chatbotRepositoryInstance: ChatbotRepository? = null
+
+    @Volatile
+    private var nutritionRepositoryInstance: NutritionRepository? = null
+
     fun createRetrofit(
         sessionManager: SessionManager,
         baseUrl: String = BuildConfig.BASE_URL
@@ -81,13 +90,16 @@ object RetrofitClient {
 
         val okHttpClient = OkHttpClient.Builder()
             .retryOnConnectionFailure(false)
+            // Evict idle connections immediately so short-lived server keep-alive windows (e.g. uvicorn 5s / ADB reverse)
+            // cannot trigger stale half-closed socket IOException ("unexpected end of stream") on subsequent taps.
+            .connectionPool(okhttp3.ConnectionPool(0, 1, TimeUnit.MILLISECONDS))
             .addInterceptor(AuthInterceptor(sessionManager))
             .addInterceptor(diagnosticInterceptor)
             .addInterceptor(loggingInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(45, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
-            .callTimeout(45, TimeUnit.SECONDS)
+            .callTimeout(60, TimeUnit.SECONDS)
             .build()
 
         return Retrofit.Builder()
@@ -183,6 +195,27 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(DoctorApiService::class.java)
             ).also {
                 doctorRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getChatbotRepository(context: Context): ChatbotRepository {
+        return chatbotRepositoryInstance ?: synchronized(this) {
+            chatbotRepositoryInstance ?: ChatbotRepository(
+                api = getRetrofit(context).create(ChatbotApi::class.java),
+                tokenProvider = { getSessionManager(context).getAccessToken() }
+            ).also {
+                chatbotRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getNutritionRepository(context: Context): NutritionRepository {
+        return nutritionRepositoryInstance ?: synchronized(this) {
+            nutritionRepositoryInstance ?: NutritionRepository(
+                apiService = getRetrofit(context).create(NutritionApiService::class.java)
+            ).also {
+                nutritionRepositoryInstance = it
             }
         }
     }

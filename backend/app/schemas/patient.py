@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class AnonymousPatientResponse(BaseModel):
@@ -31,5 +31,4 @@ class PatientProfileResponse(BaseModel):
     health_survey_completed: bool = False
     diet_survey_completed: bool = False
 
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)

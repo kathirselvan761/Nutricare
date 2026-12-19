@@ -1,0 +1,34 @@
+# Render Blueprint — Lightweight BM25 Deployment Mode (Fits <= 512 MB Free Tier)
+# Observed peak RSS with FastAPI + SQLite + BM25 + Gemini HTTP client: ~105.92 MB
+# Neural SentenceTransformer + FAISS disabled in this profile to stay well under 512 MB RAM.
+
+services:
+  - type: web
+    name: nutricare-ai-chatbot-bm25
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/chatbot/ready
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: RAG_RETRIEVAL_MODE
+        value: "bm25_lightweight"
+      - key: CHATBOT_RESEARCH_ENABLED
+        value: "false"
+      - key: ML_RESEARCH_ENABLED
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.1-flash-lite"
+      - key: CHATBOT_JWT_SECRET
+        sync: false
+      - key: NUTRICARE_BACKEND_SERVICE_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-ai.onrender.com,http://localhost:3000"
+      - key: CHATBOT_DB_PATH
+        value: "data/nutricare_chatbot.sqlite3"

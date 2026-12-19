@@ -1,0 +1,33 @@
+{
+    "metadata": {
+        "evidence_status": "SOFTWARE_SAFETY_INFRASTRUCTURE",
+        "clinical_review_status": "REQUIRED"
+    },
+    "rules": [
+        {
+            "rule_id": "ckd_missing_stage",
+            "disease_id": "chronic_kidney_disease",
+            "condition": "disease_severity_or_stage_missing",
+            "action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "CKD stage and laboratory context are required before protein, potassium, phosphorus or fluid guidance.",
+            "evidence_status": "SOFTWARE_SAFETY_INFRASTRUCTURE"
+        },
+        {
+            "rule_id": "medication_context_missing",
+            "condition": "current_medications_present",
+            "action": "REVIEW_REQUIRED",
+            "severity": "REVIEW_REQUIRED",
+            "explanation": "Medication-related dietary precautions require qualified review.",
+            "evidence_status": "SOFTWARE_SAFETY_INFRASTRUCTURE"
+        },
+        {
+            "rule_id": "unknown_allergen",
+            "condition": "allergen_status_unknown",
+            "action": "BLOCK",
+            "severity": "HARD_SAFETY",
+            "explanation": "Unknown allergen status is blocked rather than assumed safe.",
+            "evidence_status": "SOFTWARE_SAFETY_INFRASTRUCTURE"
+        }
+    ]
+}

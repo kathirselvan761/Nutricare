@@ -115,6 +115,29 @@ class AdminDoctorViewModel(
         }
     }
 
+    fun rejectDoctor(doctorId: String, onRejected: () -> Unit = {}) {
+        val repo = adminRepository ?: return
+        isApproving = true
+        errorMessage = null
+        approvalSuccessMessage = null
+
+        viewModelScope.launch {
+            val result = repo.rejectDoctor(doctorId)
+            isApproving = false
+            if (result.isSuccess) {
+                val rejection = result.getOrThrow()
+                val rejectedDoc = rejection.doctor
+                selectedDoctor = rejectedDoc
+                pendingDoctors = pendingDoctors.filterNot { it.doctorId == rejectedDoc.doctorId }
+                approvedDoctors = approvedDoctors.filterNot { it.doctorId == rejectedDoc.doctorId }
+                approvalSuccessMessage = rejection.message
+                onRejected()
+            } else {
+                errorMessage = result.exceptionOrNull()?.message ?: "Failed to reject doctor."
+            }
+        }
+    }
+
     fun clearStatusMessages() {
         approvalSuccessMessage = null
         errorMessage = null

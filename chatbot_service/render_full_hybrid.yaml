@@ -1,0 +1,33 @@
+# Render Blueprint — Full Hybrid RAG Deployment Mode (Requires >= 2 GB RAM)
+# Observed peak RSS loading PyTorch CPU + SentenceTransformer MiniLM + FAISS: 640.81 MB
+
+services:
+  - type: web
+    name: nutricare-ai-chatbot-hybrid
+    runtime: python
+    plan: standard
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/chatbot/ready
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: RAG_RETRIEVAL_MODE
+        value: "hybrid_gloss"
+      - key: CHATBOT_RESEARCH_ENABLED
+        value: "false"
+      - key: ML_RESEARCH_ENABLED
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-3.1-flash-lite"
+      - key: CHATBOT_JWT_SECRET
+        sync: false
+      - key: NUTRICARE_BACKEND_SERVICE_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "https://nutricare-ai.onrender.com,http://localhost:3000"
+      - key: CHATBOT_DB_PATH
+        value: "data/nutricare_chatbot.sqlite3"

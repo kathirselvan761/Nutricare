@@ -36,3 +36,31 @@ from app.schemas.health_survey import (
     HealthSurveyResponse,
     HealthSurveyUpdate
 )
+from app.schemas.end_to_end import (
+    DietaryMonitoringCreate,
+    DietaryMonitoringResponse,
+    DoctorPatientAssignmentCreate,
+    DoctorReviewDecisionCreate,
+    DoctorReviewDecisionResponse,
+    DoctorReviewRequestCreate,
+    DoctorReviewRequestResponse,
+    EducationalMealPlanResponse,
+    FoodActionSuggestionResponse,
+    FoodAnalysisRecordResponse,
+    FoodLogCreate,
+    FoodLogResponse,
+    IntegratedFoodAnalysisRequest,
+    MealPlanItemResponse,
+    NotificationCreate,
+    NotificationPreferenceResponse,
+    NotificationPreferenceUpdate,
+    NotificationResponse,
+)
+from app.schemas.ml_proxy import (
+    ExplainDiseaseRequest,
+    ExplainFoodRequest,
+    FoodAlternativesRequest,
+    GenerateMealPlanRequest,
+    MLSyntheticCombinedPredictionRequest,
+    MLSyntheticSinglePredictionRequest,
+)
