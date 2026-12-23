@@ -11,7 +11,7 @@ from app.dependencies import (
     get_current_session,
     hash_token,
 )
-from app.models import DietSurvey, HealthSurvey, PatientSession, User
+from app.models import DietSurvey, Doctor, DoctorPatientAssignment, HealthSurvey, PatientSession, User
 from app.schemas import (
     AnonymousPatientResponse,
     PatientProfileResponse,
@@ -123,6 +123,42 @@ def update_my_profile(
             status_code=400,
             detail="Unable to update patient profile",
         )
+
+
+@router.get("/me/doctors")
+def get_my_assigned_doctors(
+    current_patient: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Return active doctors assigned to the authenticated patient."""
+    rows = (
+        db.query(DoctorPatientAssignment, Doctor, User)
+        .join(Doctor, Doctor.id == DoctorPatientAssignment.doctor_id)
+        .join(User, User.id == Doctor.user_id)
+        .filter(
+            DoctorPatientAssignment.patient_id == current_patient.id,
+            DoctorPatientAssignment.status == "active",
+            Doctor.verification_status == "approved",
+        )
+        .order_by(DoctorPatientAssignment.assigned_at.desc())
+        .all()
+    )
+    return {
+        "patient_id": str(current_patient.id),
+        "doctors": [
+            {
+                "assignment_id": str(assignment.id),
+                "doctor_id": str(doctor.id),
+                "doctor_name": doc_user.full_name,
+                "qualification": doctor.qualification,
+                "specialization": doctor.specialization,
+                "verification_status": doctor.verification_status,
+                "assigned_at": assignment.assigned_at.isoformat() if assignment.assigned_at else None,
+                "status": assignment.status,
+            }
+            for assignment, doctor, doc_user in rows
+        ],
+    }
 
 
 @router.post("/session/revoke", response_model=SessionRevokeResponse)

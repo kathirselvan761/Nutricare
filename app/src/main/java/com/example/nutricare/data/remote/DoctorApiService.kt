@@ -34,7 +34,8 @@ data class DoctorSummaryResponse(
     @SerializedName("specialization") val specialization: String? = null,
     @SerializedName("license_number") val licenseNumber: String? = null,
     @SerializedName("verification_status") val verificationStatus: String = "pending",
-    @SerializedName("created_at") val createdAt: String? = null
+    @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("active_patient_count") val activePatientCount: Int = 0
 )
 
 data class DoctorRegisterResponse(

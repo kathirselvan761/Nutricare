@@ -44,6 +44,7 @@ class DoctorSummaryResponse(BaseModel):
     license_number: Optional[str] = None
     verification_status: str
     created_at: Optional[datetime] = None
+    active_patient_count: int = 0
 
 
 class DoctorRegisterResponse(BaseModel):

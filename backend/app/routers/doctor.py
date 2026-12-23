@@ -399,25 +399,39 @@ def get_assigned_patient_food_analysis(
     _, doctor = context
     _get_assigned_patient_or_403(doctor, patient_id, db)
 
-    logs = (
-        db.query(FoodLog)
-        .filter(FoodLog.patient_id == patient_id)
-        .order_by(FoodLog.created_at.desc())
-        .all()
-    )
-    analyses = (
-        db.query(FoodAnalysisRecord)
-        .filter(FoodAnalysisRecord.patient_id == patient_id)
-        .order_by(FoodAnalysisRecord.created_at.desc())
-        .all()
-    )
+    try:
+        with db.begin_nested():
+            logs = (
+                db.query(FoodLog)
+                .filter(FoodLog.patient_id == patient_id)
+                .order_by(FoodLog.created_at.desc())
+                .all()
+            )
+    except Exception:
+        logs = []
+
+    try:
+        with db.begin_nested():
+            analyses = (
+                db.query(FoodAnalysisRecord)
+                .filter(FoodAnalysisRecord.patient_id == patient_id)
+                .order_by(FoodAnalysisRecord.created_at.desc())
+                .all()
+            )
+    except Exception:
+        analyses = []
+
     analysis_items = []
     for rec in analyses:
-        actions = (
-            db.query(FoodActionSuggestion)
-            .filter(FoodActionSuggestion.analysis_id == rec.id)
-            .all()
-        )
+        try:
+            with db.begin_nested():
+                actions = (
+                    db.query(FoodActionSuggestion)
+                    .filter(FoodActionSuggestion.analysis_id == rec.id)
+                    .all()
+                )
+        except Exception:
+            actions = []
         analysis_items.append(
             FoodAnalysisRecordResponse(
                 id=rec.id,
@@ -458,19 +472,23 @@ def list_doctor_review_requests(
     ]
     if not assigned_patient_ids:
         return []
-    requests = (
-        db.query(DoctorReviewRequest)
-        .filter(
-            DoctorReviewRequest.patient_id.in_(assigned_patient_ids),
-            (
-                (DoctorReviewRequest.assigned_doctor_id == doctor.id)
-                | (DoctorReviewRequest.assigned_doctor_id.is_(None))
-            ),
-        )
-        .order_by(DoctorReviewRequest.created_at.desc())
-        .all()
-    )
-    return [_serialize_review_request(req, db) for req in requests]
+    try:
+        with db.begin_nested():
+            requests = (
+                db.query(DoctorReviewRequest)
+                .filter(
+                    DoctorReviewRequest.patient_id.in_(assigned_patient_ids),
+                    (
+                        (DoctorReviewRequest.assigned_doctor_id == doctor.id)
+                        | (DoctorReviewRequest.assigned_doctor_id.is_(None))
+                    ),
+                )
+                .order_by(DoctorReviewRequest.created_at.desc())
+                .all()
+            )
+            return [_serialize_review_request(req, db) for req in requests]
+    except Exception:
+        return []
 
 
 @router.get("/reviews/history", response_model=list[DoctorReviewRequestResponse])
@@ -480,22 +498,26 @@ def list_doctor_review_history(
 ):
     """List completed review decisions recorded by this approved doctor."""
     _, doctor = context
-    decisions = (
-        db.query(DoctorReviewDecision)
-        .filter(DoctorReviewDecision.doctor_id == doctor.id)
-        .order_by(DoctorReviewDecision.decided_at.desc())
-        .all()
-    )
-    req_ids = [d.review_request_id for d in decisions]
-    if not req_ids:
+    try:
+        with db.begin_nested():
+            decisions = (
+                db.query(DoctorReviewDecision)
+                .filter(DoctorReviewDecision.doctor_id == doctor.id)
+                .order_by(DoctorReviewDecision.decided_at.desc())
+                .all()
+            )
+            req_ids = [d.review_request_id for d in decisions]
+            if not req_ids:
+                return []
+            reqs = (
+                db.query(DoctorReviewRequest)
+                .filter(DoctorReviewRequest.id.in_(req_ids))
+                .order_by(DoctorReviewRequest.updated_at.desc())
+                .all()
+            )
+            return [_serialize_review_request(req, db) for req in reqs]
+    except Exception:
         return []
-    reqs = (
-        db.query(DoctorReviewRequest)
-        .filter(DoctorReviewRequest.id.in_(req_ids))
-        .order_by(DoctorReviewRequest.updated_at.desc())
-        .all()
-    )
-    return [_serialize_review_request(req, db) for req in reqs]
 
 
 @router.get("/reviews/{review_id}", response_model=DoctorReviewRequestResponse)

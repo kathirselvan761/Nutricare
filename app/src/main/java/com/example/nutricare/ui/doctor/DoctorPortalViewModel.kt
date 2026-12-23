@@ -95,13 +95,13 @@ class DoctorPortalViewModel(
                 val ex = result.exceptionOrNull()
                 if (ex is ApiException && ex.statusCode == 403) {
                     val msg = ex.message.orEmpty()
-                    if (msg.contains("rejected", ignoreCase = true)) {
-                        pendingApprovalEmail = null
-                        errorMessage = msg.ifBlank { "Doctor registration was rejected by admin." }
-                    } else {
+                    if (msg.contains("pending", ignoreCase = true) || msg.contains("awaiting", ignoreCase = true)) {
                         pendingApprovalEmail = trimmedEmail
                         errorMessage = msg
                         onPendingApproval(trimmedEmail)
+                    } else {
+                        pendingApprovalEmail = null
+                        errorMessage = msg.ifBlank { "Access denied for Doctor Portal." }
                     }
                 } else {
                     errorMessage = ex?.message ?: "Doctor login failed."

@@ -39,6 +39,9 @@ fun AdminDashboardScreen(
     doctorViewModel: AdminDoctorViewModel,
     onDoctorClick: (DoctorSummaryResponse) -> Unit,
     onNavigateToApproved: () -> Unit,
+    onNavigateToPatients: () -> Unit = {},
+    onNavigateToAssignPatient: () -> Unit = {},
+    onNavigateToManageAssignments: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -136,6 +139,57 @@ fun AdminDashboardScreen(
                         color = DarkGreen,
                         fontWeight = FontWeight.Bold
                     )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onNavigateToPatients,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Patients", color = DarkGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        onClick = onNavigateToAssignPatient,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Assign", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = onNavigateToManageAssignments,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Manage", color = DarkGreen, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                authViewModel.overview?.let { ov ->
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(14.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Active Pts: ${ov.totalActivePatients}", fontSize = 11.sp, color = DarkGreen, fontWeight = FontWeight.SemiBold)
+                            Text("Doctors: ${ov.totalApprovedDoctors}", fontSize = 11.sp, color = DarkGreen, fontWeight = FontWeight.SemiBold)
+                            Text("Assigned: ${ov.assignedPatients}", fontSize = 11.sp, color = Color(0xFF2E7D32), fontWeight = FontWeight.SemiBold)
+                            Text("Unassigned: ${ov.unassignedPatients}", fontSize = 11.sp, color = Color(0xFFE65100), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))

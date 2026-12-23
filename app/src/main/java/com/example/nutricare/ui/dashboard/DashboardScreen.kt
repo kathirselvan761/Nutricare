@@ -45,6 +45,7 @@ fun DashboardScreen(
     onNavigateToDailyTracking: () -> Unit,
     onNavigateToChatbot: () -> Unit,
     onNavigateToNotifications: () -> Unit,
+    onNavigateToMyDoctor: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     val user = dashboardViewModel.currentUserProfile
@@ -273,6 +274,17 @@ fun DashboardScreen(
                 containerColor = BadgeBg,
                 iconTint = DarkGreen,
                 onClick = onNavigateToChatbot
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // My Doctor Card
+            DashboardActionCard(
+                title = "My Doctor",
+                description = "View your assigned clinician, specialization, and verification status.",
+                icon = Icons.Default.Person,
+                containerColor = Color.White,
+                onClick = onNavigateToMyDoctor
             )
 
             Spacer(modifier = Modifier.height(24.dp))

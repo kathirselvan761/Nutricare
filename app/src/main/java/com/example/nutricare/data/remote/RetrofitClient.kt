@@ -5,6 +5,7 @@ import com.example.nutricare.BuildConfig
 import com.example.nutricare.chatbot.api.ChatbotApi
 import com.example.nutricare.chatbot.repository.ChatbotRepository
 import com.example.nutricare.data.AdminRepository
+import com.example.nutricare.data.AssignmentRepository
 import com.example.nutricare.data.AuthRepository
 import com.example.nutricare.data.DietSurveyRepository
 import com.example.nutricare.data.DoctorRepository
@@ -47,6 +48,9 @@ object RetrofitClient {
 
     @Volatile
     private var doctorRepositoryInstance: DoctorRepository? = null
+
+    @Volatile
+    private var assignmentRepositoryInstance: AssignmentRepository? = null
 
     @Volatile
     private var chatbotRepositoryInstance: ChatbotRepository? = null
@@ -216,6 +220,17 @@ object RetrofitClient {
                 apiService = getRetrofit(context).create(NutritionApiService::class.java)
             ).also {
                 nutritionRepositoryInstance = it
+            }
+        }
+    }
+
+    fun getAssignmentRepository(context: Context): AssignmentRepository {
+        return assignmentRepositoryInstance ?: synchronized(this) {
+            assignmentRepositoryInstance ?: AssignmentRepository(
+                adminApiService = getRetrofit(context).create(AdminApiService::class.java),
+                patientApiService = getRetrofit(context).create(PatientApiService::class.java)
+            ).also {
+                assignmentRepositoryInstance = it
             }
         }
     }

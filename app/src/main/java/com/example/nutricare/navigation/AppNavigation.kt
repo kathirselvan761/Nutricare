@@ -27,10 +27,12 @@ fun AppNavigation() {
     val patientProfileRepository = remember(context) { RetrofitClient.getPatientProfileRepository(context) }
     val chatbotRepository = remember(context) { RetrofitClient.getChatbotRepository(context) }
     val nutritionRepository = remember(context) { RetrofitClient.getNutritionRepository(context) }
+    val assignmentRepository = remember(context) { RetrofitClient.getAssignmentRepository(context) }
 
     val authViewModel: AuthViewModel = viewModel()
     val adminAuthViewModel: AdminAuthViewModel = viewModel()
     val adminDoctorViewModel: AdminDoctorViewModel = viewModel()
+    val assignmentViewModel: AssignmentViewModel = viewModel()
     val doctorRegistrationViewModel: DoctorRegistrationViewModel = viewModel()
     val doctorPortalViewModel: DoctorPortalViewModel = viewModel()
     val dashboardViewModel: DashboardViewModel = viewModel()
@@ -50,10 +52,14 @@ fun AppNavigation() {
     healthSurveyViewModel.configureRepositories(sessionRepository, healthSurveyRepository)
     dietSurveyViewModel.configureRepositories(sessionRepository, dietSurveyRepository)
     patientCareViewModel.configureRepository(nutritionRepository)
+    assignmentViewModel.configure(assignmentRepository, adminRepository)
 
     var selectedDoctorId by remember { mutableStateOf<String?>(null) }
     var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
     var selectedAssignedPatientId by remember { mutableStateOf<String?>(null) }
+    var assignPreselectDoctorId by remember { mutableStateOf<String?>(null) }
+    var assignPreselectPatientId by remember { mutableStateOf<String?>(null) }
+    var manageFilterDoctorId by remember { mutableStateOf<String?>(null) }
 
     var currentScreen by remember {
         mutableStateOf(
@@ -131,7 +137,14 @@ fun AppNavigation() {
                 onNavigateToDailyTracking = { currentScreen = "DAILY_TRACKING" },
                 onNavigateToChatbot = { currentScreen = "AI_CHATBOT" },
                 onNavigateToNotifications = { currentScreen = "NOTIFICATIONS" },
+                onNavigateToMyDoctor = { currentScreen = "MY_DOCTOR" },
                 onLogout = handleLogout
+            )
+        }
+        "MY_DOCTOR" -> {
+            MyDoctorScreen(
+                viewModel = assignmentViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
             )
         }
         "HEALTH_SURVEY" -> {
@@ -224,13 +237,62 @@ fun AppNavigation() {
                     currentScreen = "ADMIN_DOCTOR_DETAILS"
                 },
                 onNavigateToApproved = { currentScreen = "ADMIN_APPROVED_DOCTORS" },
+                onNavigateToPatients = { currentScreen = "ADMIN_PATIENTS" },
+                onNavigateToAssignPatient = {
+                    assignPreselectDoctorId = null
+                    assignPreselectPatientId = null
+                    currentScreen = "ADMIN_ASSIGN_PATIENT"
+                },
+                onNavigateToManageAssignments = {
+                    manageFilterDoctorId = null
+                    currentScreen = "ADMIN_MANAGE_ASSIGNMENTS"
+                },
                 onLogout = { currentScreen = "LOGIN" }
+            )
+        }
+        "ADMIN_PATIENTS" -> {
+            PatientManagementScreen(
+                viewModel = assignmentViewModel,
+                onAssignDoctor = { patId ->
+                    assignPreselectDoctorId = null
+                    assignPreselectPatientId = patId
+                    currentScreen = "ADMIN_ASSIGN_PATIENT"
+                },
+                onManageAssignment = {
+                    manageFilterDoctorId = null
+                    currentScreen = "ADMIN_MANAGE_ASSIGNMENTS"
+                },
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
+            )
+        }
+        "ADMIN_ASSIGN_PATIENT" -> {
+            AssignPatientScreen(
+                viewModel = assignmentViewModel,
+                preselectedDoctorId = assignPreselectDoctorId,
+                preselectedPatientId = assignPreselectPatientId,
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
+            )
+        }
+        "ADMIN_MANAGE_ASSIGNMENTS" -> {
+            ManageAssignmentsScreen(
+                viewModel = assignmentViewModel,
+                filterDoctorId = manageFilterDoctorId,
+                onNavigateBack = { currentScreen = "ADMIN_VERIFIED" }
             )
         }
         "ADMIN_DOCTOR_DETAILS" -> {
             DoctorDetailsScreen(
                 viewModel = adminDoctorViewModel,
                 doctorId = selectedDoctorId,
+                onAssignPatient = { docId ->
+                    assignPreselectDoctorId = docId
+                    assignPreselectPatientId = null
+                    currentScreen = "ADMIN_ASSIGN_PATIENT"
+                },
+                onManageAssignments = { docId ->
+                    manageFilterDoctorId = docId
+                    currentScreen = "ADMIN_MANAGE_ASSIGNMENTS"
+                },
                 onNavigateBack = { currentScreen = doctorDetailsReturnScreen }
             )
         }

@@ -75,6 +75,9 @@ interface PatientApiService {
     @GET("api/patients/me")
     suspend fun getMyProfile(): Response<PatientProfileResponse>
 
+    @GET("api/patients/me/doctors")
+    suspend fun getMyAssignedDoctors(): Response<PatientAssignedDoctorsResponse>
+
     @PUT("api/patients/me")
     suspend fun updateMyProfile(
         @Body request: PatientProfileUpdateRequest

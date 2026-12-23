@@ -2,33 +2,34 @@
 
 - **Date**: 2026-12-23
 - **Vercel Account / Team**: `kathirselvanv-6152` / `kathirselvan-s-projects` (`team_CM7Nr3kZVlqGgnjw407Kpk2Q`, **Hobby Free Plan — `$0`**)
-- **Project Name / ID**: `nutricare-main-backend` (`prj_D3agqHqA3ElXIpn1cwTdnzyTrevA`)
-- **GitHub Repository**: `https://github.com/kathirselvan761/Nutricare.git` (`repoId: 1454296344`, **public**)
-- **Branch Deployed**: `final/nutricare-ai` (`70a814159da8415134458e31f49b5bafce8934eb`)
-- **Deployment ID**: `dpl_AeoaCNxGy4Pg1c8u9PcCgH4Z5NM1` (`READY`, built in **`8s`**, Python `3.12`, `uv 0.13.9`)
-- **Live HTTPS URL**: `https://nutricare-main-backend.vercel.app`
-- **Deployment URL**: `https://nutricare-main-backend-eyym8l4b6-kathirselvan-s-projects.vercel.app`
+- **Project**: `nutricare-main-backend` (`prj_D3agqHqA3ElXIpn1cwTdnzyTrevA`)
+- **GitHub Branch**: `final/nutricare-ai`
+- **Latest Pushed & Deployed Commit SHA**: `e105ba86cf9d5798d037cf722a726f659acf8b57`
+- **Latest Preview Deployment**: `dpl_HQoQLjtd6U1BqUKoFNu38GKurDc4` (`READY`)
+  - URL: `https://nutricare-main-backend-lyy2nx7z4-kathirselvan-s-projects.vercel.app`
+  - Inspector: `https://vercel.com/kathirselvan-s-projects/nutricare-main-backend/HQoQLjtd6U1BqUKoFNu38GKurDc4`
+- **Production Alias URL**: `https://nutricare-main-backend.vercel.app` (still pointing to `dpl_AeoaCNxGy4Pg1c8u9PcCgH4Z5NM1` until promoted or configured with `DATABASE_URL`)
 
-## Critical Security Alert (Action Required Immediately)
-`kathirselvan761/Nutricare` is a **PUBLIC** GitHub repository (`"private": false`). Commit **`70a8141`** on `origin/final/nutricare-ai` added a **Supabase PostgreSQL host, username, and plaintext password** inside `backend/.env.example`.
-- **Rotate that database password immediately in Supabase.**
-- Remove those credentials from `backend/.env.example` and scrub `70a8141` from Git history.
-- We **intentionally did not** configure that exposed credential in Vercel.
+## Phase 1 — Security Remediation Completed
+Two files in the **public** repository `kathirselvan761/Nutricare` were found to contain database credentials (no values printed here):
+1. `backend/.env.example` (introduced in commit `70a8141`) -> **Replaced with safe placeholders.**
+2. `Nutricare KEY TO WORK.txt` (introduced in commit `77676f4`; contained `6` `supabase.com` and `3` `postgres(ql)://` URI matches) -> **Untracked from Git (`git rm --cached`) and added to `.gitignore`** (local file kept on disk).
 
-## Live Runtime Verification
-- `GET https://nutricare-main-backend.vercel.app/` -> `500`
-- `GET https://nutricare-main-backend.vercel.app/health` -> `500`
-- **Vercel Runtime Log Root Cause (Exact)**:
-  `RuntimeError: Missing database environment variables: DB_USER, DB_PASSWORD, DB_HOST` (in `app/database.py:40`).
-- **Interpretation**: The Vercel FastAPI build, dependency installation, Python `3.12` runtime, and routing are all working cleanly. Once you provision a fresh staging PostgreSQL database (Neon or rotated Supabase) and set `DATABASE_URL` (plus `CHATBOT_SERVICE_URL`, `CHATBOT_SERVICE_KEY`, `ML_SERVICE_URL`, `ALLOWED_ORIGINS`) in the Vercel Project Settings, redeploy to bring `/health` to `200 OK`.
+- Tracked-file secret scan after remediation: **CLEAN (0 matches)**.
+- Backend `pytest` after remediation + `NullPool` change: **`81 passed, 0 failed`** (`31.25s`).
+- Normal non-force push succeeded: `70a8141..e105ba8 final/nutricare-ai -> final/nutricare-ai`.
+- **History Rewrite Not Executed**: Because `70a8141` and `77676f4` remain in Git history, rotate the Supabase password immediately **before** running any history-scrubbing tool (`git filter-repo`) if you choose to rewrite remote history.
 
-## Local Fixes Ready to Push (Not Yet Pushed)
-- `backend/vercel.json` — explicit `@vercel/python` config.
-- `backend/app/database.py` — automatic `NullPool` when `VERCEL` is set (`SERVERLESS_NULLPOOL_OK`, `81/81` backend `pytest` passed).
+## Remaining User Actions Required to Go Live
+1. **Confirm database password rotation** in Supabase (or create a free **Neon** staging PostgreSQL DB).
+2. **Add `DATABASE_URL`** (plus `CHATBOT_SERVICE_URL`, `CHATBOT_SERVICE_KEY`, `ML_SERVICE_URL`, `ALLOWED_ORIGINS`) in Vercel Project Settings for `nutricare-main-backend` and redeploy/promote to production.
+3. **Apply migrations `001`–`003`** against the clean staging database.
+4. **Deploy `chatbot_service` and `ml_service` on Render** using existing `render.yaml` (`render` CLI/token not installed locally).
+5. **Reconnect Nothing Phone (3a) Lite (`00257665J003095`)** over USB to build/install `cloudStaging` APK and test over mobile data.
 
 ## Clinical Safety Locks Preserved
-- `ALLOW_SYNTHETIC_ML_RESEARCH_PROXY = "false"` (set in Vercel env)
-- `DB_SSLMODE = "require"` (set in Vercel env)
 - `clinical_use_allowed = false`
 - `patient_facing_rag_allowed = false`
 - `live_patient_ml_predictions_allowed = false`
+- `ALLOW_SYNTHETIC_ML_RESEARCH_PROXY = "false"`
+- `DB_SSLMODE = "require"`

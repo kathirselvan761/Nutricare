@@ -26,6 +26,8 @@ import com.example.nutricare.ui.healthsurvey.FormCard
 fun DoctorDetailsScreen(
     viewModel: AdminDoctorViewModel,
     doctorId: String?,
+    onAssignPatient: ((String) -> Unit)? = null,
+    onManageAssignments: ((String) -> Unit)? = null,
     onNavigateBack: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -314,6 +316,27 @@ fun DoctorDetailsScreen(
                             fontSize = 14.sp,
                             modifier = Modifier.padding(16.dp)
                         )
+                    }
+                    Spacer(modifier = Modifier.height(14.dp))
+                    onAssignPatient?.let { assignCb ->
+                        Button(
+                            onClick = { assignCb(doctor.doctorId) },
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                            shape = RoundedCornerShape(25.dp)
+                        ) {
+                            Text("Assign Patient", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
+                    onManageAssignments?.let { manageCb ->
+                        OutlinedButton(
+                            onClick = { manageCb(doctor.doctorId) },
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(24.dp)
+                        ) {
+                            Text("Manage Assignments", color = DarkGreen, fontWeight = FontWeight.Bold)
+                        }
                     }
                 } else {
                     Card(
