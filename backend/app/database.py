@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy.pool import NullPool
 
 load_dotenv()
 
@@ -55,14 +56,24 @@ is_local_host = db_host in {"localhost", "127.0.0.1", "::1"}
 effective_sslmode = DB_SSLMODE or ("disable" if is_local_host else "require")
 connect_args = {"sslmode": effective_sslmode} if effective_sslmode else {}
 
-engine = create_engine(
-    database_url,
-    pool_pre_ping=True,
-    pool_recycle=300,
-    pool_size=5,
-    max_overflow=10,
-    connect_args=connect_args,
-)
+# On Vercel serverless, use NullPool so short-lived function invocations do not
+# hold idle connections against Neon/Supabase PgBouncer limits.
+is_serverless = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+if is_serverless:
+    engine = create_engine(
+        database_url,
+        poolclass=NullPool,
+        connect_args=connect_args,
+    )
+else:
+    engine = create_engine(
+        database_url,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_size=5,
+        max_overflow=10,
+        connect_args=connect_args,
+    )
 
 SessionLocal = sessionmaker(
     autocommit=False,

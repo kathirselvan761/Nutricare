@@ -64,3 +64,6 @@ app/build/
 *.apk
 *.aab
 
+
+# Local notes / credentials (never commit)
+Nutricare KEY TO WORK.txt
