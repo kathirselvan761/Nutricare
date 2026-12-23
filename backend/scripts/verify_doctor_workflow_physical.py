@@ -1,6 +1,6 @@
 """Physical mobile end-to-end orchestrator & PostgreSQL verifier for Doctor workflow.
 
-Executes real Compose UI instrumentation suites on the connected Redmi 12 5G device
+Executes real Compose UI instrumentation suites on the connected physical Android device
 paired with direct isolated PostgreSQL (127.0.0.1:55432 / nutricare_test) inspection,
 negative security/RBAC checks, real network-cut approval recovery, and Logcat/server logging.
 """
@@ -32,9 +32,28 @@ sys.path.insert(0, str(BACKEND_DIR / "scripts"))
 from app.dependencies import hash_password  # noqa: E402
 from verify_local_pg_migrations import ensure_pg_cluster_running  # noqa: E402
 
-DEVICE_SERIAL = os.environ.get("NUTRICARE_DEVICE_SERIAL", "d30b08750bd7")
-BASE_URL = os.environ.get("NUTRICARE_BASE_URL", "http://127.0.0.1:8011")
 ADB_EXE = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / "adb.exe"
+
+
+def _resolve_device_serial() -> str:
+    env_serial = os.environ.get("NUTRICARE_DEVICE_SERIAL", "").strip()
+    if env_serial:
+        return env_serial
+    proc = subprocess.run([str(ADB_EXE), "devices"], capture_output=True, text=True, check=False, timeout=15)
+    connected = []
+    for line in proc.stdout.splitlines()[1:]:
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[1] == "device":
+            connected.append(parts[0])
+    if len(connected) == 1:
+        return connected[0]
+    if not connected:
+        raise RuntimeError("No authorized Android device detected. Connect a device or set NUTRICARE_DEVICE_SERIAL.")
+    raise RuntimeError(f"Multiple Android devices detected ({', '.join(connected)}). Set NUTRICARE_DEVICE_SERIAL explicitly.")
+
+
+DEVICE_SERIAL = _resolve_device_serial()
+BASE_URL = os.environ.get("NUTRICARE_BASE_URL", "http://127.0.0.1:8011")
 
 
 def run_adb(*args: str, check: bool = True, timeout: int = 120) -> subprocess.CompletedProcess[str]:

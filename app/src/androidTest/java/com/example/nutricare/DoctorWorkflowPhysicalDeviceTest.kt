@@ -6,12 +6,15 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToLog
@@ -104,6 +107,20 @@ class DoctorWorkflowPhysicalDeviceTest {
             composeRule.waitForIdle()
         }
         waitForText(text, substring = substring, timeoutMs = 8_000)
+    }
+
+    private fun findPendingDoctorAndOpen(doctorName: String) {
+        waitForLoadingFinished()
+        composeRule.waitUntil(8_000) {
+            composeRule.onAllNodesWithTag("admin_pending_search").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("admin_pending_search").performTextReplacement(doctorName)
+        composeRule.waitForIdle()
+        val cardMatcher = hasText(doctorName, substring = true) and !hasSetTextAction()
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodes(cardMatcher, useUnmergedTree = false).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onAllNodes(cardMatcher, useUnmergedTree = false).onFirst().performClick()
     }
 
     private fun safeScrollAndClick(node: SemanticsNodeInteraction) {
@@ -238,8 +255,7 @@ class DoctorWorkflowPhysicalDeviceTest {
             waitForLoadingFinished()
 
             // Reject Doctor 2 via Android UI
-            findInScrollableListOrScroll(doc2Name, substring = true)
-            composeRule.onAllNodesWithText(doc2Name, substring = true).onFirst().performClick()
+            findPendingDoctorAndOpen(doc2Name)
             waitForText("STATUS: PENDING", timeoutMs = 10_000)
             composeRule.onNodeWithText("Reject Doctor").performScrollTo().performClick()
             waitForText("Confirm Doctor Rejection")
@@ -251,8 +267,7 @@ class DoctorWorkflowPhysicalDeviceTest {
 
             // Approve Doctor 1 via Android UI
             waitForText("ADMIN DASHBOARD", substring = true)
-            findInScrollableListOrScroll(doc1Name, substring = true)
-            composeRule.onAllNodesWithText(doc1Name, substring = true).onFirst().performClick()
+            findPendingDoctorAndOpen(doc1Name)
             waitForText("STATUS: PENDING", timeoutMs = 10_000)
             composeRule.onNodeWithText("Approve Doctor").performScrollTo().performClick()
             waitForText("Confirm Doctor Approval")
@@ -452,8 +467,7 @@ class DoctorWorkflowPhysicalDeviceTest {
             waitForText("ADMIN DASHBOARD", substring = true, timeoutMs = 15_000)
             waitForLoadingFinished()
 
-            findInScrollableListOrScroll(doc3Name, substring = true)
-            composeRule.onAllNodesWithText(doc3Name, substring = true).onFirst().performClick()
+            findPendingDoctorAndOpen(doc3Name)
             waitForText("STATUS: PENDING", timeoutMs = 10_000)
 
             // Signal host orchestrator to drop ADB reverse tcp:8011 to induce real network outage

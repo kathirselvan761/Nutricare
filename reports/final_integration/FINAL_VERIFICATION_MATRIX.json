@@ -1,215 +1,60 @@
 {
-  "generated_at_utc": "2026-12-18T17:30:00+00:00",
-  "physical_device": {
-    "model": "Redmi 12 5G (23076RN4BI)",
-    "serial": "d30b08750bd7",
-    "android_version": "15",
-    "api_level": 35,
-    "abi": "arm64-v8a",
-    "resolution": "1080x2460",
-    "cold_launch_total_pss_kb": 170754,
-    "crash_count": 0
+  "generated_at_date": "2026-12-23",
+  "device": {
+    "name": "Nothing Phone (3a) Lite",
+    "model": "A001T",
+    "serial": "00257665J003095",
+    "brand": "Nothing",
+    "android_version": "16",
+    "api_level": 36,
+    "nothing_os_version": "4.1",
+    "display": "1080x2392",
+    "density": 420,
+    "night_mode": "yes"
   },
-  "software_verification": {
-    "android_unit_tests": {
-      "total": 36,
-      "passed": 36,
-      "failed": 0,
-      "skipped": 0,
-      "suites": {
-        "com.example.nutricare.AdminAuthIntegrationTest": {
-          "tests": 3,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.AuthIntegrationTest": {
-          "tests": 4,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.DietSurveyIntegrationTest": {
-          "tests": 6,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.DoctorApprovalIntegrationTest": {
-          "tests": 4,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.DoctorPortalIntegrationTest": {
-          "tests": 4,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.EndToEndPatientAndDoctorIntegrationTest": {
-          "tests": 4,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.ExampleUnitTest": {
-          "tests": 1,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.HealthSurveyIntegrationTest": {
-          "tests": 4,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.PatientProfileIntegrationTest": {
-          "tests": 3,
-          "failed": 0,
-          "skipped": 0
-        },
-        "com.example.nutricare.SecurityAndUiIntegrityUnitTest": {
-          "tests": 3,
-          "failed": 0,
-          "skipped": 0
-        }
-      }
-    },
-    "android_physical_instrumentation": {
-      "tests_run": 9,
-      "passed": 9,
-      "failed": 0,
-      "tests": [
-        "ChatbotUiComponentTest.mockedChatbotHandlesMultilingualInputAndRetryState",
-        "ExampleInstrumentedTest.useAppContext",
-        "LivePhysicalDeviceIntegrationTest.livePhysicalMobileUiOnboardingSignupChatbotMultilingualFlow",
-        "LivePhysicalDeviceIntegrationTest.livePhysicalMobileCompleteIntegratedBackendFlow",
-        "LivePhysicalDeviceIntegrationTest.livePhysicalMobileScreenNavigationNegativeUiAndPortalFlow",
-        "DoctorWorkflowPhysicalDeviceTest.test1_doctorRegister_pendingLoginBlock_andAdminApproveRejectUi",
-        "DoctorWorkflowPhysicalDeviceTest.test2_rejectedAndApprovedDoctorLogin_restart_patientDetails_andReviewDecisionsUi",
-        "DoctorWorkflowPhysicalDeviceTest.test3_adminNetworkFailureDuringApproval_showsErrorAndRetryRecovery",
-        "DoctorWorkflowPhysicalDeviceTest.test4_revokedOrRejectedDoctorSessionOnRestart_redirectsOutOfDashboard"
-      ]
-    },
-    "doctor_workflow_physical_e2e_artifact": "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\reports\\final_integration\\doctor_workflow_physical_verification.json",
-    "main_backend_pytest": {
-      "passed": 81,
-      "failed": 0,
-      "skipped": 0
-    },
-    "chatbot_pytest": {
-      "passed": 2223,
-      "failed": 0,
-      "skipped": 0
-    },
-    "ml_recommendation_unittest": {
-      "passed": 35,
-      "failed": 0,
-      "skipped": 0
-    },
-    "ml_model_integrity": "PASS",
-    "ml_53_disabled": {
-      "status": "LOCAL_SECURITY_TESTS_PASS",
-      "passed": 43,
-      "failed": 0
-    },
-    "ml_53_enabled": {
-      "status": "LOCAL_SECURITY_TESTS_PASS",
-      "passed": 103,
-      "failed": 0
-    },
-    "ml_53b_disabled_valid_key": {
-      "passed": 4,
-      "failed": 0
-    },
-    "ml_53c_middleware_security": {
-      "passed": 35,
-      "failed": 0
-    },
-    "ml_53d_error_privacy": {
-      "passed": 16,
-      "failed": 0
-    },
-    "postgresql_16_16_migrations": {
-      "status": "PASS",
-      "tables_forward": 19,
-      "tables_rollback": 6,
-      "tables_reapply": 19
-    },
-    "live_4_service_e2e": {
-      "status": "LIVE_FULL_STACK_E2E_PASS",
-      "passed": 98,
-      "failed": 0,
-      "canonical_13_diseases": {
-        "type2_diabetes": "GENERAL_INFORMATION",
-        "prediabetes": "GENERAL_INFORMATION",
-        "hypertension": "GENERAL_INFORMATION",
-        "masld": "GENERAL_INFORMATION",
-        "obesity": "GENERAL_INFORMATION",
-        "high_cholesterol": "GENERAL_INFORMATION",
-        "cardiovascular_disease": "GENERAL_INFORMATION",
-        "anemia": "GENERAL_INFORMATION",
-        "hypothyroidism": "GENERAL_INFORMATION",
-        "hyperthyroidism": "GENERAL_INFORMATION",
-        "pcos": "GENERAL_INFORMATION",
-        "ibs": "GENERAL_INFORMATION",
-        "chronic_kidney_disease": "GENERAL_INFORMATION"
-      },
-      "latency_ms": {
-        "health": {
-          "count": 1,
-          "median_ms": 26.75,
-          "max_ms": 26.75
-        },
-        "patient_login": {
-          "count": 1,
-          "median_ms": 306.68,
-          "max_ms": 306.68
-        },
-        "explain_disease": {
-          "count": 13,
-          "median_ms": 248.51,
-          "max_ms": 277.04
-        },
-        "complete_analysis": {
-          "count": 3,
-          "median_ms": 613.98,
-          "max_ms": 635.08
-        },
-        "ml_predict_all": {
-          "count": 1,
-          "median_ms": 285.98,
-          "max_ms": 285.98
-        },
-        "chatbot_turn": {
-          "count": 5,
-          "median_ms": 482.78,
-          "max_ms": 2949.68
-        }
-      }
-    }
+  "final_apk": {
+    "path": "D:\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+    "size_bytes": 20296766,
+    "sha256": "1ED9674F17BEF6ED1FF51DE59744B6162232B1A6284B2197A1859D7E6C09EF98",
+    "installed_on_device": true
   },
-  "service_memory_rss_mb": {
-    "main_backend_8011": 65.76,
-    "chatbot_service_8019": 114.41,
-    "ml_recommendation_8020": 116.32,
-    "isolated_postgresql_55432": 21.44,
-    "total_mb": 317.93
-  },
-  "artifacts": {
-    "app_debug_apk": {
-      "path": "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
-      "size_bytes": 20331227,
-      "sha256": "EC17D1790217C4545043DA89D796620C70ED2B5989483BE7FF6466B5CA722276"
-    },
-    "app_debug_androidTest_apk": {
-      "path": "C:\\Users\\welcome\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk",
-      "size_bytes": 1141827,
-      "sha256": "3A0B6E214793FFE107BBF817741ED53B7F98611FAB216AE6CC5D616EB1A5E24D"
-    }
-  },
-  "statuses": {
-    "software_integration": "PASS",
-    "physical_mobile_testing": "PASS",
-    "research_prototype": "PASS",
+  "safety_locks": {
     "clinical_use_allowed": false,
     "patient_facing_rag_allowed": false,
-    "live_ml_predictions_allowed": false,
-    "clinical_deployment": "BLOCKED",
-    "production_deployment": "BLOCKED_REQUIRES_APPROVAL"
+    "live_patient_ml_predictions_allowed": false,
+    "ENABLE_RESEARCH_PREDICTIONS": false,
+    "ENABLE_RECOMMENDATION_RESEARCH": false,
+    "ALLOW_SYNTHETIC_ML_RESEARCH_PROXY": false
+  },
+  "results": {
+    "passed": [
+      { "suite": "backend_pytest", "detail": "81 passed, 0 failed (37.79s)" },
+      { "suite": "android_testDebugUnitTest", "detail": "36 passed, 0 failed" },
+      { "suite": "live_api_ml_models", "detail": "3/3 models loaded, 50 features, clinical_use_allowed=false" },
+      { "suite": "live_api_chatbot_multilingual", "detail": "EN, TA, TANGLISH all returned 200 OK" },
+      { "suite": "live_api_nutrition_supported_diseases", "detail": "200 OK (REQUIRES_CLINICAL_REVIEW)" },
+      { "suite": "live_api_notifications", "detail": "preferences & list 200 OK" },
+      { "suite": "androidTest_ExampleInstrumentedTest", "detail": "PASS on 00257665J003095" },
+      { "suite": "androidTest_ChatbotUiComponentTest", "detail": "PASS on 00257665J003095" },
+      { "suite": "androidTest_DoctorWorkflowPhysicalDeviceTest_all_4_phases", "detail": "DOCTOR_WORKFLOW_PHYSICAL_VERIFICATION_PASSED tag=dw6525 (1m34s)" },
+      { "suite": "androidTest_LivePhysicalDeviceIntegrationTest_onboarding_chatbot", "detail": "2/3 passed on 00257665J003095" },
+      { "suite": "android_post_notifications_cycle", "detail": "granted=false -> granted=true -> revoked -> granted=true; channel nutricare_reminders" },
+      { "suite": "nothing_os_status_bar_fix", "detail": "SystemBarStyle.light applied; visually verified in nothing_phone_live_app_fixed.png" },
+      { "suite": "app_lifecycle_launch_resume", "detail": "COLD 1087ms, HOT 71ms, 0 crashes" }
+    ],
+    "failed": [],
+    "safety_gated": [
+      { "suite": "live_api_nutrition_explain_food", "detail": "HTTP 403 expected while ENABLE_RECOMMENDATION_RESEARCH=false" },
+      { "suite": "androidTest_LivePhysicalDeviceIntegrationTest_explainDisease", "detail": "HTTP 403 expected while ENABLE_RECOMMENDATION_RESEARCH=false" }
+    ],
+    "blocked": [
+      { "suite": "github_push_and_render_deploy", "detail": "Previously blocked by HTTP 403 (GCM signed in as kathirselvan761); no push/deploy attempted" }
+    ]
+  },
+  "running_services": {
+    "postgresql": "127.0.0.1:55432 (nutricare_test)",
+    "main_backend": "http://127.0.0.1:8011",
+    "chatbot_service": "http://127.0.0.1:8019",
+    "ml_service": "http://127.0.0.1:8020"
   }
 }

@@ -9,13 +9,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +41,21 @@ fun AdminDashboardScreen(
     onNavigateToApproved: () -> Unit,
     onLogout: () -> Unit
 ) {
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredPendingDoctors = remember(doctorViewModel.pendingDoctors, searchQuery) {
+        val q = searchQuery.trim().lowercase()
+        if (q.isEmpty()) {
+            doctorViewModel.pendingDoctors
+        } else {
+            doctorViewModel.pendingDoctors.filter { doc ->
+                (doc.fullName ?: "").lowercase().contains(q) ||
+                    (doc.email ?: "").lowercase().contains(q) ||
+                    (doc.licenseNumber ?: "").lowercase().contains(q) ||
+                    (doc.specialization ?: "").lowercase().contains(q)
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         authViewModel.loadVerifiedOverview(onUnauthorized = onLogout)
         doctorViewModel.loadPendingDoctors()
@@ -115,6 +137,36 @@ fun AdminDashboardScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("admin_pending_search"),
+                    placeholder = { Text("Search by name, email, or license") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Search",
+                            tint = DarkGreen
+                        )
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Clear search",
+                                    tint = Color.Gray
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp)
+                )
             }
 
             if (doctorViewModel.isLoading) {
@@ -140,7 +192,7 @@ fun AdminDashboardScreen(
                 }
             }
 
-            if (!doctorViewModel.isLoading && doctorViewModel.pendingDoctors.isEmpty()) {
+            if (!doctorViewModel.isLoading && filteredPendingDoctors.isEmpty()) {
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -154,14 +206,18 @@ fun AdminDashboardScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "No Pending Doctor Registrations",
+                                text = if (searchQuery.isBlank()) "No Pending Doctor Registrations" else "No Matching Pending Doctors",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
                                 color = DarkGreen
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "All submitted doctor registrations have been reviewed.",
+                                text = if (searchQuery.isBlank()) {
+                                    "All submitted doctor registrations have been reviewed."
+                                } else {
+                                    "Try another name, email, license number, or specialization."
+                                },
                                 fontSize = 13.sp,
                                 color = Color.Gray
                             )
@@ -169,7 +225,7 @@ fun AdminDashboardScreen(
                     }
                 }
             } else {
-                items(doctorViewModel.pendingDoctors, key = { it.doctorId }) { doctor ->
+                items(filteredPendingDoctors, key = { it.doctorId }) { doctor ->
                     DoctorSummaryCard(
                         doctor = doctor,
                         statusColor = Color(0xFFE65100),
