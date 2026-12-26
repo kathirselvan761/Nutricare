@@ -93,17 +93,17 @@ object RetrofitClient {
         }
 
         val okHttpClient = OkHttpClient.Builder()
-            .retryOnConnectionFailure(false)
+            .retryOnConnectionFailure(true)
             // Evict idle connections immediately so short-lived server keep-alive windows (e.g. uvicorn 5s / ADB reverse)
             // cannot trigger stale half-closed socket IOException ("unexpected end of stream") on subsequent taps.
             .connectionPool(okhttp3.ConnectionPool(0, 1, TimeUnit.MILLISECONDS))
             .addInterceptor(AuthInterceptor(sessionManager))
             .addInterceptor(diagnosticInterceptor)
             .addInterceptor(loggingInterceptor)
-            .connectTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(25, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
-            .callTimeout(60, TimeUnit.SECONDS)
+            .callTimeout(75, TimeUnit.SECONDS)
             .build()
 
         return Retrofit.Builder()

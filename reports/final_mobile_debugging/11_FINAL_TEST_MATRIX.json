@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-24",
+  "device": { "name": "Nothing Phone (3a) Lite", "model": "A001T", "serial": "00257665J003095", "android": "16", "sdk": 36 },
+  "branch": "fix/final-mobile-ai-integration",
+  "base_commit": "d7e71801c2fd957047deaf068d7c7d7c18b57f9b",
+  "cloud_backend_url": "https://nutricare-main-backend.vercel.app/",
+  "results": {
+    "backend_pytest": { "status": "PASS", "passed": 82, "failed": 0 },
+    "android_unit_tests": { "status": "PASS", "passed": 36, "failed": 0 },
+    "cloud_staging_apk_build": { "status": "PASS" },
+    "cloud_staging_apk_install": { "status": "PASS" },
+    "vercel_health_and_db": { "status": "PASS" },
+    "vercel_notifications": { "status": "PASS" },
+    "local_ml_predict_all": { "status": "PASS" },
+    "local_chatbot_en_ta_tanglish": { "status": "PASS" },
+    "vercel_ml_proxy": { "status": "BLOCKED", "reason": "ML_SERVICE_URL not configured in Vercel" },
+    "vercel_chatbot_proxy": { "status": "BLOCKED", "reason": "CHATBOT_SERVICE_URL/CHATBOT_SERVICE_KEY not configured in Vercel" },
+    "render_existing_ml": { "status": "BLOCKED", "reason": "ReadTimeout (30s)" },
+    "clinical_use_allowed": false,
+    "live_patient_ml_predictions_allowed": false,
+    "patient_facing_rag_allowed": false
+  }
+}

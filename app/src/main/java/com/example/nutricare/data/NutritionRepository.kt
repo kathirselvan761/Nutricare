@@ -119,14 +119,25 @@ class NutritionRepository(
             } else {
                 val code = response.code()
                 SafeLogger.e("$label HTTP error status=$code")
+                val serverDetail = try {
+                    val raw = response.errorBody()?.string()
+                    if (!raw.isNullOrBlank()) {
+                        com.google.gson.JsonParser.parseString(raw).asJsonObject
+                            .get("detail")
+                            ?.takeIf { it.isJsonPrimitive }
+                            ?.asString
+                    } else null
+                } catch (_: Exception) {
+                    null
+                }
                 val msg = when (code) {
-                    400 -> "Complete required health/diet info or log foods before running analysis."
-                    401 -> "Session expired. Please sign in again."
-                    403 -> "Access denied for this nutrition resource."
-                    409 -> "Notification category disabled or duplicate action submitted."
-                    422 -> "Invalid input or disallowed medication schedule text."
-                    502, 503, 504 -> "AI Recommendation Bridge is temporarily unavailable."
-                    else -> "$label failed (HTTP $code)."
+                    400 -> serverDetail ?: "Complete required health/diet info or log foods before running analysis."
+                    401 -> serverDetail ?: "Session expired. Please sign in again."
+                    403 -> serverDetail ?: "Research access is currently unavailable for this resource."
+                    409 -> serverDetail ?: "Notification category disabled or duplicate action submitted."
+                    422 -> serverDetail ?: "Invalid input or disallowed medication schedule text."
+                    502, 503, 504 -> serverDetail ?: "ML or AI Recommendation service is temporarily unavailable."
+                    else -> serverDetail ?: "$label failed (HTTP $code)."
                 }
                 Result.failure(ApiException(code, msg))
             }

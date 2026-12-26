@@ -288,7 +288,7 @@ class PatientCareViewModel(
         val repo = nutritionRepository ?: return
         viewModelScope.launch {
             repo.getMlStatus()
-                .onSuccess { st -> _uiState.update { it.copy(mlStatus = st) } }
+                .onSuccess { st -> _uiState.update { it.copy(mlStatus = st, errorMessage = null) } }
                 .onFailure { err -> _uiState.update { it.copy(errorMessage = err.message) } }
         }
     }

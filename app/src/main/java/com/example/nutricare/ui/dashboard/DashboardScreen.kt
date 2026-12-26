@@ -46,6 +46,7 @@ fun DashboardScreen(
     onNavigateToChatbot: () -> Unit,
     onNavigateToNotifications: () -> Unit,
     onNavigateToMyDoctor: () -> Unit = {},
+    onNavigateToAIPredictions: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     val user = dashboardViewModel.currentUserProfile
@@ -285,6 +286,18 @@ fun DashboardScreen(
                 icon = Icons.Default.Person,
                 containerColor = Color.White,
                 onClick = onNavigateToMyDoctor
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // AI Predictions Card
+            DashboardActionCard(
+                title = "AI Predictions",
+                description = "Explore food preferences, dietary adherence and health trends.",
+                icon = Icons.Default.Info,
+                containerColor = BadgeBg,
+                iconTint = DarkGreen,
+                onClick = onNavigateToAIPredictions
             )
 
             Spacer(modifier = Modifier.height(24.dp))

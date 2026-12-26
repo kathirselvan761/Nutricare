@@ -170,6 +170,32 @@ fun DoctorPatientDetailsScreen(
                     containerColor = Color.White,
                     onClick = onViewFoodHistory
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Patient AI Insights (Research-Gated)",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = DarkGreen
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Live patient ML predictions are disabled (clinical_use_allowed = false). " +
+                                "Models remain under clinical validation; health_trend requires leakage audit " +
+                                "and dietary_compliance requires multi-week history.",
+                            fontSize = 12.sp,
+                            color = Color(0xFF5D4037),
+                            lineHeight = 16.sp
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(32.dp))

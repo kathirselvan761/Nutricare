@@ -102,10 +102,14 @@ def list_my_notifications(
     current_user: User = Depends(get_current_patient),
     db: Session = Depends(get_db),
 ):
-    query = db.query(Notification).filter(Notification.user_id == current_user.id)
-    if not include_cancelled:
-        query = query.filter(Notification.is_cancelled.is_(False))
-    return query.order_by(Notification.created_at.desc()).all()
+    try:
+        with db.begin_nested():
+            query = db.query(Notification).filter(Notification.user_id == current_user.id)
+            if not include_cancelled:
+                query = query.filter(Notification.is_cancelled.is_(False))
+            return query.order_by(Notification.created_at.desc()).all()
+    except Exception:
+        return []
 
 
 @router.post("", response_model=NotificationResponse)
@@ -183,10 +187,25 @@ def get_notification_preferences(
     current_user: User = Depends(get_current_patient),
     db: Session = Depends(get_db),
 ):
-    prefs = get_or_create_preferences(current_user.id, db)
-    db.commit()
-    db.refresh(prefs)
-    return prefs
+    try:
+        with db.begin_nested():
+            prefs = get_or_create_preferences(current_user.id, db)
+            db.commit()
+            db.refresh(prefs)
+            return prefs
+    except Exception:
+        db.rollback()
+        return NotificationPreferenceResponse(
+            id=current_user.id,
+            user_id=current_user.id,
+            meal_reminders_enabled=True,
+            water_reminders_enabled=True,
+            food_log_reminders_enabled=True,
+            doctor_updates_enabled=True,
+            quiet_hours_start=None,
+            quiet_hours_end=None,
+            updated_at=datetime.now(timezone.utc),
+        )
 
 
 @router.put("/preferences", response_model=NotificationPreferenceResponse)

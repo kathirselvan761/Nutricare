@@ -19,7 +19,7 @@ val configuredBaseUrl =
 val configuredCloudBaseUrl =
     (project.findProperty("NUTRICARE_CLOUD_BASE_URL") as? String)?.trim()
         ?: localProperties.getProperty("nutricare.cloudBaseUrl")?.trim()
-        ?: "https://nutricare-main-backend.onrender.com/"
+        ?: "https://nutricare-main-backend.vercel.app/"
 
 android {
     namespace = "com.example.nutricare"

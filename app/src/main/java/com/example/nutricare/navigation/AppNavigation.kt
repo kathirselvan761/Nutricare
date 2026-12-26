@@ -138,7 +138,14 @@ fun AppNavigation() {
                 onNavigateToChatbot = { currentScreen = "AI_CHATBOT" },
                 onNavigateToNotifications = { currentScreen = "NOTIFICATIONS" },
                 onNavigateToMyDoctor = { currentScreen = "MY_DOCTOR" },
+                onNavigateToAIPredictions = { currentScreen = "AI_PREDICTIONS" },
                 onLogout = handleLogout
+            )
+        }
+        "AI_PREDICTIONS" -> {
+            AIPredictionScreen(
+                viewModel = patientCareViewModel,
+                onNavigateBack = { currentScreen = "DASHBOARD" }
             )
         }
         "MY_DOCTOR" -> {
