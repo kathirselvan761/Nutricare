@@ -56,6 +56,7 @@ fun AppNavigation() {
 
     var selectedDoctorId by remember { mutableStateOf<String?>(null) }
     var doctorDetailsReturnScreen by remember { mutableStateOf("ADMIN_VERIFIED") }
+    var aiPredictionsReturnScreen by remember { mutableStateOf("DASHBOARD") }
     var selectedAssignedPatientId by remember { mutableStateOf<String?>(null) }
     var assignPreselectDoctorId by remember { mutableStateOf<String?>(null) }
     var assignPreselectPatientId by remember { mutableStateOf<String?>(null) }
@@ -138,14 +139,17 @@ fun AppNavigation() {
                 onNavigateToChatbot = { currentScreen = "AI_CHATBOT" },
                 onNavigateToNotifications = { currentScreen = "NOTIFICATIONS" },
                 onNavigateToMyDoctor = { currentScreen = "MY_DOCTOR" },
-                onNavigateToAIPredictions = { currentScreen = "AI_PREDICTIONS" },
+                onNavigateToAIPredictions = {
+                    aiPredictionsReturnScreen = "DASHBOARD"
+                    currentScreen = "AI_PREDICTIONS"
+                },
                 onLogout = handleLogout
             )
         }
         "AI_PREDICTIONS" -> {
             AIPredictionScreen(
                 viewModel = patientCareViewModel,
-                onNavigateBack = { currentScreen = "DASHBOARD" }
+                onNavigateBack = { currentScreen = aiPredictionsReturnScreen }
             )
         }
         "MY_DOCTOR" -> {
@@ -390,6 +394,11 @@ fun AppNavigation() {
                 onViewHealthSurvey = { currentScreen = "DOCTOR_PATIENT_HEALTH_SURVEY" },
                 onViewDietSurvey = { currentScreen = "DOCTOR_PATIENT_DIET_SURVEY" },
                 onViewFoodHistory = { currentScreen = "DOCTOR_PATIENT_FOOD_HISTORY" },
+                onOpenReviewQueue = { currentScreen = "DOCTOR_REVIEWS" },
+                onOpenAiPredictions = {
+                    aiPredictionsReturnScreen = "DOCTOR_PATIENT_DETAILS"
+                    currentScreen = "AI_PREDICTIONS"
+                },
                 onNavigateBack = { currentScreen = "DOCTOR_PATIENTS" }
             )
         }

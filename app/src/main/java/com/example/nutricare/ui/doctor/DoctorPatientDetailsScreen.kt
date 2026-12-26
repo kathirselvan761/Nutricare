@@ -30,6 +30,8 @@ fun DoctorPatientDetailsScreen(
     onViewHealthSurvey: () -> Unit,
     onViewDietSurvey: () -> Unit,
     onViewFoodHistory: () -> Unit,
+    onOpenReviewQueue: () -> Unit = {},
+    onOpenAiPredictions: () -> Unit = {},
     onNavigateBack: () -> Unit
 ) {
     LaunchedEffect(patientId) {
@@ -173,6 +175,16 @@ fun DoctorPatientDetailsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
+                DashboardActionCard(
+                    title = "Review & Approve Recommendations",
+                    description = "Open the Clinician Review Queue to view, edit notes, approve, modify, or reject educational nutrition evaluations.",
+                    icon = Icons.Default.List,
+                    containerColor = Color.White,
+                    onClick = onOpenReviewQueue
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -187,13 +199,27 @@ fun DoctorPatientDetailsScreen(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Live patient ML predictions are disabled (clinical_use_allowed = false). " +
+                            text = "Live patient ML predictions remain disabled (clinical_use_allowed = false). " +
                                 "Models remain under clinical validation; health_trend requires leakage audit " +
                                 "and dietary_compliance requires multi-week history.",
                             fontSize = 12.sp,
                             color = Color(0xFF5D4037),
                             lineHeight = 16.sp
                         )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = onOpenAiPredictions,
+                            colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Open Research AI Models (3/3)",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+                        }
                     }
                 }
             }

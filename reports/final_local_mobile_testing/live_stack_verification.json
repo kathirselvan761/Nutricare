@@ -1,0 +1,275 @@
+{
+  "timestamp_utc": "2026-12-24T14:35:32.086472+00:00",
+  "run_id": "80b2f010",
+  "checks": [
+    {
+      "name": "backend_health",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "body": {
+          "status": "healthy",
+          "database": "connected"
+        }
+      }
+    },
+    {
+      "name": "unauth_ml_status_401",
+      "status": "PASS",
+      "detail": {
+        "code": 401
+      }
+    },
+    {
+      "name": "patient_register",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "has_token": true
+      }
+    },
+    {
+      "name": "patient_duplicate_register_rejected",
+      "status": "PASS",
+      "detail": {
+        "code": 409
+      }
+    },
+    {
+      "name": "patient_invalid_login_rejected",
+      "status": "PASS",
+      "detail": {
+        "code": 401
+      }
+    },
+    {
+      "name": "patient_login",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "patient_profile_me",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "health_survey_create",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "health_survey_get",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "diet_survey_create",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "indian_food_logs_17_items",
+      "status": "PASS",
+      "detail": {
+        "logged": 17,
+        "total": 17
+      }
+    },
+    {
+      "name": "nutrition_supported_diseases",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "count": 13
+      }
+    },
+    {
+      "name": "nutrition_explain_disease",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "nutrition_food_alternatives",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "nutrition_generate_meal_plan",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "ml_status_authenticated",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "loaded_models": 3,
+        "research_proxy_enabled": true,
+        "clinical_use_allowed": false
+      }
+    },
+    {
+      "name": "ml_model_meta_food_recommendation",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "ml_model_meta_dietary_compliance",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "ml_model_meta_health_trend",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "ml_predict_food_synthetic",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "prediction": 0,
+        "prob": null
+      }
+    },
+    {
+      "name": "ml_predict_compliance_synthetic",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "prediction": 0.7203991670914456
+      }
+    },
+    {
+      "name": "ml_predict_health_synthetic",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "prediction": 2
+      }
+    },
+    {
+      "name": "ml_predict_all_synthetic",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "keys": [
+          "project",
+          "status",
+          "mode",
+          "clinical_use_allowed",
+          "patient_consumption_allowed",
+          "food_recommendation",
+          "dietary_compliance",
+          "health_trend",
+          "live_patient_ml_predictions_allowed"
+        ]
+      }
+    },
+    {
+      "name": "chatbot_create_session",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "has_session_id": true
+      }
+    },
+    {
+      "name": "chatbot_message_en",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "source": null,
+        "reply_len": 140
+      }
+    },
+    {
+      "name": "chatbot_message_ta",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "source": null,
+        "reply_len": 140
+      }
+    },
+    {
+      "name": "chatbot_message_tanglish",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "source": null,
+        "reply_len": 140
+      }
+    },
+    {
+      "name": "chatbot_history_persisted",
+      "status": "PASS",
+      "detail": {
+        "code": 200,
+        "message_count": 6
+      }
+    },
+    {
+      "name": "notifications_preferences_get",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "notifications_create",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "notifications_mark_read",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "doctor_register",
+      "status": "PASS",
+      "detail": {
+        "code": 200
+      }
+    },
+    {
+      "name": "doctor_pending_login_blocked",
+      "status": "PASS",
+      "detail": {
+        "code": 403
+      }
+    }
+  ],
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0
+  }
+}

@@ -1,0 +1,376 @@
+﻿{
+    "account":  "mindmatrix.gobi@gmail.com",
+    "destination_path":  "My Drive/NutriCare AI/Application Screenshots/",
+    "destination_folder_id":  "1qB31fl3L-r_TfFcMJcZwV_CKpRFa3gTR",
+    "folder_url":  "https://drive.google.com/drive/folders/1qB31fl3L-r_TfFcMJcZwV_CKpRFa3gTR",
+    "total_files_processed":  36,
+    "total_png_captured":  34,
+    "total_png_uploaded_verified":  34,
+    "total_uploaded_verified":  36,
+    "total_uploaded_unverified":  0,
+    "total_skipped_duplicates":  0,
+    "total_failed":  0,
+    "permissions_raw":  "[{\"emailAddress\":\"mindmatrix.gobi@gmail.com\",\"id\":\"03015068721735453025\",\"role\":\"owner\",\"type\":\"user\"}]",
+    "files":  [
+                  {
+                      "folder":  "(root)",
+                      "name":  "README.md",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "12ILcB2THuX8pRf_ijbnWGOKe6k1RjKVa",
+                      "local_size":  397,
+                      "drive_size":  397,
+                      "local_md5":  "5c792474100add6ade5af44d4969cff0",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "(root)",
+                      "name":  "Screenshot_Gallery.html",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1AOpZzhJB-wLZfMTbjqpizAf-M_nQnPVb",
+                      "local_size":  14208,
+                      "drive_size":  14208,
+                      "local_md5":  "048104205a66081b7046e039453e9cd3",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "01_Authentication",
+                      "name":  "02_Welcome_Screen.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "15Y4z6JlFKO2j-kawkGsWVP66w6YCkRJ6",
+                      "local_size":  98591,
+                      "drive_size":  98591,
+                      "local_md5":  "e375d03426b15ba8f168dafa4a154f8a",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "01_Authentication",
+                      "name":  "03_Login_Screen.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1COv_6zUJKE9D5-pMMxN_ZhUzcrUJkuay",
+                      "local_size":  122887,
+                      "drive_size":  122887,
+                      "local_md5":  "16a7ca4fcfd38e887cdb554340412df1",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "01_Authentication",
+                      "name":  "04_Patient_Signup.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1Yvs5ghIKS8oO8Yzrrs_aCVK0d6-mIKGE",
+                      "local_size":  127576,
+                      "drive_size":  127576,
+                      "local_md5":  "109d46b596877a030f1d5ec984edf95b",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "01_Authentication",
+                      "name":  "05_Doctor_Signup.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1LdszQoeJdgijPznXjLuujNAaUqrY1agD",
+                      "local_size":  161791,
+                      "drive_size":  161791,
+                      "local_md5":  "2b59a6dc3b7f04853695fb008017a16b",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "02_Patient",
+                      "name":  "07_Patient_Dashboard.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1VGJWuS5ELVsdY4QF37BMtiabM4v-XONM",
+                      "local_size":  175438,
+                      "drive_size":  175438,
+                      "local_md5":  "666f7d165c77023ac5c89515e29ce28f",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "02_Patient",
+                      "name":  "07b_Patient_Dashboard_Modules.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1i5hkVkygDz2r1gZGjWP0jg8x010jjaDI",
+                      "local_size":  192490,
+                      "drive_size":  192490,
+                      "local_md5":  "671c2bf3bbdf5112aa1fb024341846c2",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "02_Patient",
+                      "name":  "08_Patient_My_Doctor.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1wSFDtcf8w5wFekdaVqV2r85ZVnL9pqTz",
+                      "local_size":  70092,
+                      "drive_size":  70092,
+                      "local_md5":  "08b55f661fa8e9c72bc690a146f8ffd3",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "03_Health_Survey",
+                      "name":  "09_Health_Survey.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "11Y7EY6ryBrCBGmYYQcUEUHs1NkAOD_16",
+                      "local_size":  148780,
+                      "drive_size":  148780,
+                      "local_md5":  "5277596aa5bc8bba0c1856097170053e",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "03_Health_Survey",
+                      "name":  "11_Dietary_Preferences.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1WMYvVxqyO2gaCzzwUsiHVSg-hxZO5L5C",
+                      "local_size":  166859,
+                      "drive_size":  166859,
+                      "local_md5":  "fab74672965ff1aa6b6b8220fbb22fb6",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "14_Doctor_Dashboard.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1YgIdlhg7Lj1fisRwArn5WFiF0GqmHeBk",
+                      "local_size":  152530,
+                      "drive_size":  152530,
+                      "local_md5":  "3dbc07db2de2f610d70b0583330ed10f",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "14a_Doctor_Login.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1k9qNlr_lOc3nbfUzV-b0g62brktpVRiB",
+                      "local_size":  96884,
+                      "drive_size":  96884,
+                      "local_md5":  "6ce4b5834d2351f6007899f48cd3657a",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "15_Doctor_Approval_Pending.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1mzh2ImzHwsYEEjZYSSSTe8Pqt-RJueyF",
+                      "local_size":  97448,
+                      "drive_size":  97448,
+                      "local_md5":  "a6da92c150d6c8bb6dbf9f7f53134798",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "19_Assigned_Patients.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1TtUIFOScw2SPT0koGsSfXbV5C6UKFnQb",
+                      "local_size":  54837,
+                      "drive_size":  54837,
+                      "local_md5":  "f83607370e33e425ca87f782c3b7cf88",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "20_Patient_Health_Details.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1g9VuA-Hvl749Qsq1LMK2HQmT0cvbGn7S",
+                      "local_size":  173843,
+                      "drive_size":  173843,
+                      "local_md5":  "a394f32d2770fe328060688e2173b9e8",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "20b_Doctor_Review_Queue.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1GI61t8Fa4X7PKGdcBIWQ0gyzwvclfYqM",
+                      "local_size":  220919,
+                      "drive_size":  220919,
+                      "local_md5":  "1a5abe98fb5cbe5f5960479ff432f19a",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "04_Doctor",
+                      "name":  "20c_Doctor_Review_History.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1afuFt1vcU28ndOFHKwRVCN5YRJJdlkw2",
+                      "local_size":  62183,
+                      "drive_size":  62183,
+                      "local_md5":  "64622f8cbedabb47ec14b9fc44978bf3",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "05_Admin",
+                      "name":  "16_Admin_Approval.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "13POHKXW96DG30KD-szObxPCy7yBF9QXB",
+                      "local_size":  189506,
+                      "drive_size":  189506,
+                      "local_md5":  "7feb38e67895a5c67355ec0ad4e9559a",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "05_Admin",
+                      "name":  "16a_Admin_Login.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1Qu6fhNDSpBdnJyjAnom7ZLjVbdnYHn-B",
+                      "local_size":  90390,
+                      "drive_size":  90390,
+                      "local_md5":  "6ca1de5bc6a635c451156cf97f90a97b",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "05_Admin",
+                      "name":  "17_Doctor_List_Details.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1PBmoLuiacr4vjj1IkUasHgLNmgHz2_Lx",
+                      "local_size":  124816,
+                      "drive_size":  124816,
+                      "local_md5":  "bbd7daadfc1bcdd2021f33a9cca50006",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "06_ML_Predictions",
+                      "name":  "21_Food_Recommendation_and_22_Compliance.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1ZFx2GvOhzcLtGa_ATw8qt7J6LWjg6LCM",
+                      "local_size":  206111,
+                      "drive_size":  206111,
+                      "local_md5":  "7392e4d173c2771323daa64833660f60",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "06_ML_Predictions",
+                      "name":  "21a_ML_Models_Status.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1mc5PvBKuwbH3h9r1p-Av4iTP5CBinF7r",
+                      "local_size":  207865,
+                      "drive_size":  207865,
+                      "local_md5":  "d79e8964666cd9848bf479efb3cc09de",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "06_ML_Predictions",
+                      "name":  "23_Health_Trend_Prediction.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1o3IUEMPvobXnuyy9xkVgpSrXQqb1yTXP",
+                      "local_size":  218181,
+                      "drive_size":  218181,
+                      "local_md5":  "c37f691c0601da3a2337c338ddba4708",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "07_Diet_Recommendations",
+                      "name":  "24_ML_Prediction_Explanation.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1pX5lkyrrOckqyEMjxnDT9_Ba0igwnZkk",
+                      "local_size":  192518,
+                      "drive_size":  192518,
+                      "local_md5":  "6b5286a01e00f623565b25e0a0cb8307",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "07_Diet_Recommendations",
+                      "name":  "25_Daily_Meal_Plan.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1aEE0al3fg-zSu14xXyndmbDUwFBtuI4y",
+                      "local_size":  182555,
+                      "drive_size":  182555,
+                      "local_md5":  "38460ca91ada3ea7dd9274f02dfe84f5",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "07_Diet_Recommendations",
+                      "name":  "25b_Meal_Plan_Reviews.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1maaBvSomN9RXeLAgH83o19qY0ZbZQweE",
+                      "local_size":  179001,
+                      "drive_size":  179001,
+                      "local_md5":  "bfb1112047daa8ec40cffb628d1c0255",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "07_Diet_Recommendations",
+                      "name":  "30_Nutrition_Details.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1tVVA96aFZqHDFmGEcILlGrRn2LkODg68",
+                      "local_size":  201982,
+                      "drive_size":  201982,
+                      "local_md5":  "b3e7e339930fda6ebbee083edbe62d56",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "07_Diet_Recommendations",
+                      "name":  "30b_Daily_Progress_Tracking.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1jpSrzNxNR7tb16G-72xV44w7pEs-08eS",
+                      "local_size":  121168,
+                      "drive_size":  121168,
+                      "local_md5":  "f777527fbdb00472d8a338e69ecbb5ea",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "08_AI_Chatbot",
+                      "name":  "31_AI_Chatbot.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1eWBuKOH69gDu-CsMEfQq64I4A-LU2iDj",
+                      "local_size":  78071,
+                      "drive_size":  78071,
+                      "local_md5":  "05259e5cdbf06ce9f90df17053b3caa0",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "08_AI_Chatbot",
+                      "name":  "32_Chatbot_Conversation_History.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1kB_6sLfQqTwxlh-4CIM1Xv805EE7GTza",
+                      "local_size":  113517,
+                      "drive_size":  113517,
+                      "local_md5":  "50d23493323a6a3c740828a588069b95",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "08_AI_Chatbot",
+                      "name":  "33_Chatbot_Tamil_Response.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1T26_KQavwFpnhv5SlWZ8H85cWrUVwMW1",
+                      "local_size":  262011,
+                      "drive_size":  262011,
+                      "local_md5":  "160e1bcc60714aba8a97f6d5174fa310",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "09_Notifications",
+                      "name":  "34_Notification_Reminders.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1vY23AFHrATzZU5uuy2dMhqLB_SLArtYS",
+                      "local_size":  171489,
+                      "drive_size":  171489,
+                      "local_md5":  "ca4d51199db1a6593b978ab95bdb60d7",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "09_Notifications",
+                      "name":  "35_Notification_Preferences.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "13_t1Po9TDv0ZadBdU83Fnf6cwn7q75yD",
+                      "local_size":  204191,
+                      "drive_size":  204191,
+                      "local_md5":  "58f894bfbb1c960286ed8ec3c7633875",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "11_Error_Handling",
+                      "name":  "39_Invalid_Login_Error.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1zLcADO-hBUFIziYzkbhyA7lpxp0OcEqc",
+                      "local_size":  139984,
+                      "drive_size":  139984,
+                      "local_md5":  "f145d92bfbcece6d9d116302a4c38b4a",
+                      "drive_md5":  null
+                  },
+                  {
+                      "folder":  "12_Final_Application",
+                      "name":  "40_Final_Dashboard.png",
+                      "status":  "UPLOADED_VERIFIED",
+                      "drive_id":  "1Tr5l78dRjTskgoTdldqvGULkS_Bk55Ox",
+                      "local_size":  175438,
+                      "drive_size":  175438,
+                      "local_md5":  "666f7d165c77023ac5c89515e29ce28f",
+                      "drive_md5":  null
+                  }
+              ]
+}

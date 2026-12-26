@@ -177,6 +177,86 @@ fun DietPlanAndAnalysisScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            // Highlighted Top Summary: Latest Doctor-Approved or Modification-Requested Recommendation
+            val approvedReview = state.reviews.firstOrNull {
+                it.approvalState.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true)
+            } ?: state.reviews.firstOrNull {
+                it.approvalState.equals("MODIFICATION_REQUESTED", ignoreCase = true)
+            }
+            if (approvedReview != null) {
+                val isApproved = approvedReview.approvalState.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true)
+                val matchedAnalysis = state.analyses.firstOrNull { it.id == approvedReview.analysisId }
+                    ?: state.analyses.firstOrNull()
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isApproved) Color(0xFFE8F5E9) else Color(0xFFFFF8E1)
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = if (isApproved)
+                                "DOCTOR APPROVED — REGULAR EDUCATIONAL PLAN"
+                            else
+                                "DOCTOR REQUESTED MODIFICATIONS",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp,
+                            color = if (isApproved) Color(0xFF1B5E20) else Color(0xFFE65100)
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Ticket ${approvedReview.id.take(8)} • ${approvedReview.approvalState}",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = DarkGreen
+                        )
+                        approvedReview.decision?.let { dec ->
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Doctor Notes: ${dec.clinicalNotes}",
+                                fontSize = 13.sp,
+                                color = Color(0xFF1F2D24)
+                            )
+                            if (dec.requestedModifications.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Modifications: ${dec.requestedModifications.joinToString("; ")}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF1565C0)
+                                )
+                            }
+                        }
+                        if (matchedAnalysis != null && matchedAnalysis.actions.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Reviewed Food Recommendations (${matchedAnalysis.actions.size}):",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                color = DarkGreen
+                            )
+                            matchedAnalysis.actions.forEach { act ->
+                                Text(
+                                    text = "• ${act.foodName}: ${act.recommendedAction}",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF263238),
+                                    modifier = Modifier.padding(vertical = 1.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Educational prototype only (clinical_use_allowed = false).",
+                            fontSize = 10.sp,
+                            color = Color.Gray
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+            }
+
             // Section 2: Trigger Complete Analysis + Daily/Weekly Educational Plan
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -229,8 +309,9 @@ fun DietPlanAndAnalysisScreen(
                 }
             }
 
-            // Section 4: Educational Meal Plans
-            val latestPlan = state.mealPlans.firstOrNull()
+            // Section 4: Educational Meal Plans (prefer latest doctor-released plan)
+            val latestPlan = state.mealPlans.firstOrNull { it.patientReleaseAllowed }
+                ?: state.mealPlans.firstOrNull()
             if (latestPlan != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Educational ${latestPlan.planScope.uppercase()} Meal Plan", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
@@ -273,6 +354,22 @@ fun DietPlanAndAnalysisScreen(
                         colors = CardDefaults.cardColors(containerColor = Color.White)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
+                            val isApproved = rev.approvalState.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true)
+                            if (isApproved) {
+                                Surface(
+                                    color = Color(0xFFE8F5E9),
+                                    shape = RoundedCornerShape(8.dp),
+                                    modifier = Modifier.padding(bottom = 6.dp)
+                                ) {
+                                    Text(
+                                        text = "DOCTOR APPROVED — EDUCATIONAL REGULAR PLAN",
+                                        color = Color(0xFF1B5E20),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
                             Text("Ticket ${rev.id.take(8)} — ${rev.approvalState}", fontWeight = FontWeight.Bold, color = DarkGreen)
                             Text(
                                 text = "Pending Actions: ${rev.pendingActionCount} • Blocked Foods: ${rev.blockedFoodCount} • Clinical Use Allowed: ${rev.clinicalUseAllowed}",

@@ -1,0 +1,18 @@
+{
+  "steps": [
+    {
+      "step": "dashboard_screen",
+      "status": "FAIL",
+      "detail": ""
+    },
+    {
+      "step": "ai_predictions_opened",
+      "status": "FAIL",
+      "detail": "loaded_models_line=[]"
+    }
+  ],
+  "screenshots": [
+    "D:\\AndroidStudioProjects\\Nutricare\\reports\\final_local_mobile_testing\\screenshots\\05_dashboard.png",
+    "D:\\AndroidStudioProjects\\Nutricare\\reports\\final_local_mobile_testing\\screenshots\\06_ai_predictions_before.png"
+  ]
+}

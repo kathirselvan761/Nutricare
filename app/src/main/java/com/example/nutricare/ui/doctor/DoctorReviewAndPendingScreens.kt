@@ -87,6 +87,7 @@ fun DoctorReviewQueueScreen(
 ) {
     var showHistory by remember { mutableStateOf(false) }
     var notesInput by remember { mutableStateOf("") }
+    var modificationsInput by remember { mutableStateOf("") }
     var selectedTicketId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -196,10 +197,47 @@ fun DoctorReviewQueueScreen(
                         } ?: run {
                             Spacer(modifier = Modifier.height(8.dp))
                             if (selectedTicketId == req.id) {
+                                val foodData = viewModel.selectedPatientFoodAnalysis
+                                val matchedAnalysis = foodData?.analyses?.firstOrNull { it.id == req.analysisId }
+                                    ?: foodData?.analyses?.firstOrNull()
+                                if (matchedAnalysis != null && matchedAnalysis.actions.isNotEmpty()) {
+                                    Surface(
+                                        color = Color(0xFFF1F8E9),
+                                        shape = RoundedCornerShape(10.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Text(
+                                                "Patient Food Recommendations (${matchedAnalysis.actions.size})",
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 12.sp,
+                                                color = DarkGreen
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            matchedAnalysis.actions.forEach { act ->
+                                                Text(
+                                                    text = "• ${act.foodName}: ${act.recommendedAction}" +
+                                                        (act.reason?.takeIf { it.isNotBlank() }?.let { " — $it" } ?: ""),
+                                                    fontSize = 11.5.sp,
+                                                    color = Color(0xFF2E3B32),
+                                                    modifier = Modifier.padding(vertical = 1.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 OutlinedTextField(
                                     value = notesInput,
                                     onValueChange = { notesInput = it },
                                     label = { Text("Clinical Review Notes") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                OutlinedTextField(
+                                    value = modificationsInput,
+                                    onValueChange = { modificationsInput = it },
+                                    label = { Text("Edited Food Modifications (comma-separated)") },
+                                    placeholder = { Text("e.g. Reduce white rice to 100g, add extra sambar") },
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
@@ -211,11 +249,16 @@ fun DoctorReviewQueueScreen(
                                     ) { Text("Approve", fontSize = 12.sp) }
                                     OutlinedButton(
                                         onClick = {
+                                            val mods = modificationsInput
+                                                .split(",")
+                                                .map { it.trim() }
+                                                .filter { it.isNotEmpty() }
+                                                .ifEmpty { listOf("Adjust portion or verify lab values") }
                                             viewModel.submitReviewDecision(
                                                 req.id,
                                                 "request_modification",
                                                 notesInput,
-                                                listOf("Adjust portion or verify lab values")
+                                                mods
                                             )
                                         },
                                         modifier = Modifier.weight(1f)
@@ -230,6 +273,8 @@ fun DoctorReviewQueueScreen(
                                     onClick = {
                                         selectedTicketId = req.id
                                         notesInput = "Educational plan verified for assigned patient discussion."
+                                        modificationsInput = ""
+                                        viewModel.loadPatientFoodAnalysis(req.patientId)
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = DarkGreen)
                                 ) {

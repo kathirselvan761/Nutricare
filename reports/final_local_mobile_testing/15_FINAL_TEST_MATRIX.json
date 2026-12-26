@@ -1,0 +1,53 @@
+{
+  "timestamp_utc": "2026-12-24T14:36:00Z",
+  "mode": "strict_local_development",
+  "device": {
+    "model": "A001T",
+    "product": "GalaxianIND",
+    "serial": "00257665J003095",
+    "android_api": 36
+  },
+  "apk": {
+    "application_id": "com.example.nutricare",
+    "build_type": "debug",
+    "base_url": "http://127.0.0.1:8011/",
+    "path": "D:\\AndroidStudioProjects\\Nutricare\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+    "size_bytes": 20706824,
+    "sha256": "4B7835BB55FA1E08B74C00138B2830D9939C2A1EBB72A35DA538909FCAEB7C9D"
+  },
+  "test_suites": {
+    "android_unit_tests": { "status": "PASS", "passed": 36, "failed": 0, "skipped": 0 },
+    "backend_pytest": { "status": "PASS", "passed": 82, "failed": 0, "skipped": 0 },
+    "chatbot_pytest": { "status": "PASS", "passed": 2223, "failed": 0, "skipped": 0 },
+    "ml_middleware_security_53C": { "status": "PASS", "passed": 35, "failed": 0 },
+    "ml_error_privacy_53D": { "status": "PASS", "passed": 16, "failed": 0 },
+    "live_e2e_api_stack": { "status": "PASS", "passed": 33, "failed": 0 },
+    "physical_device_example_instrumented": { "status": "PASS", "passed": 1, "failed": 0 },
+    "physical_device_chatbot_ui_component": { "status": "PASS", "passed": 1, "failed": 0 }
+  },
+  "acceptance_criteria": {
+    "local_postgresql_connected": "PASS",
+    "main_backend_healthy": "PASS",
+    "chatbot_service_ready": "PASS",
+    "all_three_ml_models_loaded": "PASS",
+    "synthetic_ml_inference_valid": "PASS",
+    "nutrition_service_ready": "PASS",
+    "android_apk_built": "PASS",
+    "apk_installed_on_nothing_phone": "PASS",
+    "patient_registration": "PASS",
+    "patient_login": "PASS",
+    "survey_submission": "PASS",
+    "indian_food_logging_17_items": "PASS",
+    "supported_recommendation_workflows": "PASS",
+    "chatbot_english": "PASS",
+    "chatbot_tamil": "PASS",
+    "chatbot_tanglish": "PASS",
+    "chatbot_history_persists": "PASS",
+    "doctor_registration_and_pending_gate": "PASS",
+    "notifications_api_crud": "PASS",
+    "security_restrictions_enforced": "PASS",
+    "clinical_deployment": "INTENTIONALLY DISABLED",
+    "patient_facing_rag": "INTENTIONALLY DISABLED",
+    "live_patient_ml_predictions": "INTENTIONALLY DISABLED"
+  }
+}
