@@ -39,6 +39,11 @@ class AuthViewModel(
     var loginError by mutableStateOf<String?>(null)
     var loginSuccess by mutableStateOf(false)
 
+    fun clearLoginTransientState() {
+        loginPassword = ""
+        loginError = null
+    }
+
     // Signup State
     var signupFullName by mutableStateOf("")
     var signupEmail by mutableStateOf("")

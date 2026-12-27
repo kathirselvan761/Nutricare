@@ -32,6 +32,11 @@ class AdminAuthViewModel(
     var overview by mutableStateOf<AdminOverviewResponse?>(null)
         private set
 
+    fun clearLoginTransientState() {
+        passwordInput = ""
+        errorMessage = null
+    }
+
     fun hasAdminSession(): Boolean = adminRepository?.hasAdminSession() == true
 
     fun login(onSuccess: () -> Unit) {

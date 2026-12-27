@@ -74,6 +74,17 @@ fun AppNavigation() {
     }
     var showForgotPassword by remember { mutableStateOf(false) }
 
+    val switchLoginRole: (com.example.nutricare.ui.auth.LoginUserType) -> Unit = { targetType ->
+        authViewModel.clearLoginTransientState()
+        doctorPortalViewModel.clearLoginTransientState()
+        adminAuthViewModel.clearLoginTransientState()
+        currentScreen = when (targetType) {
+            com.example.nutricare.ui.auth.LoginUserType.PATIENT -> "LOGIN"
+            com.example.nutricare.ui.auth.LoginUserType.DOCTOR -> "DOCTOR_LOGIN"
+            com.example.nutricare.ui.auth.LoginUserType.ADMIN -> "ADMIN_LOGIN"
+        }
+    }
+
     val handleLogout = {
         authViewModel.logout {
             dashboardViewModel.clearProfile()
@@ -97,9 +108,7 @@ fun AppNavigation() {
                 },
                 onNavigateToSignup = { currentScreen = "SIGNUP" },
                 onForgotPasswordClick = { showForgotPassword = true },
-                onNavigateToAdminLogin = { currentScreen = "ADMIN_LOGIN" },
-                onNavigateToDoctorRegister = { currentScreen = "DOCTOR_REGISTER" },
-                onNavigateToDoctorLogin = { currentScreen = "DOCTOR_LOGIN" }
+                onSelectUserType = switchLoginRole
             )
             if (showForgotPassword) {
                 ForgotPasswordDialog(
@@ -234,7 +243,11 @@ fun AppNavigation() {
             AdminLoginScreen(
                 viewModel = adminAuthViewModel,
                 onLoginSuccess = { currentScreen = "ADMIN_VERIFIED" },
-                onNavigateBack = { currentScreen = "LOGIN" }
+                onNavigateBack = {
+                    adminAuthViewModel.clearLoginTransientState()
+                    currentScreen = "LOGIN"
+                },
+                onSelectUserType = switchLoginRole
             )
         }
         "ADMIN_VERIFIED" -> {
@@ -342,9 +355,10 @@ fun AppNavigation() {
                     currentScreen = "DOCTOR_REGISTER"
                 },
                 onNavigateBack = {
-                    doctorPortalViewModel.clearPendingApprovalState()
+                    doctorPortalViewModel.clearLoginTransientState()
                     currentScreen = "LOGIN"
-                }
+                },
+                onSelectUserType = switchLoginRole
             )
         }
         "DOCTOR_PENDING_APPROVAL" -> {

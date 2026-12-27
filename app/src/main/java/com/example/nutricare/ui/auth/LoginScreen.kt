@@ -25,9 +25,7 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onNavigateToSignup: () -> Unit,
     onForgotPasswordClick: () -> Unit,
-    onNavigateToAdminLogin: () -> Unit = {},
-    onNavigateToDoctorRegister: () -> Unit = {},
-    onNavigateToDoctorLogin: () -> Unit = {}
+    onSelectUserType: (LoginUserType) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -84,6 +82,13 @@ fun LoginScreen(
                 modifier = Modifier.padding(bottom = 8.dp)
             )
         }
+
+        UserTypeSelector(
+            selectedType = LoginUserType.PATIENT,
+            onSelectUserType = onSelectUserType
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
             text = "Email Address",
@@ -178,54 +183,6 @@ fun LoginScreen(
             shape = RoundedCornerShape(28.dp)
         ) {
             Text("Create Account", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(
-                onClick = onNavigateToDoctorLogin,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = "Doctor Portal",
-                    color = DarkGreen,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-            TextButton(
-                onClick = onNavigateToDoctorRegister,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = "Register Doctor",
-                    color = DarkGreen,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-            TextButton(
-                onClick = onNavigateToAdminLogin,
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = "Admin Portal",
-                    color = DarkGreen,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))

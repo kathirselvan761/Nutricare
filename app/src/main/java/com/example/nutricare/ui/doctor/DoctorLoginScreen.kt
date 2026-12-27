@@ -18,6 +18,8 @@ import com.example.nutricare.AppLogo
 import com.example.nutricare.BadgeBg
 import com.example.nutricare.DarkGreen
 import com.example.nutricare.LightGreenBg
+import com.example.nutricare.ui.auth.LoginUserType
+import com.example.nutricare.ui.auth.UserTypeSelector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +28,8 @@ fun DoctorLoginScreen(
     onLoginSuccess: () -> Unit,
     onPendingApproval: (String?) -> Unit = {},
     onNavigateToRegister: () -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onSelectUserType: (LoginUserType) -> Unit = {}
 ) {
     Scaffold(
         containerColor = LightGreenBg,
@@ -98,6 +101,13 @@ fun DoctorLoginScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
+
+            UserTypeSelector(
+                selectedType = LoginUserType.DOCTOR,
+                onSelectUserType = onSelectUserType
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
 
             Text(text = "Doctor Email", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DarkGreen)
             Spacer(modifier = Modifier.height(8.dp))

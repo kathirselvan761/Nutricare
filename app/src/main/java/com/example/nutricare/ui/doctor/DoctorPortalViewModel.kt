@@ -57,6 +57,12 @@ class DoctorPortalViewModel(
 
     private var dashboardJob: Job? = null
 
+    fun clearLoginTransientState() {
+        passwordInput = ""
+        errorMessage = null
+        pendingApprovalEmail = null
+    }
+
     fun hasDoctorSession(): Boolean = doctorRepository?.hasDoctorSession() == true
 
     fun clearPendingApprovalState() {

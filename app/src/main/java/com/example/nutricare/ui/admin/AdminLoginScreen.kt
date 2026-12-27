@@ -18,13 +18,16 @@ import com.example.nutricare.AppLogo
 import com.example.nutricare.BadgeBg
 import com.example.nutricare.DarkGreen
 import com.example.nutricare.LightGreenBg
+import com.example.nutricare.ui.auth.LoginUserType
+import com.example.nutricare.ui.auth.UserTypeSelector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminLoginScreen(
     viewModel: AdminAuthViewModel,
     onLoginSuccess: () -> Unit,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onSelectUserType: (LoginUserType) -> Unit = {}
 ) {
     Scaffold(
         containerColor = LightGreenBg,
@@ -102,6 +105,13 @@ fun AdminLoginScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
             }
+
+            UserTypeSelector(
+                selectedType = LoginUserType.ADMIN,
+                onSelectUserType = onSelectUserType
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "Admin Email",
