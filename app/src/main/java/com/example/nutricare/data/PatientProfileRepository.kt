@@ -1,10 +1,14 @@
 package com.example.nutricare.data
 
+import com.example.nutricare.data.remote.ChangePasswordRequest
 import com.example.nutricare.data.remote.PatientApiService
+import com.example.nutricare.data.remote.PatientPhoneUpdateRequest
 import com.example.nutricare.data.remote.PatientProfileResponse
 import com.example.nutricare.data.remote.PatientProfileUpdateRequest
 import com.example.nutricare.data.remote.PatientRecommendationResponse
 import com.example.nutricare.data.remote.SafeLogger
+import com.example.nutricare.data.remote.SessionRevokeResponse
+import com.google.gson.JsonParser
 import com.google.gson.JsonParseException
 import retrofit2.Response
 import java.io.IOException
@@ -30,6 +34,28 @@ class PatientProfileRepository(
                 PatientProfileUpdateRequest(
                     fullName = fullName,
                     phoneNumber = phoneNumber
+                )
+            )
+        }
+    }
+
+    suspend fun updatePhoneNumber(phoneNumber: String): Result<PatientProfileResponse> {
+        return executeCall {
+            apiService.updateMyPhoneNumber(PatientPhoneUpdateRequest(phoneNumber = phoneNumber))
+        }
+    }
+
+    suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmNewPassword: String
+    ): Result<SessionRevokeResponse> {
+        return executeCall {
+            apiService.changePassword(
+                ChangePasswordRequest(
+                    currentPassword = currentPassword,
+                    newPassword = newPassword,
+                    confirmNewPassword = confirmNewPassword
                 )
             )
         }
@@ -83,12 +109,32 @@ class PatientProfileRepository(
         val code = response.code()
         val url = response.raw().request.url.toString()
         SafeLogger.e("PatientProfile HTTP error | url=$url | status=$code | reachedServer=true")
+        val detail = extractDetail(response.errorBody()?.string())
         val message = when (code) {
-            401 -> "Your session has expired or is missing (HTTP 401). Please restart the app."
-            404 -> "Patient profile not found (HTTP 404)."
-            422 -> "Invalid profile data (HTTP 422)."
-            else -> "Server error (HTTP $code). Please try again."
+            400 -> detail ?: "Invalid request (HTTP 400)."
+            401 -> detail ?: "Your session has expired or is missing (HTTP 401). Please restart the app."
+            404 -> detail ?: "Patient profile not found (HTTP 404)."
+            409 -> detail ?: "This value is already in use by another account (HTTP 409)."
+            422 -> detail ?: "Invalid profile data (HTTP 422)."
+            else -> detail ?: "Server error (HTTP $code). Please try again."
         }
         return ApiException(code, message)
+    }
+
+    private fun extractDetail(rawBody: String?): String? {
+        if (rawBody.isNullOrBlank()) return null
+        return try {
+            val json = JsonParser.parseString(rawBody).asJsonObject
+            val detailElem = json.get("detail") ?: return null
+            if (detailElem.isJsonPrimitive) {
+                detailElem.asString
+            } else if (detailElem.isJsonArray && detailElem.asJsonArray.size() > 0) {
+                detailElem.asJsonArray[0].asJsonObject.get("msg")?.asString
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 }

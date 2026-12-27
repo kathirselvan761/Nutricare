@@ -86,6 +86,7 @@ fun AppNavigation() {
         "PROFILE_SETUP", "HEALTH_SURVEY", "DIET_SURVEY", "PATIENT_RECOMMENDATIONS", "DAILY_TRACKING",
         "AI_CHATBOT", "AI_FOOD_RECOMMENDATION", "AI_DIETARY_COMPLIANCE",
         "AI_HEALTH_TREND", "PROFILE", "NOTIFICATIONS" -> "DASHBOARD"
+        "PROFILE_SETTINGS" -> "PROFILE"
         "NOTIFICATION_SETTINGS" -> "NOTIFICATIONS"
         "ADMIN_AI_STATUS", "ADMIN_APPROVED_DOCTORS", "ADMIN_PATIENTS" -> "ADMIN_VERIFIED"
         "ADMIN_DOCTOR_DETAILS" -> doctorDetailsReturnScreen
@@ -216,7 +217,14 @@ fun AppNavigation() {
             ProfileScreen(
                 dashboardViewModel = dashboardViewModel,
                 onNavigateBack = { currentScreen = "DASHBOARD" },
+                onOpenProfileSettings = { currentScreen = "PROFILE_SETTINGS" },
                 onLogout = handleLogout
+            )
+        }
+        "PROFILE_SETTINGS" -> {
+            ProfileSettingsScreen(
+                dashboardViewModel = dashboardViewModel,
+                onNavigateBack = { currentScreen = "PROFILE" }
             )
         }
         "NOTIFICATIONS" -> {

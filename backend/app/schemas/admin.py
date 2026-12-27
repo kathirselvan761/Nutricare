@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, validator
 
-from app.schemas.auth import EMAIL_REGEX
+from app.schemas.validators import validate_nutricare_email
 
 
 class AdminLoginRequest(BaseModel):
@@ -13,10 +13,7 @@ class AdminLoginRequest(BaseModel):
 
     @validator("email")
     def _normalize_email(cls, v: str) -> str:
-        cleaned = v.strip().lower()
-        if not EMAIL_REGEX.match(cleaned):
-            raise ValueError("Invalid email address")
-        return cleaned
+        return validate_nutricare_email(v)
 
 
 class AdminProfileResponse(BaseModel):

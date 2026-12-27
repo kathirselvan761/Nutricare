@@ -9,13 +9,20 @@ from app.database import get_db
 from app.dependencies import (
     generate_access_token,
     get_current_patient,
+    get_current_session,
     hash_password,
     hash_token,
     verify_password,
 )
 from app.models import PatientSession, User
 from app.routers.patient import SESSION_TTL_DAYS, _build_profile_response
-from app.schemas import AuthLoginRequest, AuthRegisterRequest, AuthResponse
+from app.schemas import (
+    AuthLoginRequest,
+    AuthRegisterRequest,
+    AuthResponse,
+    ChangePasswordRequest,
+    SessionRevokeResponse,
+)
 
 router = APIRouter(
     prefix="/api/auth",
@@ -163,3 +170,48 @@ def link_anonymous_to_registered_account(
         token_type="bearer",
         profile=_build_profile_response(current_patient, db),
     )
+
+
+@router.post("/change-password", response_model=SessionRevokeResponse)
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_patient),
+    current_session: PatientSession = Depends(get_current_session),
+    db: Session = Depends(get_db),
+):
+    """Securely change the authenticated user's password and revoke other active sessions."""
+    if not current_user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password change is only available for registered accounts",
+        )
+
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        )
+
+    try:
+        now = datetime.now(timezone.utc)
+        current_user.password_hash = hash_password(payload.new_password)
+        current_user.updated_at = now
+        (
+            db.query(PatientSession)
+            .filter(
+                PatientSession.patient_id == current_user.id,
+                PatientSession.id != current_session.id,
+                PatientSession.revoked_at.is_(None),
+            )
+            .update({"revoked_at": now}, synchronize_session=False)
+        )
+        db.commit()
+        return SessionRevokeResponse(
+            message="Password updated successfully. Other active sessions have been signed out."
+        )
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to update password",
+        )

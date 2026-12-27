@@ -41,10 +41,12 @@ from app.schemas.ai_prediction import (
 from app.schemas.auth import (
     AuthLoginRequest,
     AuthRegisterRequest,
-    AuthResponse
+    AuthResponse,
+    ChangePasswordRequest,
 )
 from app.schemas.patient import (
     AnonymousPatientResponse,
+    PatientPhoneUpdateRequest,
     PatientProfileResponse,
     PatientProfileUpdate,
     SessionRevokeResponse

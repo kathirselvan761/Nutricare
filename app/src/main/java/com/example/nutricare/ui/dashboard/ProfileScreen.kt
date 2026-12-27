@@ -29,6 +29,7 @@ import java.util.Locale
 fun ProfileScreen(
     dashboardViewModel: DashboardViewModel,
     onNavigateBack: () -> Unit,
+    onOpenProfileSettings: () -> Unit = {},
     onLogout: () -> Unit
 ) {
     val user = dashboardViewModel.currentUserProfile
@@ -135,6 +136,18 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             ProfileDetailCard(
+                icon = Icons.Default.Person,
+                label = "Phone Number",
+                value = if (!user?.phoneNumber.isNullOrBlank()) {
+                    "${user?.phoneNumber} (${if (user?.phoneVerified == true) "Verified" else "Unverified"})"
+                } else {
+                    "Not added"
+                }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ProfileDetailCard(
                 icon = Icons.Default.Star,
                 label = "Member Since",
                 value = formattedDate
@@ -160,7 +173,19 @@ fun ProfileScreen(
                 value = if (user?.dietSurveyCompleted == true) "Completed" else "Not Completed"
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+
+            FilledTonalButton(
+                onClick = onOpenProfileSettings,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(25.dp)
+            ) {
+                Text("Profile Settings (Phone & Password)", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = { dashboardViewModel.logout(onLogout) },

@@ -22,6 +22,7 @@ from app.models import (
 )
 from app.schemas import (
     AnonymousPatientResponse,
+    PatientPhoneUpdateRequest,
     PatientProfileResponse,
     PatientProfileUpdate,
     PatientRecommendationMealResponse,
@@ -55,6 +56,7 @@ def _build_profile_response(patient: User, db: Session) -> PatientProfileRespons
         full_name=patient.full_name,
         email=patient.email,
         phone_number=patient.phone_number,
+        phone_verified=False,
         role=patient.role,
         is_active=bool(patient.is_active),
         created_at=patient.created_at,
@@ -117,6 +119,21 @@ def update_my_profile(
 ):
     """Update the authenticated patient's profile fields."""
     update_data = profile.dict(exclude_unset=True)
+    if "phone_number" in update_data and update_data["phone_number"] is not None:
+        duplicate_phone = (
+            db.query(User.id)
+            .filter(
+                User.phone_number == update_data["phone_number"],
+                User.id != current_patient.id,
+            )
+            .first()
+        )
+        if duplicate_phone:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This phone number is already associated with another account",
+            )
+
     for field, value in update_data.items():
         setattr(current_patient, field, value)
 
@@ -132,6 +149,41 @@ def update_my_profile(
         raise HTTPException(
             status_code=400,
             detail="Unable to update patient profile",
+        )
+
+
+@router.put("/me/phone", response_model=PatientProfileResponse)
+def update_my_phone_number(
+    payload: PatientPhoneUpdateRequest,
+    current_patient: User = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
+    """Update the authenticated patient's phone number after validation and uniqueness check."""
+    duplicate_phone = (
+        db.query(User.id)
+        .filter(
+            User.phone_number == payload.phone_number,
+            User.id != current_patient.id,
+        )
+        .first()
+    )
+    if duplicate_phone:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This phone number is already associated with another account",
+        )
+
+    current_patient.phone_number = payload.phone_number
+    current_patient.updated_at = datetime.now(timezone.utc)
+    try:
+        db.commit()
+        db.refresh(current_patient)
+        return _build_profile_response(current_patient, db)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to update phone number",
         )
 
 

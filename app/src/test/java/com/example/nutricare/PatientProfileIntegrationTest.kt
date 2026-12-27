@@ -215,8 +215,8 @@ class PatientProfileIntegrationTest {
         val vm = AuthViewModel(authRepo, sessionRepository, profileRepository)
         vm.signupFullName = "Ananya Rao"
         vm.signupEmail = "ananya@example.com"
-        vm.signupPassword = "password123"
-        vm.signupConfirmPassword = "password123"
+        vm.signupPassword = "Password123!"
+        vm.signupConfirmPassword = "Password123!"
 
         var signupDone = false
         vm.signup { signupDone = true }

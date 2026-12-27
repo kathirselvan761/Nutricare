@@ -11,6 +11,8 @@ import com.example.nutricare.data.PatientProfileRepository
 import com.example.nutricare.data.SessionRepository
 import com.example.nutricare.data.remote.PatientRecommendationResponse
 import com.example.nutricare.model.User
+import com.example.nutricare.validation.PasswordValidator
+import com.example.nutricare.validation.PhoneValidator
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -63,6 +65,23 @@ class DashboardViewModel(
     var selectedRecommendation by mutableStateOf<PatientRecommendationResponse?>(null)
         private set
 
+    // Profile Settings: Phone & Password Management
+    var phoneInput by mutableStateOf("")
+    var phoneError by mutableStateOf<String?>(null)
+    var isUpdatingPhone by mutableStateOf(false)
+    var phoneSuccessMessage by mutableStateOf<String?>(null)
+    var phoneErrorMessage by mutableStateOf<String?>(null)
+
+    var currentPasswordInput by mutableStateOf("")
+    var newPasswordInput by mutableStateOf("")
+    var confirmNewPasswordInput by mutableStateOf("")
+    var currentPasswordError by mutableStateOf<String?>(null)
+    var newPasswordErrors by mutableStateOf<List<String>>(emptyList())
+    var confirmNewPasswordError by mutableStateOf<String?>(null)
+    var isChangingPassword by mutableStateOf(false)
+    var passwordSuccessMessage by mutableStateOf<String?>(null)
+    var passwordErrorMessage by mutableStateOf<String?>(null)
+
     var isRecommendationDetailLoading by mutableStateOf(false)
         private set
 
@@ -91,11 +110,16 @@ class DashboardViewModel(
                         uid = profile.id,
                         name = profile.fullName?.ifBlank { "" } ?: "",
                         email = profile.email ?: profile.phoneNumber ?: "NutriCare Patient",
+                        phoneNumber = profile.phoneNumber,
+                        phoneVerified = profile.phoneVerified,
                         role = profile.role,
                         healthSurveyCompleted = profile.healthSurveyCompleted,
                         dietSurveyCompleted = profile.dietSurveyCompleted,
                         createdAt = parseIsoTimestamp(profile.createdAt)
                     )
+                    if (phoneInput.isBlank() && !profile.phoneNumber.isNullOrBlank()) {
+                        phoneInput = profile.phoneNumber
+                    }
                 }
             } else {
                 val ex = profileResult.exceptionOrNull()
@@ -123,6 +147,8 @@ class DashboardViewModel(
                         uid = profile.id,
                         name = profile.fullName?.ifBlank { "" } ?: "",
                         email = profile.email ?: profile.phoneNumber ?: "NutriCare Patient",
+                        phoneNumber = profile.phoneNumber,
+                        phoneVerified = profile.phoneVerified,
                         role = profile.role,
                         healthSurveyCompleted = profile.healthSurveyCompleted,
                         dietSurveyCompleted = profile.dietSurveyCompleted,
@@ -132,6 +158,121 @@ class DashboardViewModel(
                 onComplete()
             } else {
                 errorMessage = result.exceptionOrNull()?.message ?: "Failed to update profile"
+            }
+        }
+    }
+
+    fun prepareProfileSettings() {
+        phoneInput = currentUserProfile?.phoneNumber ?: ""
+        phoneError = null
+        phoneSuccessMessage = null
+        phoneErrorMessage = null
+        cancelPasswordChange()
+    }
+
+    fun cancelPhoneEdit() {
+        phoneInput = currentUserProfile?.phoneNumber ?: ""
+        phoneError = null
+        phoneErrorMessage = null
+        phoneSuccessMessage = null
+    }
+
+    fun updatePhoneNumber() {
+        if (isUpdatingPhone) return
+        val phoneRes = PhoneValidator.validateIndianMobile(phoneInput, required = true)
+        phoneError = phoneRes.errorMessage
+        phoneSuccessMessage = null
+        phoneErrorMessage = null
+        if (!phoneRes.isValid) {
+            return
+        }
+        val normalized = phoneRes.normalizedPhone ?: return
+        val profileRepo = patientProfileRepository ?: run {
+            phoneErrorMessage = "Profile client is not initialized."
+            return
+        }
+        phoneInput = normalized
+        isUpdatingPhone = true
+        viewModelScope.launch {
+            val result = profileRepo.updatePhoneNumber(normalized)
+            isUpdatingPhone = false
+            if (result.isSuccess) {
+                val profile = result.getOrNull()
+                if (profile != null) {
+                    currentUserProfile = User(
+                        uid = profile.id,
+                        name = profile.fullName?.ifBlank { "" } ?: "",
+                        email = profile.email ?: profile.phoneNumber ?: "NutriCare Patient",
+                        phoneNumber = profile.phoneNumber,
+                        phoneVerified = profile.phoneVerified,
+                        role = profile.role,
+                        healthSurveyCompleted = profile.healthSurveyCompleted,
+                        dietSurveyCompleted = profile.dietSurveyCompleted,
+                        createdAt = parseIsoTimestamp(profile.createdAt)
+                    )
+                    phoneInput = profile.phoneNumber ?: normalized
+                }
+                phoneSuccessMessage = "Phone number updated (unverified)."
+            } else {
+                phoneErrorMessage = result.exceptionOrNull()?.message ?: "Failed to update phone number."
+            }
+        }
+    }
+
+    fun cancelPasswordChange() {
+        currentPasswordInput = ""
+        newPasswordInput = ""
+        confirmNewPasswordInput = ""
+        currentPasswordError = null
+        newPasswordErrors = emptyList()
+        confirmNewPasswordError = null
+        passwordErrorMessage = null
+        passwordSuccessMessage = null
+    }
+
+    fun changePassword() {
+        if (isChangingPassword) return
+        val curErr = PasswordValidator.validateLoginPassword(currentPasswordInput)
+        val newRes = PasswordValidator.validateNewPassword(newPasswordInput)
+        val sameAsCurrentErr = if (curErr == null && newRes.isValid && newPasswordInput == currentPasswordInput) {
+            listOf("New password must be different from current password.")
+        } else {
+            emptyList()
+        }
+        val confirmErr = PasswordValidator.validateConfirmPassword(newPasswordInput, confirmNewPasswordInput)
+
+        currentPasswordError = curErr
+        newPasswordErrors = newRes.errors + sameAsCurrentErr
+        confirmNewPasswordError = confirmErr
+        passwordSuccessMessage = null
+        passwordErrorMessage = null
+
+        if (curErr != null || newPasswordErrors.isNotEmpty() || confirmErr != null) {
+            return
+        }
+
+        val profileRepo = patientProfileRepository ?: run {
+            passwordErrorMessage = "Profile client is not initialized."
+            return
+        }
+        isChangingPassword = true
+        viewModelScope.launch {
+            val result = profileRepo.changePassword(
+                currentPassword = currentPasswordInput,
+                newPassword = newPasswordInput,
+                confirmNewPassword = confirmNewPasswordInput
+            )
+            isChangingPassword = false
+            if (result.isSuccess) {
+                currentPasswordInput = ""
+                newPasswordInput = ""
+                confirmNewPasswordInput = ""
+                currentPasswordError = null
+                newPasswordErrors = emptyList()
+                confirmNewPasswordError = null
+                passwordSuccessMessage = result.getOrNull()?.message ?: "Password updated successfully."
+            } else {
+                passwordErrorMessage = result.exceptionOrNull()?.message ?: "Failed to change password."
             }
         }
     }

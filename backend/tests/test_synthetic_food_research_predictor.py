@@ -139,6 +139,58 @@ class TestSyntheticFoodResearchPredictor:
         assert hist["items"][0]["dish_name"] == "aloo gobi"
         assert hist["items"][0]["cuisine_type"] == "ambiguous"
 
+    def test_all_synthetic_profiles_validate_and_execute_real_model(
+        self, client, db_session, sample_patient
+    ):
+        from app.services.food_research_predictor import (
+            _SYNTHETIC_PROFILES,
+            build_synthetic_food_features,
+        )
+
+        _, doctor, doc_headers = _create_approved_doctor(
+            client, db_session, "all_profiles_doc@example.com"
+        )
+        _assign_patient(db_session, doctor.id, sample_patient.id)
+
+        assert "default_research_profile" in _SYNTHETIC_PROFILES
+        assert "vegetarian_weight_loss_profile" in _SYNTHETIC_PROFILES
+
+        test_cases = [
+            ("default_research_profile", "aloo gobi", "ambiguous"),
+            ("vegetarian_weight_loss_profile", "dal makhani", "north_indian"),
+        ]
+        for profile_id, dish_name, cuisine_type in test_cases:
+            features = build_synthetic_food_features(
+                dish_name=dish_name,
+                cuisine_type=cuisine_type,
+                synthetic_profile_id=profile_id,
+            )
+            assert len(features) == 28
+
+            res = client.post(
+                "/api/ai/research/food-prediction",
+                headers=doc_headers,
+                json={
+                    "patient_id": str(sample_patient.id),
+                    "synthetic_data": True,
+                    "dish_name": dish_name,
+                    "cuisine_type": cuisine_type,
+                    "synthetic_profile_id": profile_id,
+                },
+            )
+            assert res.status_code == 200, f"{profile_id} failed: {res.text}"
+            body = res.json()
+            assert body["predicted_class"] in (0, 1)
+            assert set(body["class_probabilities"].keys()) == {"0", "1"}
+            assert abs(sum(body["class_probabilities"].values()) - 1.0) < 1e-4
+
+        hist_res = client.get(
+            f"/api/doctors/patients/{sample_patient.id}/ai-research/food-predictions",
+            headers=doc_headers,
+        )
+        assert hist_res.status_code == 200
+        assert hist_res.json()["total"] == 2
+
     def test_unassigned_doctor_and_patient_cross_access_blocked(
         self, client, db_session, sample_patient, auth_headers
     ):
@@ -255,6 +307,22 @@ class TestSyntheticFoodResearchPredictor:
                     "dish_name": "aloo gobi",
                     "cuisine_type": "ambiguous",
                     "feature_overrides": {"hour_sin": 2.5},
+                },
+            ).status_code
+            == 422
+        )
+
+        # Unsupported categorical override
+        assert (
+            client.post(
+                "/api/ai/research/food-prediction",
+                headers=doc_headers,
+                json={
+                    "patient_id": str(sample_patient.id),
+                    "synthetic_data": True,
+                    "dish_name": "aloo gobi",
+                    "cuisine_type": "ambiguous",
+                    "feature_overrides": {"allergies": "invalid_allergen"},
                 },
             ).status_code
             == 422

@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, validator
 
-from app.schemas.auth import EMAIL_REGEX
+from app.schemas.validators import validate_nutricare_email, validate_nutricare_phone
 from app.schemas.diet_survey import DietSurveyResponse
 from app.schemas.health_survey import HealthSurveyResponse
 
@@ -27,10 +27,11 @@ class DoctorRegisterRequest(BaseModel):
 
     @validator("email")
     def _validate_and_normalize_email(cls, v: str) -> str:
-        cleaned = v.strip().lower()
-        if not EMAIL_REGEX.match(cleaned):
-            raise ValueError("Invalid email address")
-        return cleaned
+        return validate_nutricare_email(v)
+
+    @validator("phone_number")
+    def _validate_phone(cls, v: Optional[str]) -> Optional[str]:
+        return validate_nutricare_phone(v, required=False)
 
 
 class DoctorSummaryResponse(BaseModel):
@@ -67,10 +68,7 @@ class DoctorLoginRequest(BaseModel):
 
     @validator("email")
     def _normalize_email(cls, v: str) -> str:
-        cleaned = v.strip().lower()
-        if not EMAIL_REGEX.match(cleaned):
-            raise ValueError("Invalid email address")
-        return cleaned
+        return validate_nutricare_email(v)
 
 
 class DoctorAuthResponse(BaseModel):

@@ -48,6 +48,7 @@ def get_nutritional_engine_status(db: Session = Depends(get_db)):
 def list_verified_nutritional_foods(
     dietary_category: str | None = Query(default=None),
     meal_category: str | None = Query(default=None),
+    cuisine: str | None = Query(default=None),
     current_user: User = Depends(get_current_patient),
     db: Session = Depends(get_db),
 ):
@@ -56,6 +57,8 @@ def list_verified_nutritional_foods(
     query = db.query(NutritionalFood).filter(NutritionalFood.verification_status == "verified")
     if dietary_category:
         query = query.filter(NutritionalFood.dietary_category == dietary_category)
+    if cuisine:
+        query = query.filter(NutritionalFood.cuisine.ilike(f"%{cuisine.strip()}%"))
     foods = query.order_by(NutritionalFood.food_name.asc()).all()
     if meal_category:
         foods = [f for f in foods if meal_category in (f.meal_categories or [])]

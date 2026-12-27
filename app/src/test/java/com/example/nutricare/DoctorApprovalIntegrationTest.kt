@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -109,7 +110,7 @@ class DoctorApprovalIntegrationTest {
 
         assertEquals(1, vm.pendingDoctors.size)
         assertEquals("Dr. Asha Menon", vm.pendingDoctors[0].fullName)
-        assertEquals("/api/admin/doctors/pending", mockServer.takeRequest().path)
+        assertEquals("/api/admin/doctors/pending", mockServer.takeRequest(5, TimeUnit.SECONDS)?.path)
 
         // Load details
         mockServer.enqueue(
@@ -135,7 +136,7 @@ class DoctorApprovalIntegrationTest {
             Thread.sleep(25)
         }
         assertEquals("MED-2026-001", vm.selectedDoctor?.licenseNumber)
-        assertEquals("/api/admin/doctors/$docId", mockServer.takeRequest().path)
+        assertEquals("/api/admin/doctors/$docId", mockServer.takeRequest(5, TimeUnit.SECONDS)?.path)
 
         // Approve doctor -> updates selectedDoctor, removes from pendingDoctors, adds to approvedDoctors
         mockServer.enqueue(
@@ -165,7 +166,7 @@ class DoctorApprovalIntegrationTest {
             Thread.sleep(25)
         }
 
-        val approveReq = mockServer.takeRequest()
+        val approveReq = mockServer.takeRequest(5, TimeUnit.SECONDS)!!
         assertEquals("POST", approveReq.method)
         assertEquals("/api/admin/doctors/$docId/approve", approveReq.path)
         assertEquals("Bearer admin_bearer_tok", approveReq.getHeader("Authorization"))
@@ -220,22 +221,23 @@ class DoctorApprovalIntegrationTest {
         )
 
         val vm = DoctorRegistrationViewModel(doctorRepository)
-        vm.fullName = "Dr. Asha Menon"
+        vm.fullName = "Asha Menon"
         vm.email = "dr.asha@nutricare.ai"
         vm.qualification = "MBBS, MD"
         vm.specialization = "Clinical Dietetics"
         vm.licenseNumber = "MED-2026-001"
-        vm.password = "DoctorPass123!"
-        vm.confirmPassword = "DoctorPass123!"
+        vm.password = "DocPass12!"
+        vm.confirmPassword = "DocPass12!"
 
         vm.registerDoctor()
+        assertNull(vm.errorMessage)
         repeat(40) {
             advanceUntilIdle()
             if (!vm.isLoading) return@repeat
             Thread.sleep(25)
         }
 
-        val req = mockServer.takeRequest()
+        val req = mockServer.takeRequest(5, TimeUnit.SECONDS)!!
         assertEquals("POST", req.method)
         assertEquals("/api/doctors/register", req.path)
         assertNull(req.getHeader("Authorization"))

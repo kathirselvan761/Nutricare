@@ -80,7 +80,7 @@ _SYNTHETIC_PROFILES: dict[str, dict[str, Any]] = {
             "activity_level": "moderately_active",
             "fitness_goal": "lose_weight",
             "dietary_restrictions": "vegetarian",
-            "allergies": "none",
+            "allergies": "unknown",
             "cuisine_preferences": "{'bengali': 0.41, 'north_indian': 0.54, 'biryani': 0.42}",
             "context_time_of_day": "13",
             "context_day": "2",

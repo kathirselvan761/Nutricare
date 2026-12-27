@@ -112,6 +112,8 @@ class InputValidationUnitTest {
     fun phone_indianMobileValidation() {
         assertTrue(PhoneValidator.validateIndianMobile("9876543210", required = true).isValid)
         assertTrue(PhoneValidator.validateIndianMobile("6123456789", required = true).isValid)
+        assertTrue(PhoneValidator.validateIndianMobile("+919876543210", required = true).isValid)
+        assertTrue(PhoneValidator.validateIndianMobile("919876543210", required = true).isValid)
         assertTrue(PhoneValidator.validateIndianMobile("", required = false).isValid)
 
         assertFalse(PhoneValidator.validateIndianMobile("", required = true).isValid)
@@ -119,7 +121,7 @@ class InputValidationUnitTest {
         assertFalse(PhoneValidator.validateIndianMobile("987654321", required = true).isValid)  // 9 digits
         assertFalse(PhoneValidator.validateIndianMobile("98765432101", required = true).isValid)// 11 digits
         assertFalse(PhoneValidator.validateIndianMobile("98765abc10", required = true).isValid) // Alphabets
-        assertFalse(PhoneValidator.validateIndianMobile("+919876543210", required = true).isValid) // Special char
+        assertFalse(PhoneValidator.validateIndianMobile("+911234567890", required = true).isValid) // Invalid prefix after +91
     }
 
     // --- NameValidator ---

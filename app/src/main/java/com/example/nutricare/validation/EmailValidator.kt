@@ -12,7 +12,8 @@ object EmailValidator {
     private val TLD_REGEX = Regex("^[a-z]{2,}$")
 
     fun validate(rawEmail: String): EmailValidationResult {
-        if (rawEmail.isBlank()) {
+        val trimmed = rawEmail.trim()
+        if (trimmed.isEmpty()) {
             return EmailValidationResult(
                 isValid = false,
                 normalizedEmail = "",
@@ -20,15 +21,15 @@ object EmailValidator {
             )
         }
 
-        if (rawEmail.any { it.isWhitespace() }) {
+        if (trimmed.any { it.isWhitespace() }) {
             return EmailValidationResult(
                 isValid = false,
-                normalizedEmail = rawEmail.lowercase(),
+                normalizedEmail = trimmed.lowercase(),
                 errorMessage = "Email address must not contain spaces."
             )
         }
 
-        val normalized = rawEmail.lowercase()
+        val normalized = trimmed.lowercase()
         val atCount = normalized.count { it == '@' }
         if (atCount != 1) {
             return EmailValidationResult(
@@ -100,6 +101,14 @@ object EmailValidator {
 
         val labels = domainPart.split(".")
         if (labels.any { it.isEmpty() || !DOMAIN_LABEL_REGEX.matches(it) || it.startsWith("-") || it.endsWith("-") }) {
+            return EmailValidationResult(
+                isValid = false,
+                normalizedEmail = normalized,
+                errorMessage = "Email domain format is invalid."
+            )
+        }
+
+        if (labels.size < 2 || labels[labels.size - 2].none { it in 'a'..'z' }) {
             return EmailValidationResult(
                 isValid = false,
                 normalizedEmail = normalized,

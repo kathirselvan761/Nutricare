@@ -23,11 +23,22 @@ data class PatientProfileUpdateRequest(
     @SerializedName("phone_number") val phoneNumber: String? = null
 )
 
+data class PatientPhoneUpdateRequest(
+    @SerializedName("phone_number") val phoneNumber: String
+)
+
+data class ChangePasswordRequest(
+    @SerializedName("current_password") val currentPassword: String,
+    @SerializedName("new_password") val newPassword: String,
+    @SerializedName("confirm_new_password") val confirmNewPassword: String
+)
+
 data class PatientProfileResponse(
     @SerializedName("id") val id: String,
     @SerializedName("full_name") val fullName: String? = null,
     @SerializedName("email") val email: String? = null,
     @SerializedName("phone_number") val phoneNumber: String? = null,
+    @SerializedName("phone_verified") val phoneVerified: Boolean = false,
     @SerializedName("role") val role: String = "patient",
     @SerializedName("is_active") val isActive: Boolean = true,
     @SerializedName("created_at") val createdAt: String? = null,
@@ -107,6 +118,16 @@ interface PatientApiService {
     suspend fun updateMyProfile(
         @Body request: PatientProfileUpdateRequest
     ): Response<PatientProfileResponse>
+
+    @PUT("api/patients/me/phone")
+    suspend fun updateMyPhoneNumber(
+        @Body request: PatientPhoneUpdateRequest
+    ): Response<PatientProfileResponse>
+
+    @POST("api/auth/change-password")
+    suspend fun changePassword(
+        @Body request: ChangePasswordRequest
+    ): Response<SessionRevokeResponse>
 
     @POST("api/patients/session/revoke")
     suspend fun revokeSession(): Response<SessionRevokeResponse>

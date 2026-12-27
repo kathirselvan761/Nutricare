@@ -209,12 +209,12 @@ class TestAnonymousPatientSessions:
         # Partial update preserves full_name
         partial_res = client.put(
             "/api/patients/me",
-            json={"phone_number": "+911122334455"},
+            json={"phone_number": "+919988776655"},
             headers=headers,
         )
         assert partial_res.status_code == 200
         assert partial_res.json()["full_name"] == "Aarav Sharma"
-        assert partial_res.json()["phone_number"] == "+911122334455"
+        assert partial_res.json()["phone_number"] == "+919988776655"
 
         # Submit diet & health surveys -> completion flags become True
         assert (
