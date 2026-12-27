@@ -15,7 +15,10 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
-import faiss
+try:
+    import faiss
+except ImportError:
+    faiss = None  # type: ignore[assignment]
 
 from chatbot.rag.embedding_schemas import EmbeddingStorageManifest
 from chatbot.rag.embedding_storage import _atomic_write_text

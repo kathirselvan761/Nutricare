@@ -17,12 +17,16 @@ class GeminiService:
 
     def __init__(self):
 
-        self.client = genai.Client(
-            api_key=GEMINI_API_KEY,
-            http_options=types.HttpOptions(
-                timeout=12_000,
-                retry_options=types.HttpRetryOptions(attempts=1),
-            ),
+        self.client = (
+            genai.Client(
+                api_key=GEMINI_API_KEY,
+                http_options=types.HttpOptions(
+                    timeout=12_000,
+                    retry_options=types.HttpRetryOptions(attempts=1),
+                ),
+            )
+            if GEMINI_API_KEY
+            else None
         )
 
         self.model = GEMINI_MODEL
@@ -36,6 +40,9 @@ class GeminiService:
 
         if len(message) > MAX_MESSAGE_LENGTH:
             raise ValueError("Message is too long")
+
+        if self.client is None:
+            raise RuntimeError("GEMINI_API_KEY is not configured")
 
         response = self.client.models.generate_content(
             model=self.model,

@@ -15,7 +15,10 @@ import hashlib
 import hmac
 from collections.abc import Sequence
 
-import faiss
+try:
+    import faiss
+except ImportError:
+    faiss = None  # type: ignore[assignment]
 import numpy as np
 
 from chatbot.rag.embedding_schemas import EmbeddingStorageManifest

@@ -187,28 +187,43 @@ fun LoginScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onNavigateToDoctorLogin) {
+            TextButton(
+                onClick = onNavigateToDoctorLogin,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+            ) {
                 Text(
                     text = "Doctor Portal",
                     color = DarkGreen,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
-            TextButton(onClick = onNavigateToDoctorRegister) {
+            TextButton(
+                onClick = onNavigateToDoctorRegister,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+            ) {
                 Text(
                     text = "Register Doctor",
                     color = DarkGreen,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
-            TextButton(onClick = onNavigateToAdminLogin) {
+            TextButton(
+                onClick = onNavigateToAdminLogin,
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+            ) {
                 Text(
                     text = "Admin Portal",
                     color = DarkGreen,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }

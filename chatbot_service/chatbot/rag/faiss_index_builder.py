@@ -14,7 +14,6 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-import faiss
 import numpy as np
 
 from chatbot.rag.embedding_config import EmbeddingConfig
@@ -68,6 +67,8 @@ def build_faiss_index_and_records(
 
     Returns `(index, chunk_records, matrix_float32, embedding_manifest)`.
     """
+    import faiss
+
     fcfg = faiss_config if faiss_config is not None else FaissConfig()
     ecfg = (
         embedding_config

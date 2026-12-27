@@ -14,9 +14,10 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-PG_BIN = Path(r"C:\Users\welcome\.local_pgsql\pgsql\bin")
-PG_DATA = Path(r"C:\Users\welcome\.local_pgsql\test_data")
-PG_LOG = Path(r"C:\Users\welcome\.local_pgsql\pg_test.log")
+_LOCAL_PG_ROOT = Path(os.getenv("NUTRICARE_LOCAL_PG_ROOT", str(Path.home() / ".local_pgsql")))
+PG_BIN = _LOCAL_PG_ROOT / "pgsql" / "bin"
+PG_DATA = _LOCAL_PG_ROOT / "test_data"
+PG_LOG = _LOCAL_PG_ROOT / "pg_test.log"
 PG_PORT = 55432
 PG_USER = "nutricare_test"
 PG_DB = "nutricare_test"

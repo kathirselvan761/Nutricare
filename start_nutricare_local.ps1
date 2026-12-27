@@ -1,5 +1,6 @@
 param(
     [switch]$LockPredictions,
+    [switch]$UseIsolatedPg,
     [switch]$BuildAndInstall,
     [switch]$LaunchApp,
     [switch]$WaitDaemon,
@@ -10,12 +11,8 @@ $ErrorActionPreference = "Stop"
 
 $AndroidDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $MainBackendDir = Join-Path $AndroidDir "backend"
-$ChatbotDir = if (Test-Path "D:\AndroidStudioProjects\NutriCare_AI_Chatbot\main.py") {
-    "D:\AndroidStudioProjects\NutriCare_AI_Chatbot"
-} else {
-    "C:\Users\welcome\AndroidStudioProjects\NutriCare_AI_Chatbot"
-}
-$MlRootDir = "D:\NutriCare_AI_ML"
+$ChatbotDir = Join-Path $AndroidDir "chatbot_service"
+$MlRootDir = Join-Path $AndroidDir "ml_service"
 $MlDeploymentDir = Join-Path $MlRootDir "deployment"
 $AdbExe = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 $JavaHome = "C:\Program Files\Android\Android Studio\jbr"
@@ -32,10 +29,20 @@ if (Test-Path $PidFile) {
     }
 }
 
-# Verify Python virtual environments
+# Verify Python virtual environments (prefer service-local venv, fallback to backend\venv)
 $BackendPython = Join-Path $MainBackendDir "venv\Scripts\python.exe"
-$MlPython = Join-Path $MlRootDir ".venv\Scripts\python.exe"
-$ChatbotPython = Join-Path $ChatbotDir ".venv312\Scripts\python.exe"
+$MlPython = if (Test-Path (Join-Path $MlRootDir ".venv\Scripts\python.exe")) {
+    Join-Path $MlRootDir ".venv\Scripts\python.exe"
+} else {
+    $BackendPython
+}
+$ChatbotPython = if (Test-Path (Join-Path $ChatbotDir ".venv312\Scripts\python.exe")) {
+    Join-Path $ChatbotDir ".venv312\Scripts\python.exe"
+} elseif (Test-Path (Join-Path $ChatbotDir ".venv\Scripts\python.exe")) {
+    Join-Path $ChatbotDir ".venv\Scripts\python.exe"
+} else {
+    $BackendPython
+}
 foreach ($entry in @(
     @{ Name = "Backend"; Path = $BackendPython },
     @{ Name = "ML"; Path = $MlPython },
@@ -55,12 +62,17 @@ foreach ($port in @(8011, 8019, 8020)) {
     }
 }
 
-# 1. Start / verify isolated local PostgreSQL 16.16 (127.0.0.1:55432 / nutricare_test)
-$pgDbUrl = (& $BackendPython -c "import sys; sys.path.insert(0, r'$MainBackendDir\scripts'); import verify_local_pg_migrations as pg; print(pg.ensure_pg_cluster_running())") | Select-Object -Last 1
-if (-not $pgDbUrl) {
-    throw "Isolated PostgreSQL 16.16 failed to start."
+# 1. Database configuration (use backend\.env by default, or isolated local PostgreSQL when -UseIsolatedPg is passed)
+$pgDbUrl = ""
+if ($UseIsolatedPg -or -not (Test-Path (Join-Path $MainBackendDir ".env"))) {
+    $pgDbUrl = (& $BackendPython -c "import sys; sys.path.insert(0, r'$MainBackendDir\scripts'); import verify_local_pg_migrations as pg; print(pg.ensure_pg_cluster_running())") | Select-Object -Last 1
+    if (-not $pgDbUrl) {
+        throw "Isolated PostgreSQL 16.16 failed to start."
+    }
+    Write-Output "POSTGRESQL_ISOLATED: READY (127.0.0.1:55432 / nutricare_test)"
+} else {
+    Write-Output "DATABASE_CONFIG: Using backend/.env"
 }
-Write-Output "POSTGRESQL_ISOLATED: READY (127.0.0.1:55432 / nutricare_test)"
 
 # 2. Ephemeral local-only inter-service secrets (strictly in memory, never logged)
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -104,8 +116,12 @@ $botProc = Start-Process -FilePath $ChatbotPython `
     -RedirectStandardError (Join-Path $LogDir "chatbot_stderr.log") -PassThru
 
 # 5. Start Main FastAPI Backend (port 8011)
-$env:DATABASE_URL = $pgDbUrl
-$env:DB_SSLMODE = "disable"
+if ($pgDbUrl) {
+    $env:DATABASE_URL = $pgDbUrl
+    $env:DB_SSLMODE = "disable"
+} else {
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+}
 $env:JWT_SECRET_KEY = $JwtSecret
 $env:CHATBOT_SERVICE_URL = "http://127.0.0.1:8019"
 $env:CHATBOT_SERVICE_KEY = $ServiceKey
