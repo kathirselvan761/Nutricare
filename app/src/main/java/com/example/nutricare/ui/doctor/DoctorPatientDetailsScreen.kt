@@ -6,11 +6,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -37,8 +43,14 @@ fun DoctorPatientDetailsScreen(
     LaunchedEffect(patientId) {
         if (!patientId.isNullOrBlank()) {
             viewModel.loadPatientDetails(patientId)
+            viewModel.loadPatientFoodAnalysis(patientId)
+            viewModel.loadReviewQueue()
         }
     }
+
+    var foodSearchQuery by remember { mutableStateOf("") }
+    var notesInput by remember { mutableStateOf("Educational plan verified for assigned patient discussion.") }
+    var modificationsInput by remember { mutableStateOf("") }
 
     val detail = viewModel.selectedPatientDetail
     val patient = detail?.patient
@@ -182,6 +194,169 @@ fun DoctorPatientDetailsScreen(
                     containerColor = Color.White,
                     onClick = onOpenReviewQueue
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Search & Preview Food Recommendation Model Output + Direct Approve / Edit
+                val foodData = viewModel.selectedPatientFoodAnalysis
+                val allActions = foodData?.analyses?.flatMap { it.actions } ?: emptyList()
+                val query = foodSearchQuery.trim()
+                val filteredActions = if (query.isBlank()) {
+                    allActions
+                } else {
+                    allActions.filter { act ->
+                        act.foodName.contains(query, ignoreCase = true) ||
+                            act.recommendedAction.contains(query, ignoreCase = true) ||
+                            act.reviewStatus.contains(query, ignoreCase = true) ||
+                            (act.reason?.contains(query, ignoreCase = true) == true)
+                    }
+                }
+                val patientPendingTicket = viewModel.reviewQueue.firstOrNull {
+                    it.patientId == patient.patientId && it.decision == null
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Food Recommendation Preview & Review",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            color = DarkGreen
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = foodSearchQuery,
+                            onValueChange = { foodSearchQuery = it },
+                            placeholder = { Text("Search food recommendation (e.g. idli, rice)...") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = DarkGreen) },
+                            trailingIcon = {
+                                if (foodSearchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { foodSearchQuery = "" }) {
+                                        Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color.Gray)
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        if (filteredActions.isEmpty()) {
+                            Text(
+                                text = if (allActions.isEmpty())
+                                    "No food recommendation outputs recorded for this patient yet."
+                                else
+                                    "No food recommendations match \"$query\".",
+                                fontSize = 13.sp,
+                                color = Color.Gray
+                            )
+                        } else {
+                            Text(
+                                text = "Showing ${filteredActions.size} of ${allActions.size} recommendation(s):",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = DarkGreen
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            filteredActions.take(8).forEach { act ->
+                                Surface(
+                                    color = Color(0xFFF1F8E9),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(10.dp)) {
+                                        Text(
+                                            text = "${act.foodName} — ${act.recommendedAction}",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp,
+                                            color = DarkGreen
+                                        )
+                                        Text(
+                                            text = "Status: ${act.reviewStatus}",
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF1B5E20)
+                                        )
+                                        act.reason?.takeIf { it.isNotBlank() }?.let { r ->
+                                            Text(text = r, fontSize = 11.5.sp, color = Color.DarkGray)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (patientPendingTicket != null) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            HorizontalDivider(color = Color(0xFFE0E5E1))
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = "Pending Ticket ${patientPendingTicket.id.take(8)} — Approve or Edit",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = DarkGreen
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = notesInput,
+                                onValueChange = { notesInput = it },
+                                label = { Text("Clinical Review Notes") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            OutlinedTextField(
+                                value = modificationsInput,
+                                onValueChange = { modificationsInput = it },
+                                label = { Text("Edited Food Modifications (comma-separated)") },
+                                placeholder = { Text("e.g. Replace white rice with brown rice") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Button(
+                                    onClick = {
+                                        viewModel.submitReviewDecision(patientPendingTicket.id, "approve", notesInput)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Approve", fontSize = 12.sp) }
+                                OutlinedButton(
+                                    onClick = {
+                                        val mods = modificationsInput
+                                            .split(",")
+                                            .map { it.trim() }
+                                            .filter { it.isNotEmpty() }
+                                            .ifEmpty { listOf("Adjust portion or verify lab values") }
+                                        viewModel.submitReviewDecision(
+                                            patientPendingTicket.id,
+                                            "request_modification",
+                                            notesInput,
+                                            mods
+                                        )
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Edit", fontSize = 12.sp) }
+                                OutlinedButton(
+                                    onClick = {
+                                        viewModel.submitReviewDecision(patientPendingTicket.id, "reject", notesInput)
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("Reject", fontSize = 12.sp) }
+                            }
+                        }
+
+                        viewModel.reviewStatusMessage?.let { msg ->
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(text = msg, fontSize = 12.sp, color = Color(0xFF1B5E20), fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
 

@@ -183,9 +183,11 @@ fun DietPlanAndAnalysisScreen(
             } ?: state.reviews.firstOrNull {
                 it.approvalState.equals("MODIFICATION_REQUESTED", ignoreCase = true)
             }
-            if (approvedReview != null) {
-                val isApproved = approvedReview.approvalState.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true)
-                val matchedAnalysis = state.analyses.firstOrNull { it.id == approvedReview.analysisId }
+            val releasedPlan = state.mealPlans.firstOrNull { it.patientReleaseAllowed }
+            if (approvedReview != null || releasedPlan != null) {
+                val isApproved = approvedReview?.approvalState?.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true) == true ||
+                    (approvedReview == null && releasedPlan != null)
+                val matchedAnalysis = state.analyses.firstOrNull { it.id == approvedReview?.analysisId }
                     ?: state.analyses.firstOrNull()
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -198,52 +200,107 @@ fun DietPlanAndAnalysisScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = if (isApproved)
-                                "DOCTOR APPROVED — REGULAR EDUCATIONAL PLAN"
+                                "DOCTOR APPROVED — FOODS TO FOLLOW"
                             else
                                 "DOCTOR REQUESTED MODIFICATIONS",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp,
                             color = if (isApproved) Color(0xFF1B5E20) else Color(0xFFE65100)
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Ticket ${approvedReview.id.take(8)} • ${approvedReview.approvalState}",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = DarkGreen
-                        )
-                        approvedReview.decision?.let { dec ->
-                            Spacer(modifier = Modifier.height(4.dp))
+                        if (approvedReview != null) {
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Doctor Notes: ${dec.clinicalNotes}",
-                                fontSize = 13.sp,
-                                color = Color(0xFF1F2D24)
+                                text = "Ticket ${approvedReview.id.take(8)} • ${approvedReview.approvalState.replace('_', ' ')}",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = DarkGreen
                             )
-                            if (dec.requestedModifications.isNotEmpty()) {
+                            approvedReview.decision?.let { dec ->
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Modifications: ${dec.requestedModifications.joinToString("; ")}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1565C0)
+                                    text = "Doctor Notes: ${dec.clinicalNotes}",
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF1F2D24)
+                                )
+                                if (dec.requestedModifications.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Modifications: ${dec.requestedModifications.joinToString("; ")}",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF1565C0)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (releasedPlan != null && releasedPlan.items.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = "Approved Daily Foods to Follow (${releasedPlan.items.size}):",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                color = Color(0xFF1B5E20)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            releasedPlan.items.forEach { item ->
+                                Text(
+                                    text = "✓ ${item.mealSlot.replaceFirstChar { it.uppercase() }}: ${item.foodName}" +
+                                        (item.portionDescription?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF1F2D24),
+                                    modifier = Modifier.padding(vertical = 2.dp)
                                 )
                             }
                         }
+
                         if (matchedAnalysis != null && matchedAnalysis.actions.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Reviewed Food Recommendations (${matchedAnalysis.actions.size}):",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = DarkGreen
-                            )
-                            matchedAnalysis.actions.forEach { act ->
+                            val followActions = matchedAnalysis.actions.filter {
+                                it.recommendedAction in setOf("RETAIN_CANDIDATE", "ADD_CANDIDATE", "SUBSTITUTE_CANDIDATE")
+                            }
+                            val limitActions = matchedAnalysis.actions.filter {
+                                it.recommendedAction in setOf("MODIFY_CANDIDATE", "AVOID_CANDIDATE")
+                            }
+                            if (followActions.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "• ${act.foodName}: ${act.recommendedAction}",
+                                    text = "Recommended Foods for Your Health (${followActions.size}):",
+                                    fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
-                                    color = Color(0xFF263238),
-                                    modifier = Modifier.padding(vertical = 1.dp)
+                                    color = Color(0xFF1B5E20)
                                 )
+                                followActions.forEach { act ->
+                                    val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
+                                    val alt = altName?.takeIf { it.isNotBlank() }?.let { " → Try: $it" } ?: ""
+                                    val why = act.reason?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+                                    Text(
+                                        text = "✓ ${act.foodName}$alt$why",
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF263238),
+                                        modifier = Modifier.padding(vertical = 1.dp)
+                                    )
+                                }
+                            }
+                            if (limitActions.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Foods to Limit / Modify (${limitActions.size}):",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFFE65100)
+                                )
+                                limitActions.forEach { act ->
+                                    val label = if (act.recommendedAction == "AVOID_CANDIDATE") "Avoid" else "Modify"
+                                    val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
+                                        ?: act.modifications.firstOrNull()
+                                    val alt = altName?.takeIf { it.isNotBlank() }?.let { " → Alternative: $it" } ?: ""
+                                    Text(
+                                        text = "• [$label] ${act.foodName}$alt",
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF4E342E),
+                                        modifier = Modifier.padding(vertical = 1.dp)
+                                    )
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.height(6.dp))

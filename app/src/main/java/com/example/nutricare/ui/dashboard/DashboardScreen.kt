@@ -39,6 +39,9 @@ enum class DashboardTab(val title: String, val icon: ImageVector) {
 fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     unreadNotificationCount: Int = 0,
+    hasDoctorApprovedFoods: Boolean = false,
+    doctorApprovedNotes: String? = null,
+    approvedMealPreview: List<String> = emptyList(),
     onNavigateToHealthSurvey: () -> Unit,
     onNavigateToDietSurvey: () -> Unit,
     onNavigateToDietPlan: () -> Unit,
@@ -244,6 +247,60 @@ fun DashboardScreen(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            if (hasDoctorApprovedFoods) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                    onClick = onNavigateToDietPlan
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "DOCTOR APPROVED — FOODS TO FOLLOW",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF1B5E20)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Your doctor has approved your recommended food plan.",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DarkGreen
+                        )
+                        doctorApprovedNotes?.takeIf { it.isNotBlank() }?.let { notes ->
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Doctor Notes: $notes",
+                                fontSize = 12.sp,
+                                color = Color(0xFF1F2D24)
+                            )
+                        }
+                        if (approvedMealPreview.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            approvedMealPreview.forEach { line ->
+                                Text(
+                                    text = "✓ $line",
+                                    fontSize = 13.sp,
+                                    color = Color(0xFF1B5E20)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Button(
+                            onClick = onNavigateToDietPlan,
+                            colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("View Approved Foods & Meal Plan", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
 
             // My Diet Plan Card
             DashboardActionCard(

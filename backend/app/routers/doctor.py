@@ -608,6 +608,16 @@ def submit_doctor_review_decision(
             plan.patient_release_allowed = payload.decision == "approve"
             plan.clinical_use_allowed = False
 
+    if req.analysis_id is not None:
+        (
+            db.query(FoodActionSuggestion)
+            .filter(FoodActionSuggestion.analysis_id == req.analysis_id)
+            .update(
+                {FoodActionSuggestion.review_status: state_map[payload.decision]},
+                synchronize_session=False,
+            )
+        )
+
     notif_type = (
         "REVIEW_MODIFICATION_REQUEST"
         if payload.decision == "request_modification"

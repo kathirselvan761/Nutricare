@@ -157,7 +157,9 @@ class DoctorPortalViewModel(
             if (!repo.hasDoctorSession()) return@launch
             val revRes = repo.listDoctorReviews()
             if (revRes.isSuccess) {
-                reviewQueue = revRes.getOrNull() ?: emptyList()
+                reviewQueue = (revRes.getOrNull() ?: emptyList()).filter {
+                    it.decision == null && it.approvalState.equals("PENDING_DOCTOR_REVIEW", ignoreCase = true)
+                }
             }
             if (!repo.hasDoctorSession()) return@launch
             val histRes = repo.listDoctorReviewHistory()
@@ -176,7 +178,9 @@ class DoctorPortalViewModel(
             val histRes = repo.listDoctorReviewHistory()
             isLoading = false
             if (queueRes.isSuccess) {
-                reviewQueue = queueRes.getOrNull() ?: emptyList()
+                reviewQueue = (queueRes.getOrNull() ?: emptyList()).filter {
+                    it.decision == null && it.approvalState.equals("PENDING_DOCTOR_REVIEW", ignoreCase = true)
+                }
             } else {
                 errorMessage = queueRes.exceptionOrNull()?.message
             }

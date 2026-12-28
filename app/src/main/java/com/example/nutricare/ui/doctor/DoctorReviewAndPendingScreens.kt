@@ -6,7 +6,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -164,6 +166,23 @@ fun DoctorReviewQueueScreen(
             }
 
             val itemsToShow = if (showHistory) viewModel.reviewHistory else viewModel.reviewQueue
+            if (itemsToShow.isEmpty() && !viewModel.isLoading) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Text(
+                        text = if (showHistory)
+                            "No completed review decisions yet."
+                        else
+                            "No pending reviews in queue. Switch to History to view completed decisions.",
+                        fontSize = 13.sp,
+                        color = Color.DarkGray,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
             itemsToShow.forEach { req ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -305,6 +324,7 @@ fun DoctorPatientFoodHistoryScreen(
     }
 
     val payload = viewModel.selectedPatientFoodAnalysis
+    var historySearch by remember { mutableStateOf("") }
 
     Scaffold(
         containerColor = LightGreenBg,
@@ -336,13 +356,40 @@ fun DoctorPatientFoodHistoryScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
             payload?.let { data ->
-                Text("Logged Foods (${data.foodLogs.size})", fontWeight = FontWeight.Bold, color = DarkGreen)
-                data.foodLogs.forEach { log ->
+                val q = historySearch.trim()
+                OutlinedTextField(
+                    value = historySearch,
+                    onValueChange = { historySearch = it },
+                    placeholder = { Text("Search logged foods or recommendations...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = DarkGreen) },
+                    trailingIcon = {
+                        if (historySearch.isNotEmpty()) {
+                            IconButton(onClick = { historySearch = "" }) {
+                                Icon(Icons.Default.Close, contentDescription = "Clear", tint = Color.Gray)
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                )
+                val filteredLogs = if (q.isBlank()) data.foodLogs else data.foodLogs.filter {
+                    it.foodName.contains(q, ignoreCase = true) || it.mealType.contains(q, ignoreCase = true)
+                }
+                val filteredAnalyses = if (q.isBlank()) data.analyses else data.analyses.filter { rec ->
+                    rec.actions.any {
+                        it.foodName.contains(q, ignoreCase = true) ||
+                            it.recommendedAction.contains(q, ignoreCase = true) ||
+                            it.reviewStatus.contains(q, ignoreCase = true)
+                    }
+                }
+                Text("Logged Foods (${filteredLogs.size})", fontWeight = FontWeight.Bold, color = DarkGreen)
+                filteredLogs.forEach { log ->
                     Text("• ${log.mealDate} [${log.mealType}]: ${log.foodName} (${log.quantity} ${log.quantityUnit})", fontSize = 13.sp)
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-                Text("Analyses (${data.analyses.size})", fontWeight = FontWeight.Bold, color = DarkGreen)
-                data.analyses.forEach { rec ->
+                Text("Analyses (${filteredAnalyses.size})", fontWeight = FontWeight.Bold, color = DarkGreen)
+                filteredAnalyses.forEach { rec ->
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -350,7 +397,9 @@ fun DoctorPatientFoodHistoryScreen(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text("Analysis ${rec.id.take(8)} (${rec.detectedLanguage})", fontWeight = FontWeight.Bold, color = DarkGreen)
-                            rec.actions.forEach { act ->
+                            rec.actions.filter {
+                                q.isBlank() || it.foodName.contains(q, ignoreCase = true) || it.recommendedAction.contains(q, ignoreCase = true)
+                            }.forEach { act ->
                                 Text("- ${act.foodName}: ${act.recommendedAction} (${act.reviewStatus})", fontSize = 12.sp)
                             }
                         }

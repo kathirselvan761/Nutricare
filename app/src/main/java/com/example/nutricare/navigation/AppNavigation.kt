@@ -137,10 +137,20 @@ fun AppNavigation() {
             val careState by patientCareViewModel.uiState.collectAsState()
             LaunchedEffect(Unit) {
                 patientCareViewModel.loadNotificationsAndPreferences()
+                patientCareViewModel.refreshDietAndAnalysis()
             }
+            val approvedReview = careState.reviews.firstOrNull {
+                it.approvalState.equals("APPROVED_FOR_EDUCATIONAL_REVIEW", ignoreCase = true)
+            }
+            val releasedPlan = careState.mealPlans.firstOrNull { it.patientReleaseAllowed }
             DashboardScreen(
                 dashboardViewModel = dashboardViewModel,
                 unreadNotificationCount = careState.notifications.count { !it.isRead && !it.isCancelled },
+                hasDoctorApprovedFoods = approvedReview != null || releasedPlan != null,
+                doctorApprovedNotes = approvedReview?.decision?.clinicalNotes,
+                approvedMealPreview = releasedPlan?.items?.take(4)?.map {
+                    "${it.mealSlot.replaceFirstChar { ch -> ch.uppercase() }}: ${it.foodName}"
+                } ?: emptyList(),
                 onNavigateToHealthSurvey = { currentScreen = "HEALTH_SURVEY" },
                 onNavigateToDietSurvey = { currentScreen = "DIET_SURVEY" },
                 onNavigateToDietPlan = { currentScreen = "MY_DIET_PLAN" },
