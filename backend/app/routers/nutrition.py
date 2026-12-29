@@ -143,11 +143,14 @@ def _persist_analysis_and_plan(
     db.flush()
 
     action_rows: list[FoodActionSuggestion] = []
+    seen_action_foods: set[str] = set()
     for item in food_actions_block.get("evaluated_foods") or []:
+        fname = str(item.get("food_name", "Unknown"))
+        seen_action_foods.add(fname.strip().casefold())
         row = FoodActionSuggestion(
             analysis_id=analysis_record.id,
             patient_id=patient.id,
-            food_name=str(item.get("food_name", "Unknown")),
+            food_name=fname,
             recommended_action=str(item.get("recommended_action", "BLOCK_OR_AVOID")),
             review_status=str(item.get("review_status", "REVIEW_REQUIRED")),
             reason=item.get("reason"),
@@ -155,6 +158,30 @@ def _persist_analysis_and_plan(
             modifications=item.get("modifications") or [],
             alternatives=item.get("alternatives") or [],
             evidence_status=str(item.get("evidence_status", "SYNTHETIC_TEST_RULE")),
+            clinical_use_allowed=False,
+        )
+        db.add(row)
+        action_rows.append(row)
+
+    rec_output = upstream.get("recommendation_engine_output") or {}
+    for rec_item in rec_output.get("recommendations") or []:
+        if not isinstance(rec_item, dict):
+            continue
+        rfname = str(rec_item.get("food_name") or rec_item.get("name") or "").strip()
+        if not rfname or rfname.casefold() in seen_action_foods:
+            continue
+        seen_action_foods.add(rfname.casefold())
+        row = FoodActionSuggestion(
+            analysis_id=analysis_record.id,
+            patient_id=patient.id,
+            food_name=rfname,
+            recommended_action="RETAIN_CANDIDATE",
+            review_status="PENDING_CLINICAL_REVIEW",
+            reason=rec_item.get("reason") or rec_item.get("suitability_reason") or "Model-recommended food for patient profile.",
+            warnings=rec_item.get("warnings") or [],
+            modifications=rec_item.get("modifications") or [],
+            alternatives=rec_item.get("alternatives") or [],
+            evidence_status="RECOMMENDATION_ENGINE",
             clinical_use_allowed=False,
         )
         db.add(row)
@@ -169,13 +196,18 @@ def _persist_analysis_and_plan(
     chatbot_suggestions = upstream.get("chatbot_educational_meal_suggestions") or {}
     effective_plan_payload = (
         plan_block
-        if plan_block.get("days") or plan_block.get("meals")
+        if plan_block.get("days") or plan_block.get("meals") or plan_block.get("meal_slots")
         else chatbot_suggestions
+    )
+    plan_status = str(
+        plan_block.get("status")
+        if plan_block.get("days") or plan_block.get("meals")
+        else ("READY_FOR_CLINICIAN_REVIEW" if chatbot_suggestions.get("meal_slots") else chatbot_suggestions.get("status", "INSUFFICIENT_EVIDENCE"))
     )
     plan_row = EducationalMealPlan(
         patient_id=patient.id,
         plan_scope=plan_scope,
-        status=str(plan_block.get("status", chatbot_suggestions.get("status", "INSUFFICIENT_EVIDENCE"))),
+        status=plan_status,
         language=str(upstream.get("response_language", "english")),
         source_mode="PROVISIONAL_EDUCATIONAL_REFERENCE" if effective_plan_payload is chatbot_suggestions else "RECOMMENDATION_ENGINE",
         safety_warnings=(plan_block.get("blocked_reasons") or chatbot_suggestions.get("safety_notes") or []),
@@ -194,13 +226,59 @@ def _persist_analysis_and_plan(
 
     saved_items: list[MealPlanItem] = []
     seen_slots: set[tuple[int, str, str]] = set()
-    meals_dict = effective_plan_payload.get("meals") or {}
-    if isinstance(meals_dict, dict):
-        for slot, items in meals_dict.items():
+
+    meal_slots_list = effective_plan_payload.get("meal_slots") or []
+    if isinstance(meal_slots_list, list):
+        for entry in meal_slots_list:
+            if not isinstance(entry, dict):
+                continue
+            slot = str(entry.get("slot") or "meal")
+            sf = entry.get("suggested_food") if isinstance(entry.get("suggested_food"), dict) else {}
+            fname = sf.get("english_name") or sf.get("name") or sf.get("food_name") or entry.get("food_name")
+            if not fname:
+                continue
+            key = (1, slot, str(fname))
+            if key in seen_slots:
+                continue
+            seen_slots.add(key)
+            raw_portion = str(entry.get("portion_and_preparation_tip") or sf.get("healthy_preparation_note") or "1 serving")
+            m_item = MealPlanItem(
+                meal_plan_id=plan_row.id,
+                day_number=1,
+                meal_slot=slot,
+                food_name=str(fname)[:256],
+                food_id=str(sf.get("food_id") or entry.get("food_id"))[:128] if (sf.get("food_id") or entry.get("food_id")) else None,
+                portion_description=raw_portion[:125],
+                notes=str(entry.get("portion_and_preparation_tip") or sf.get("healthy_preparation_note") or ""),
+                allergen_safety_status="SAFE_VERIFIED" if not sf.get("allergens") else "CHECK_ALLERGENS",
+            )
+            db.add(m_item)
+            saved_items.append(m_item)
+            if str(fname).strip().casefold() not in seen_action_foods:
+                seen_action_foods.add(str(fname).strip().casefold())
+                act_row = FoodActionSuggestion(
+                    analysis_id=analysis_record.id,
+                    patient_id=patient.id,
+                    food_name=str(fname),
+                    recommended_action="RETAIN_CANDIDATE",
+                    review_status="PENDING_CLINICAL_REVIEW",
+                    reason=str(entry.get("portion_and_preparation_tip") or sf.get("healthy_preparation_note") or "Recommended meal slot food."),
+                    warnings=[],
+                    modifications=[],
+                    alternatives=[{"food_name": alt} for alt in (entry.get("safe_alternatives") or sf.get("healthy_alternatives") or [])],
+                    evidence_status="RECOMMENDATION_ENGINE",
+                    clinical_use_allowed=False,
+                )
+                db.add(act_row)
+                action_rows.append(act_row)
+
+    meals_raw = effective_plan_payload.get("meals") or {}
+    if isinstance(meals_raw, dict):
+        for slot, items in meals_raw.items():
             entry_list = items if isinstance(items, list) else [items]
             for entry in entry_list:
                 fname = (
-                    entry.get("food_name") or entry.get("name")
+                    entry.get("english_name") or entry.get("food_name") or entry.get("name")
                     if isinstance(entry, dict)
                     else str(entry)
                 )
@@ -222,6 +300,30 @@ def _persist_analysis_and_plan(
                 )
                 db.add(m_item)
                 saved_items.append(m_item)
+    elif isinstance(meals_raw, list):
+        for entry in meals_raw:
+            if not isinstance(entry, dict):
+                continue
+            slot = str(entry.get("slot") or entry.get("meal_slot") or entry.get("meal_type") or "meal")
+            fname = entry.get("english_name") or entry.get("food_name") or entry.get("name")
+            if not fname:
+                continue
+            key = (1, slot, str(fname))
+            if key in seen_slots:
+                continue
+            seen_slots.add(key)
+            m_item = MealPlanItem(
+                meal_plan_id=plan_row.id,
+                day_number=1,
+                meal_slot=slot,
+                food_name=str(fname),
+                food_id=str(entry.get("food_id")) if entry.get("food_id") else None,
+                portion_description=str(entry.get("portion") or entry.get("portion_description") or "1 serving"),
+                notes=str(entry.get("note") or entry.get("notes") or ""),
+                allergen_safety_status=str(entry.get("allergen_status", "NOT_ESTABLISHED")),
+            )
+            db.add(m_item)
+            saved_items.append(m_item)
 
     days_list = effective_plan_payload.get("days") or []
     if isinstance(days_list, list):
