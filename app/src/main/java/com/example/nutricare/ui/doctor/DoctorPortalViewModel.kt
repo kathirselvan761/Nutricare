@@ -205,6 +205,28 @@ class DoctorPortalViewModel(
         }
     }
 
+    fun generateRecommendationForPatient(patientId: String) {
+        val repo = doctorRepository ?: return
+        isLoading = true
+        errorMessage = null
+        reviewStatusMessage = null
+        viewModelScope.launch {
+            val res = repo.generatePatientRecommendation(patientId)
+            if (res.isSuccess) {
+                val created = res.getOrNull()
+                reviewStatusMessage = "Model generated ${created?.actionCount ?: 0} food recommendations and ${created?.mealItemCount ?: 0} daily meal items. Review and approve below."
+                val foodRes = repo.getPatientFoodAnalysis(patientId)
+                if (foodRes.isSuccess) {
+                    selectedPatientFoodAnalysis = foodRes.getOrNull()
+                }
+                loadReviewQueue()
+            } else {
+                isLoading = false
+                errorMessage = res.exceptionOrNull()?.message ?: "Failed to run food recommendation model."
+            }
+        }
+    }
+
     fun submitReviewDecision(
         reviewId: String,
         decision: String,

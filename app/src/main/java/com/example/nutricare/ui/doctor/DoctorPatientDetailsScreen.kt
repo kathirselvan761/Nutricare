@@ -228,6 +228,29 @@ fun DoctorPatientDetailsScreen(
                             color = DarkGreen
                         )
                         Spacer(modifier = Modifier.height(6.dp))
+                        Button(
+                            onClick = { viewModel.generateRecommendationForPatient(patient.patientId) },
+                            enabled = !viewModel.isLoading && patient.healthSurveyCompleted && patient.dietSurveyCompleted,
+                            colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Run Food Recommendation Model",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+                        }
+                        if (!patient.healthSurveyCompleted || !patient.dietSurveyCompleted) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Patient must complete both Health and Dietary surveys before running the model.",
+                                fontSize = 11.sp,
+                                color = Color(0xFFE65100)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
                             value = foodSearchQuery,
                             onValueChange = { foodSearchQuery = it },

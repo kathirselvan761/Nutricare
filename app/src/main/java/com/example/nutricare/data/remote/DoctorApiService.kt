@@ -84,6 +84,15 @@ data class DoctorPatientFoodAnalysisResponse(
     @SerializedName("analyses") val analyses: List<FoodAnalysisRecordDto> = emptyList()
 )
 
+data class DoctorGenerateRecommendationResponse(
+    @SerializedName("analysis_id") val analysisId: String,
+    @SerializedName("meal_plan_id") val mealPlanId: String,
+    @SerializedName("review_request_id") val reviewRequestId: String? = null,
+    @SerializedName("action_count") val actionCount: Int = 0,
+    @SerializedName("meal_item_count") val mealItemCount: Int = 0,
+    @SerializedName("approval_state") val approvalState: String = "PENDING_DOCTOR_REVIEW"
+)
+
 interface DoctorApiService {
     @POST("api/doctors/register")
     suspend fun registerDoctor(
@@ -135,4 +144,9 @@ interface DoctorApiService {
         @Path("review_id") reviewId: String,
         @Body request: DoctorReviewDecisionCreateRequest
     ): Response<DoctorReviewRequestDto>
+
+    @POST("api/doctors/patients/{patient_id}/generate-recommendation")
+    suspend fun generatePatientRecommendation(
+        @Path("patient_id") patientId: String
+    ): Response<DoctorGenerateRecommendationResponse>
 }

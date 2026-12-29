@@ -85,6 +85,10 @@ class DoctorRepository(
         return executeCall("Patient food analysis") { apiService.getAssignedPatientFoodAnalysis(patientId) }
     }
 
+    suspend fun generatePatientRecommendation(patientId: String): Result<com.example.nutricare.data.remote.DoctorGenerateRecommendationResponse> {
+        return executeCall("Generate food recommendation") { apiService.generatePatientRecommendation(patientId) }
+    }
+
     suspend fun listDoctorReviews(): Result<List<DoctorReviewRequestDto>> {
         return executeCall("Doctor review queue") { apiService.listDoctorReviews() }
     }

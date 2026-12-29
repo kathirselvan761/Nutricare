@@ -28,7 +28,9 @@ from app.models import (
     User,
 )
 from app.routers.auth import _issue_session_for_user
+from app.routers.chatbot_proxy import ChatbotProxyClient, get_chatbot_proxy_client
 from app.routers.notifications import create_user_notification
+from app.routers.nutrition import _assemble_integrated_profile, _persist_analysis_and_plan
 from app.schemas import (
     AssignedPatientDetailResponse,
     AssignedPatientResponse,
@@ -639,3 +641,108 @@ def submit_doctor_review_decision(
     db.commit()
     db.refresh(req)
     return _serialize_review_request(req, db)
+
+
+@router.post("/patients/{patient_id}/generate-recommendation")
+async def generate_patient_recommendation_for_doctor(
+    patient_id: UUID,
+    context: tuple[User, Doctor] = Depends(require_approved_doctor),
+    db: Session = Depends(get_db),
+    client: ChatbotProxyClient = Depends(get_chatbot_proxy_client),
+):
+    """Run food recommendation & meal plan model for an assigned patient who completed Health & Diet surveys."""
+    _, doctor = context
+    _, patient = _get_assigned_patient_or_403(doctor, patient_id, db)
+
+    health = (
+        db.query(HealthSurvey)
+        .filter(HealthSurvey.patient_id == patient.id)
+        .order_by(HealthSurvey.created_at.desc())
+        .first()
+    )
+    diet = (
+        db.query(DietSurvey)
+        .filter(DietSurvey.patient_id == patient.id)
+        .order_by(DietSurvey.created_at.desc())
+        .first()
+    )
+    if health is None or diet is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Patient must complete both Health Survey and Diet Survey before running food recommendations",
+        )
+
+    profile_payload = _assemble_integrated_profile(
+        patient,
+        db,
+        language="english",
+        allow_synthetic_fallback=False,
+    )
+
+    existing_logs = (
+        db.query(FoodLog)
+        .filter(FoodLog.patient_id == patient.id)
+        .order_by(FoodLog.created_at.desc())
+        .limit(25)
+        .all()
+    )
+    primary_log_id = existing_logs[0].id if existing_logs else None
+    if existing_logs:
+        food_logs_payload = [
+            {
+                "meal_date": log_row.meal_date,
+                "meal_type": log_row.meal_type,
+                "food_name": log_row.food_name,
+                "quantity": log_row.quantity,
+                "quantity_unit": log_row.quantity_unit,
+                "preparation_method": log_row.preparation_method,
+            }
+            for log_row in existing_logs
+        ]
+    else:
+        today_str = datetime.now(timezone.utc).date().isoformat()
+        food_logs_payload = [
+            {
+                "meal_date": today_str,
+                "meal_type": "breakfast",
+                "food_name": "Idli",
+                "quantity": 2.0,
+                "quantity_unit": "pieces",
+                "preparation_method": "steamed",
+            }
+        ]
+
+    upstream = await client.integrated_complete(
+        str(patient.id),
+        {
+            "profile": profile_payload,
+            "food_logs": food_logs_payload,
+            "query": "Generate personalized food recommendations and daily diet plan for clinician review.",
+        },
+    )
+
+    persisted = _persist_analysis_and_plan(
+        patient=patient,
+        db=db,
+        query_text="Doctor-initiated food recommendation and daily meal plan",
+        primary_food_log_id=primary_log_id,
+        upstream=upstream,
+        plan_scope="daily",
+        submit_for_review=True,
+    )
+    review_req = persisted["review_request"]
+    if review_req is not None:
+        review_req.assigned_doctor_id = doctor.id
+
+    db.commit()
+    if review_req is not None:
+        db.refresh(review_req)
+
+    return {
+        "analysis_id": str(persisted["analysis_record"].id),
+        "meal_plan_id": str(persisted["plan_row"].id),
+        "review_request_id": str(review_req.id) if review_req else None,
+        "action_count": len(persisted["action_rows"]),
+        "meal_item_count": len(persisted["plan_items"]),
+        "approval_state": review_req.approval_state if review_req else "PENDING_DOCTOR_REVIEW",
+    }
