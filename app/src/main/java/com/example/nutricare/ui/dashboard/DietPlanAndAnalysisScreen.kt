@@ -44,6 +44,16 @@ fun DietPlanAndAnalysisScreen(
     var diseaseInput by remember { mutableStateOf("type2_diabetes") }
     var alternativeFoodInput by remember { mutableStateOf("Rice") }
     var showReviewHistory by remember { mutableStateOf(false) }
+    var foodDropdownExpanded by remember { mutableStateOf(false) }
+    var mealDropdownExpanded by remember { mutableStateOf(false) }
+
+    val mealOptions = listOf(
+        "breakfast" to "Breakfast",
+        "mid_morning" to "Mid-Morning",
+        "lunch" to "Lunch",
+        "evening_snack" to "Evening Snack",
+        "dinner" to "Dinner"
+    )
 
     LaunchedEffect(Unit) {
         viewModel.refreshDietAndAnalysis()
@@ -117,7 +127,23 @@ fun DietPlanAndAnalysisScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            // Section 1: Current Food Logging
+            // Doctor-approved model-recommended foods (used for Log Current Food dropdown & top summary)
+            val releasedPlanForSelect = state.mealPlans.firstOrNull { it.patientReleaseAllowed }
+            val slotOrderForSelect = mapOf(
+                "breakfast" to 0,
+                "mid_morning" to 1,
+                "lunch" to 2,
+                "evening_snack" to 3,
+                "dinner" to 4
+            )
+            val approvedFoodOptions = remember(releasedPlanForSelect) {
+                releasedPlanForSelect?.items
+                    .orEmpty()
+                    .sortedBy { slotOrderForSelect[it.mealSlot.lowercase()] ?: 99 }
+                    .distinctBy { it.foodName.trim().lowercase() }
+            }
+
+            // Section 1: Current Food Logging (Doctor-Approved Foods & Meal Selectors)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -126,12 +152,54 @@ fun DietPlanAndAnalysisScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("Log Current Food", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = DarkGreen)
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = foodName,
-                        onValueChange = { foodName = it },
-                        label = { Text("Food Name (e.g. Steamed Idli, Ragi Kali)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    ExposedDropdownMenuBox(
+                        expanded = foodDropdownExpanded,
+                        onExpandedChange = {
+                            if (approvedFoodOptions.isNotEmpty()) {
+                                foodDropdownExpanded = !foodDropdownExpanded
+                            }
+                        }
+                    ) {
+                        OutlinedTextField(
+                            value = foodName,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Doctor-Approved Food") },
+                            placeholder = {
+                                Text(
+                                    if (approvedFoodOptions.isNotEmpty()) "Select approved food"
+                                    else "Waiting for doctor-approved foods"
+                                )
+                            },
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = foodDropdownExpanded)
+                            },
+                            enabled = approvedFoodOptions.isNotEmpty(),
+                            modifier = Modifier
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                .fillMaxWidth()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = foodDropdownExpanded,
+                            onDismissRequest = { foodDropdownExpanded = false }
+                        ) {
+                            approvedFoodOptions.forEach { item ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "${item.foodName} (${formatMealSlotLabel(item.mealSlot)})",
+                                            fontSize = 13.sp
+                                        )
+                                    },
+                                    onClick = {
+                                        foodName = item.foodName
+                                        mealType = item.mealSlot.lowercase()
+                                        foodDropdownExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -139,20 +207,47 @@ fun DietPlanAndAnalysisScreen(
                             onValueChange = { quantityText = it },
                             label = { Text("Qty") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(0.8f)
                         )
                         OutlinedTextField(
                             value = quantityUnit,
                             onValueChange = { quantityUnit = it },
                             label = { Text("Unit") },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(0.8f)
                         )
-                        OutlinedTextField(
-                            value = mealType,
-                            onValueChange = { mealType = it },
-                            label = { Text("Meal") },
-                            modifier = Modifier.weight(1f)
-                        )
+                        ExposedDropdownMenuBox(
+                            expanded = mealDropdownExpanded,
+                            onExpandedChange = { mealDropdownExpanded = !mealDropdownExpanded },
+                            modifier = Modifier.weight(1.4f)
+                        ) {
+                            OutlinedTextField(
+                                value = formatMealSlotLabel(mealType),
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Meal") },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = mealDropdownExpanded)
+                                },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                                    .fillMaxWidth()
+                            )
+                            ExposedDropdownMenu(
+                                expanded = mealDropdownExpanded,
+                                onDismissRequest = { mealDropdownExpanded = false }
+                            ) {
+                                mealOptions.forEach { (wireMeal, labelMeal) ->
+                                    DropdownMenuItem(
+                                        text = { Text(labelMeal, fontSize = 13.sp) },
+                                        onClick = {
+                                            mealType = wireMeal
+                                            mealDropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Button(
@@ -161,6 +256,7 @@ fun DietPlanAndAnalysisScreen(
                             viewModel.addFoodLog(mealDate, mealType, foodName, qty, quantityUnit)
                             if (qty > 0 && foodName.isNotBlank()) foodName = ""
                         },
+                        enabled = approvedFoodOptions.isNotEmpty() && foodName.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = DarkGreen),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -171,7 +267,7 @@ fun DietPlanAndAnalysisScreen(
                         Text("Recent Logged Foods (${state.foodLogs.size})", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = DarkGreen)
                         state.foodLogs.take(4).forEach { log ->
                             Text(
-                                text = "• ${log.foodName} (${log.quantity} ${log.quantityUnit}, ${log.mealType})",
+                                text = "• ${log.foodName} (${log.quantity} ${log.quantityUnit}, ${formatMealSlotLabel(log.mealType)})",
                                 fontSize = 13.sp,
                                 color = Color.DarkGray
                             )
@@ -495,96 +591,6 @@ fun DietPlanAndAnalysisScreen(
                 latestAnalysis.actions.forEach { action ->
                     FoodActionCard(action)
                     Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-
-            // Section 4: Educational Meal Plans (prefer latest doctor-released plan)
-            val latestPlan = state.mealPlans.firstOrNull { it.patientReleaseAllowed }
-                ?: state.mealPlans.firstOrNull()
-            if (latestPlan != null) {
-                val slotOrder = mapOf(
-                    "breakfast" to 0,
-                    "mid_morning" to 1,
-                    "lunch" to 2,
-                    "evening_snack" to 3,
-                    "dinner" to 4
-                )
-                val sortedPlanItems = latestPlan.items.sortedBy {
-                    slotOrder[it.mealSlot.lowercase()] ?: 99
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Educational ${latestPlan.planScope.uppercase()} Meal Plan", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
-                Spacer(modifier = Modifier.height(8.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = if (latestPlan.patientReleaseAllowed) "Doctor Released • Educational Plan" else "Pending Doctor Release",
-                            fontWeight = FontWeight.SemiBold,
-                            color = DarkGreen,
-                            fontSize = 13.sp
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, Color(0xFFC8E6C9), RoundedCornerShape(10.dp))
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color(0xFF2E7D32))
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("Meal", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.26f))
-                                Text("Food", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.52f))
-                                Text("Safety", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.22f))
-                            }
-                            sortedPlanItems.forEachIndexed { index, item ->
-                                val rowBg = if (index % 2 == 0) Color.White else Color(0xFFF1F8E9)
-                                val safetyText = if (item.allergenSafetyStatus.equals("SAFE_VERIFIED", ignoreCase = true)) "Safe" else "Check"
-                                val safetyColor = if (safetyText == "Safe") Color(0xFF2E7D32) else Color(0xFFE65100)
-                                HorizontalDivider(color = Color(0xFFC8E6C9), thickness = 1.dp)
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(rowBg)
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = formatMealSlotLabel(item.mealSlot),
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF1B5E20),
-                                        modifier = Modifier.weight(0.26f).padding(end = 4.dp)
-                                    )
-                                    Text(
-                                        text = item.foodName,
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF1F2D24),
-                                        modifier = Modifier.weight(0.52f).padding(end = 4.dp)
-                                    )
-                                    Text(
-                                        text = safetyText,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.sp,
-                                        color = safetyColor,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.weight(0.22f)
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(latestPlan.disclaimer, fontSize = 11.sp, color = Color.Gray)
-                    }
                 }
             }
 
