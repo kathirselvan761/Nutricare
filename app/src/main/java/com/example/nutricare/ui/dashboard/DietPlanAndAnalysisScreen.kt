@@ -1,5 +1,7 @@
 package com.example.nutricare.ui.dashboard
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,10 +12,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nutricare.BadgeBg
@@ -38,10 +43,10 @@ fun DietPlanAndAnalysisScreen(
     var selectedScope by remember { mutableStateOf("daily") }
     var diseaseInput by remember { mutableStateOf("type2_diabetes") }
     var alternativeFoodInput by remember { mutableStateOf("Rice") }
+    var showReviewHistory by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.refreshDietAndAnalysis()
-        viewModel.loadMlStatus()
     }
 
     Scaffold(
@@ -235,22 +240,97 @@ fun DietPlanAndAnalysisScreen(
                         }
 
                         if (releasedPlan != null && releasedPlan.items.isNotEmpty()) {
+                            val slotOrder = mapOf(
+                                "breakfast" to 0,
+                                "mid_morning" to 1,
+                                "lunch" to 2,
+                                "evening_snack" to 3,
+                                "dinner" to 4
+                            )
+                            val sortedItems = releasedPlan.items.sortedBy {
+                                slotOrder[it.mealSlot.lowercase()] ?: 99
+                            }
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = "Approved Daily Foods to Follow (${releasedPlan.items.size}):",
+                                text = "Approved Daily Diet Table (${sortedItems.size} meals)",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = Color(0xFF1B5E20)
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            releasedPlan.items.forEach { item ->
-                                Text(
-                                    text = "✓ ${item.mealSlot.replaceFirstChar { it.uppercase() }}: ${item.foodName}" +
-                                        (item.portionDescription?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""),
-                                    fontSize = 13.sp,
-                                    color = Color(0xFF1F2D24),
-                                    modifier = Modifier.padding(vertical = 2.dp)
-                                )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .border(1.dp, Color(0xFFC8E6C9), RoundedCornerShape(10.dp))
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFF2E7D32))
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Meal",
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.weight(0.26f)
+                                    )
+                                    Text(
+                                        text = "Recommended Food",
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.weight(0.54f)
+                                    )
+                                    Text(
+                                        text = "Action",
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.weight(0.20f)
+                                    )
+                                }
+                                sortedItems.forEachIndexed { index, item ->
+                                    val rowBg = if (index % 2 == 0) Color.White else Color(0xFFF1F8E9)
+                                    HorizontalDivider(color = Color(0xFFC8E6C9), thickness = 1.dp)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(rowBg)
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = formatMealSlotLabel(item.mealSlot),
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.sp,
+                                            color = Color(0xFF1B5E20),
+                                            modifier = Modifier
+                                                .weight(0.26f)
+                                                .padding(end = 6.dp)
+                                        )
+                                        Text(
+                                            text = item.foodName,
+                                            fontSize = 12.sp,
+                                            color = Color(0xFF1F2D24),
+                                            modifier = Modifier
+                                                .weight(0.54f)
+                                                .padding(end = 6.dp)
+                                        )
+                                        Text(
+                                            text = "✓ Follow",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = Color(0xFF2E7D32),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            modifier = Modifier.weight(0.20f)
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -259,47 +339,94 @@ fun DietPlanAndAnalysisScreen(
                                 it.recommendedAction in setOf("RETAIN_CANDIDATE", "ADD_CANDIDATE", "SUBSTITUTE_CANDIDATE")
                             }
                             val limitActions = matchedAnalysis.actions.filter {
-                                it.recommendedAction in setOf("MODIFY_CANDIDATE", "AVOID_CANDIDATE")
+                                it.recommendedAction in setOf("MODIFY_CANDIDATE", "REDUCE_CANDIDATE", "REPLACE_CANDIDATE", "BLOCK_OR_AVOID")
                             }
-                            if (followActions.isNotEmpty()) {
+                            if ((releasedPlan == null || releasedPlan.items.isEmpty()) && followActions.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "Recommended Foods for Your Health (${followActions.size}):",
+                                    text = "Recommended Foods Table (${followActions.size})",
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 12.sp,
+                                    fontSize = 13.sp,
                                     color = Color(0xFF1B5E20)
                                 )
-                                followActions.forEach { act ->
-                                    val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
-                                    val alt = altName?.takeIf { it.isNotBlank() }?.let { " → Try: $it" } ?: ""
-                                    val why = act.reason?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
-                                    Text(
-                                        text = "✓ ${act.foodName}$alt$why",
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF263238),
-                                        modifier = Modifier.padding(vertical = 1.dp)
-                                    )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(1.dp, Color(0xFFC8E6C9), RoundedCornerShape(10.dp))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Color(0xFF2E7D32))
+                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    ) {
+                                        Text("Food", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.60f))
+                                        Text("Swap / Tip", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.40f))
+                                    }
+                                    followActions.forEachIndexed { index, act ->
+                                        val rowBg = if (index % 2 == 0) Color.White else Color(0xFFF1F8E9)
+                                        val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
+                                            ?: "Approved"
+                                        HorizontalDivider(color = Color(0xFFC8E6C9), thickness = 1.dp)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(rowBg)
+                                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(act.foodName, fontSize = 12.sp, color = Color(0xFF1F2D24), modifier = Modifier.weight(0.60f).padding(end = 6.dp))
+                                            Text(altName, fontSize = 11.sp, color = Color(0xFF2E7D32), fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.40f))
+                                        }
+                                    }
                                 }
                             }
                             if (limitActions.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = "Foods to Limit / Modify (${limitActions.size}):",
+                                    text = "Foods to Limit / Modify (${limitActions.size})",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp,
                                     color = Color(0xFFE65100)
                                 )
-                                limitActions.forEach { act ->
-                                    val label = if (act.recommendedAction == "AVOID_CANDIDATE") "Avoid" else "Modify"
-                                    val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
-                                        ?: act.modifications.firstOrNull()
-                                    val alt = altName?.takeIf { it.isNotBlank() }?.let { " → Alternative: $it" } ?: ""
-                                    Text(
-                                        text = "• [$label] ${act.foodName}$alt",
-                                        fontSize = 12.sp,
-                                        color = Color(0xFF4E342E),
-                                        modifier = Modifier.padding(vertical = 1.dp)
-                                    )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(1.dp, Color(0xFFFFCCBC), RoundedCornerShape(10.dp))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Color(0xFFE65100))
+                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                    ) {
+                                        Text("Food", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.44f))
+                                        Text("Action", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.22f))
+                                        Text("Alternative", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.34f))
+                                    }
+                                    limitActions.forEachIndexed { index, act ->
+                                        val rowBg = if (index % 2 == 0) Color.White else Color(0xFFFFF3E0)
+                                        val label = patientFriendlyActionLabel(FoodActionCategory.fromWire(act.recommendedAction))
+                                        val altName = act.alternatives.firstOrNull()?.let { it["food_name"] ?: it["name"] }?.toString()
+                                            ?: act.modifications.firstOrNull()
+                                            ?: "Reduce portion"
+                                        HorizontalDivider(color = Color(0xFFFFCCBC), thickness = 1.dp)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(rowBg)
+                                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(act.foodName, fontSize = 12.sp, color = Color(0xFF4E342E), modifier = Modifier.weight(0.44f).padding(end = 4.dp))
+                                            Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE65100), maxLines = 1, softWrap = false, modifier = Modifier.weight(0.22f))
+                                            Text(altName, fontSize = 11.sp, color = Color(0xFF4E342E), modifier = Modifier.weight(0.34f))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -359,6 +486,11 @@ fun DietPlanAndAnalysisScreen(
             val latestAnalysis = state.analyses.firstOrNull()
             if (latestAnalysis != null) {
                 Text("Food Action Evaluation (${latestAnalysis.actions.size})", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
+                Text(
+                    text = "Shows how each food fits your health profile: Follow, Modify, Limit, Swap, or Avoid.",
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
                 Spacer(modifier = Modifier.height(8.dp))
                 latestAnalysis.actions.forEach { action ->
                     FoodActionCard(action)
@@ -370,6 +502,16 @@ fun DietPlanAndAnalysisScreen(
             val latestPlan = state.mealPlans.firstOrNull { it.patientReleaseAllowed }
                 ?: state.mealPlans.firstOrNull()
             if (latestPlan != null) {
+                val slotOrder = mapOf(
+                    "breakfast" to 0,
+                    "mid_morning" to 1,
+                    "lunch" to 2,
+                    "evening_snack" to 3,
+                    "dinner" to 4
+                )
+                val sortedPlanItems = latestPlan.items.sortedBy {
+                    slotOrder[it.mealSlot.lowercase()] ?: 99
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Educational ${latestPlan.planScope.uppercase()} Meal Plan", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
                 Spacer(modifier = Modifier.height(8.dp))
@@ -379,19 +521,66 @@ fun DietPlanAndAnalysisScreen(
                     colors = CardDefaults.cardColors(containerColor = Color.White)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text("Status: ${latestPlan.status} (${latestPlan.sourceMode})", fontWeight = FontWeight.SemiBold, color = DarkGreen, fontSize = 13.sp)
                         Text(
-                            text = "Doctor Released: ${latestPlan.patientReleaseAllowed} | Clinical Use Allowed: ${latestPlan.clinicalUseAllowed}",
-                            fontSize = 12.sp,
-                            color = Color.DarkGray
+                            text = if (latestPlan.patientReleaseAllowed) "Doctor Released • Educational Plan" else "Pending Doctor Release",
+                            fontWeight = FontWeight.SemiBold,
+                            color = DarkGreen,
+                            fontSize = 13.sp
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        latestPlan.items.forEach { item ->
-                            Text(
-                                text = "Day ${item.dayNumber} • ${item.mealSlot}: ${item.foodName} (${item.portionDescription ?: "1 serving"}) [Allergen: ${item.allergenSafetyStatus}]",
-                                fontSize = 13.sp,
-                                modifier = Modifier.padding(vertical = 2.dp)
-                            )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(1.dp, Color(0xFFC8E6C9), RoundedCornerShape(10.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFF2E7D32))
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Meal", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.26f))
+                                Text("Food", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.52f))
+                                Text("Safety", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(0.22f))
+                            }
+                            sortedPlanItems.forEachIndexed { index, item ->
+                                val rowBg = if (index % 2 == 0) Color.White else Color(0xFFF1F8E9)
+                                val safetyText = if (item.allergenSafetyStatus.equals("SAFE_VERIFIED", ignoreCase = true)) "Safe" else "Check"
+                                val safetyColor = if (safetyText == "Safe") Color(0xFF2E7D32) else Color(0xFFE65100)
+                                HorizontalDivider(color = Color(0xFFC8E6C9), thickness = 1.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(rowBg)
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = formatMealSlotLabel(item.mealSlot),
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF1B5E20),
+                                        modifier = Modifier.weight(0.26f).padding(end = 4.dp)
+                                    )
+                                    Text(
+                                        text = item.foodName,
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF1F2D24),
+                                        modifier = Modifier.weight(0.52f).padding(end = 4.dp)
+                                    )
+                                    Text(
+                                        text = safetyText,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        color = safetyColor,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.weight(0.22f)
+                                    )
+                                }
+                            }
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(latestPlan.disclaimer, fontSize = 11.sp, color = Color.Gray)
@@ -399,12 +588,29 @@ fun DietPlanAndAnalysisScreen(
                 }
             }
 
-            // Section 5: Doctor Review Status
+            // Section 5: Doctor Review Status (latest by default, collapsible history)
             if (state.reviews.isNotEmpty()) {
+                val visibleReviews = if (showReviewHistory) state.reviews else state.reviews.take(1)
                 Spacer(modifier = Modifier.height(14.dp))
-                Text("Doctor Review Status (${state.reviews.size})", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
-                Spacer(modifier = Modifier.height(8.dp))
-                state.reviews.forEach { rev ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Doctor Review Status", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = DarkGreen)
+                    if (state.reviews.size > 1) {
+                        TextButton(onClick = { showReviewHistory = !showReviewHistory }) {
+                            Text(
+                                text = if (showReviewHistory) "Show Latest Only" else "History (${state.reviews.size})",
+                                color = DarkGreen,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                visibleReviews.forEach { rev ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
@@ -514,59 +720,29 @@ fun DietPlanAndAnalysisScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Section 7: Research-Only ML Models Diagnostics (Non-Clinical)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("ML Models Status (Research-Only)", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = DarkGreen)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    val st = state.mlStatus
-                    if (st != null) {
-                        Text(
-                            text = "Status: ${st.serviceStatus} | Models: ${st.loadedModels}/${st.totalModels} (${st.totalInputFeatures} features)",
-                            fontSize = 13.sp,
-                            color = DarkGreen
-                        )
-                        Text(
-                            text = "live_patient_ml_predictions_allowed=${st.livePatientMlPredictionsAllowed} | clinical_use_allowed=${st.clinicalUseAllowed}",
-                            fontSize = 11.sp,
-                            color = Color.DarkGray
-                        )
-                        Text("• Model 1 Food Ordering (28f): Not nutritional suitability", fontSize = 12.sp, color = Color.Gray)
-                        Text("• Model 2 Dietary Compliance (8f): Experimental rate estimate", fontSize = 12.sp, color = Color.Gray)
-                        Text("• Model 3 Health Trend (14f): Experimental class (not medical diagnosis)", fontSize = 12.sp, color = Color.Gray)
-                    } else {
-                        Text("ML gateway status pending or restricted.", fontSize = 12.sp, color = Color.Gray)
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { viewModel.runSyntheticMlDiagnostic() },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Run Authorized Synthetic ML Diagnostic", color = DarkGreen)
-                    }
-                    state.mlSyntheticResult?.let { mlRes ->
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Synthetic Preview [${mlRes.mode}] (clinical=${mlRes.clinicalUseAllowed}):",
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 12.sp,
-                            color = DarkGreen
-                        )
-                        mlRes.foodRecommendation?.let { Text("M1 Ordering: pred=${it.prediction} — ${it.interpretation}", fontSize = 11.sp, color = Color.DarkGray) }
-                        mlRes.dietaryCompliance?.let { Text("M2 Compliance: pred=${it.prediction} — ${it.interpretation}", fontSize = 11.sp, color = Color.DarkGray) }
-                        mlRes.healthTrend?.let { Text("M3 Health Trend: pred=${it.prediction} — ${it.interpretation}", fontSize = 11.sp, color = Color.DarkGray) }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(28.dp))
         }
+    }
+}
+
+private fun formatMealSlotLabel(rawSlot: String): String {
+    return when (rawSlot.lowercase()) {
+        "breakfast" -> "Breakfast"
+        "mid_morning" -> "Mid-Morning"
+        "lunch" -> "Lunch"
+        "evening_snack" -> "Evening Snack"
+        "dinner" -> "Dinner"
+        else -> rawSlot.replace("_", " ").replaceFirstChar { it.uppercase() }
+    }
+}
+
+private fun patientFriendlyActionLabel(category: FoodActionCategory): String {
+    return when (category) {
+        FoodActionCategory.RETAIN -> "Follow"
+        FoodActionCategory.MODIFY -> "Modify"
+        FoodActionCategory.REDUCE -> "Limit"
+        FoodActionCategory.REPLACE -> "Swap"
+        FoodActionCategory.BLOCK -> "Avoid"
     }
 }
 
@@ -580,25 +756,41 @@ private fun FoodActionCard(action: FoodActionSuggestionDto) {
         FoodActionCategory.REPLACE -> Color(0xFF6A1B9A)
         FoodActionCategory.BLOCK -> Color(0xFFC62828)
     }
+    val badgeLabel = patientFriendlyActionLabel(category).uppercase()
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(action.foodName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = DarkGreen)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = action.foodName,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = DarkGreen,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.width(8.dp))
                 Surface(color = badgeColor.copy(alpha = 0.14f), shape = RoundedCornerShape(8.dp)) {
                     Text(
-                        text = category.label.uppercase(),
+                        text = badgeLabel,
                         color = badgeColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             action.reason?.let { Text("Reason: $it", fontSize = 13.sp, color = Color.DarkGray) }
             Text(
                 text = "Evidence: ${action.evidenceStatus} | Review: ${action.reviewStatus} | Clinical Approved: ${action.clinicalUseAllowed}",
