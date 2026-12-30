@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.nutricare.data.DoctorRepository
 import com.example.nutricare.data.remote.DoctorRegisterRequest
 import com.example.nutricare.data.remote.DoctorSummaryResponse
+import com.example.nutricare.ui.auth.AuthFormValidator
 import kotlinx.coroutines.launch
 
 class DoctorRegistrationViewModel(
@@ -48,12 +49,16 @@ class DoctorRegistrationViewModel(
             errorMessage = "Please fill in all required fields."
             return
         }
-        if (!email.trim().contains("@")) {
-            errorMessage = "Please enter a valid email address."
+        AuthFormValidator.validateFullName(fullName)?.let {
+            errorMessage = it
             return
         }
-        if (password.length < 8) {
-            errorMessage = "Password must be at least 8 characters."
+        AuthFormValidator.validateEmail(email)?.let {
+            errorMessage = it
+            return
+        }
+        AuthFormValidator.validatePassword(password)?.let {
+            errorMessage = it
             return
         }
         if (password != confirmPassword) {

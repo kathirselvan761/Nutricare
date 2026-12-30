@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.DoctorRepository
+import com.example.nutricare.ui.auth.AuthFormValidator
 import com.example.nutricare.data.remote.AssignedPatientDetailResponse
 import com.example.nutricare.data.remote.AssignedPatientResponse
 import com.example.nutricare.data.remote.DoctorPatientFoodAnalysisResponse
@@ -77,6 +78,14 @@ class DoctorPortalViewModel(
         val trimmedEmail = emailInput.trim()
         if (trimmedEmail.isBlank() || passwordInput.isBlank()) {
             errorMessage = "Please enter both doctor email and password."
+            return
+        }
+        AuthFormValidator.validateEmail(trimmedEmail)?.let {
+            errorMessage = it
+            return
+        }
+        AuthFormValidator.validatePassword(passwordInput)?.let {
+            errorMessage = it
             return
         }
         val repo = doctorRepository

@@ -76,6 +76,14 @@ class AuthViewModel(
             loginError = "Please fill in all fields"
             return
         }
+        AuthFormValidator.validateEmail(loginEmail)?.let {
+            loginError = it
+            return
+        }
+        AuthFormValidator.validatePassword(loginPassword)?.let {
+            loginError = it
+            return
+        }
         val repo = authRepository
         if (repo == null) {
             loginError = "Authentication client is not initialized."
@@ -104,12 +112,16 @@ class AuthViewModel(
             signupError = "Please fill in all fields"
             return
         }
-        if (!signupEmail.trim().contains("@")) {
-            signupError = "Please enter a valid email address"
+        AuthFormValidator.validateFullName(signupFullName)?.let {
+            signupError = it
             return
         }
-        if (signupPassword.length < 8) {
-            signupError = "Password must be at least 8 characters"
+        AuthFormValidator.validateEmail(signupEmail)?.let {
+            signupError = it
+            return
+        }
+        AuthFormValidator.validatePassword(signupPassword)?.let {
+            signupError = it
             return
         }
         if (signupPassword != signupConfirmPassword) {
@@ -145,8 +157,8 @@ class AuthViewModel(
     }
 
     fun sendPasswordReset(onComplete: () -> Unit) {
-        if (forgotEmail.isBlank()) {
-            forgotError = "Please enter your email address"
+        AuthFormValidator.validateEmail(forgotEmail)?.let {
+            forgotError = it
             return
         }
         forgotError = null

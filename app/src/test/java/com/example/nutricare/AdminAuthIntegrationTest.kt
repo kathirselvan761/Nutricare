@@ -115,7 +115,7 @@ class AdminAuthIntegrationTest {
 
         val vm = AdminAuthViewModel(adminRepository)
         vm.emailInput = "admin@nutricare.ai"
-        vm.passwordInput = "AdminPassword123!"
+        vm.passwordInput = "Admin1234!"
 
         var loginOk = false
         vm.login { loginOk = true }

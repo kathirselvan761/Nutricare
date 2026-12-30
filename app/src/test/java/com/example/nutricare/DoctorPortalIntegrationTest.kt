@@ -105,7 +105,7 @@ class DoctorPortalIntegrationTest {
 
         val vm = DoctorPortalViewModel(doctorRepository)
         vm.emailInput = "dr.vikram@nutricare.ai"
-        vm.passwordInput = "DoctorPass123!"
+        vm.passwordInput = "Doctor123!"
 
         var loggedIn = false
         vm.login(onSuccess = { loggedIn = true })
@@ -230,7 +230,7 @@ class DoctorPortalIntegrationTest {
 
         val vm = DoctorPortalViewModel(doctorRepository)
         vm.emailInput = "rejected@nutricare.ai"
-        vm.passwordInput = "DoctorPass123!"
+        vm.passwordInput = "Doctor123!"
         var routedToPending = false
 
         vm.login(onPendingApproval = { routedToPending = true })

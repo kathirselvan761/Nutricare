@@ -225,8 +225,8 @@ class DoctorApprovalIntegrationTest {
         vm.qualification = "MBBS, MD"
         vm.specialization = "Clinical Dietetics"
         vm.licenseNumber = "MED-2026-001"
-        vm.password = "DoctorPass123!"
-        vm.confirmPassword = "DoctorPass123!"
+        vm.password = "Doctor123!"
+        vm.confirmPassword = "Doctor123!"
 
         vm.registerDoctor()
         repeat(40) {

@@ -9,6 +9,7 @@ import com.example.nutricare.data.AdminRepository
 import com.example.nutricare.data.ApiException
 import com.example.nutricare.data.remote.AdminOverviewResponse
 import com.example.nutricare.data.remote.AdminProfileResponse
+import com.example.nutricare.ui.auth.AuthFormValidator
 import kotlinx.coroutines.launch
 
 class AdminAuthViewModel(
@@ -43,6 +44,14 @@ class AdminAuthViewModel(
         val trimmedEmail = emailInput.trim()
         if (trimmedEmail.isBlank() || passwordInput.isBlank()) {
             errorMessage = "Please enter both admin email and password."
+            return
+        }
+        AuthFormValidator.validateEmail(trimmedEmail)?.let {
+            errorMessage = it
+            return
+        }
+        AuthFormValidator.validatePassword(passwordInput)?.let {
+            errorMessage = it
             return
         }
         val repo = adminRepository
